@@ -1,4 +1,4 @@
-// Plays the film, as an arcade machine would show it. Geometry (film.bin) and the page come from the Blood build; this file only
+// Plays the film, as an old studio monitor would show it. Geometry (film.bin) and the page come from the Blood build; this file only
 // plays it: one scroll, swipe or key press runs the film to the next scene and stops there.
 const HEAD = 0, WORDS = 1, CHAIN = 2, BLOCKS = 3, RATE = 4;
 // Each scene: the moment ("beat") the film rests on, and the seconds it takes to arrive from the scene before.
@@ -6,7 +6,7 @@ const SCENES = [['open', 0, 0], ['build', 2.7, 2], ['investors', 5.55, 2.3], ['n
   ['staked', 12, 3.8], ['blocks', 13.9, 2.1], ['rewards', 15.9, 2.1], ['end', 17.9, 2.5]];
 const FOV = Math.tan(17 * Math.PI / 180);
 const root = document.documentElement;
-const canvas = document.getElementById('stage');
+const canvas = document.getElementById('screen');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
 
@@ -99,8 +99,9 @@ void main(){
 }`;
 const BGV = `#version 300 es
 void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(p*2.-1.,0.,1.); }`;
-// The arcade screen: the film is drawn small, reduced to five shades with a dot pattern, and shown as fat pixels.
+// The monitor: the film is drawn small, reduced to five shades with a dot pattern, and shown as fat pixels.
 const CRT = `#version 300 es
+#define HORIZON .36
 precision highp float; uniform sampler2D film; uniform vec4 hole; uniform vec2 out_; uniform float px, coarse, tear, time, travel;
 out vec4 col;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -120,9 +121,16 @@ void main(){
   vec3 c = paint(uv, cell);
   // A bright rim on the edge between the two worlds.
   if (hole.w != 0.) { float d = length((uv*2.-1.-hole.xy)*vec2(out_.x/out_.y,1.)) - hole.z; if (abs(d) < .022) c = vec3(1.); }
-  // Stars, only where the film is empty.
-  if (light(uv,1.) < .03) for (int n=0;n<3;n++) {
-    float k = float(n+1); vec2 s = floor(f/px); s.y += floor(travel*k*46. + time*k*3.);
+  // Where the film is empty: a grid floor running to the horizon, and stars above it.
+  float sky = floor(f.y/px)*px/out_.y - HORIZON; bool empty = light(uv,1.) < .03;
+  if (empty && sky < 0.) {
+    float z = .16/(px*.5/out_.y - sky), w = px/out_.y; vec2 p = vec2((floor(f.x/px)+.5)*px/out_.x-.5, 0.); p.x *= out_.x/out_.y*z*4.; p.y = z*2.2 + time*.35 + travel*2.;
+    vec2 d = vec2(abs(fract(p.x)-.5), abs(fract(p.y+.5)-.5)), t = vec2(w*z*4.*max(1., abs(p.x)/.64), w*z*z*13.75)*.55;
+    c += (d.x < t.x || d.y < t.y ? .28 : 0.) * smoothstep(0., .07, -sky) * (1.-smoothstep(.3,.5,max(t.x,t.y)));
+  }
+  if (empty && abs(sky) < px*.5/out_.y) c += .4 * (1. - abs(uv.x*2.-1.));
+  if (empty && sky > 0.) for (int n=0;n<3;n++) {
+    float k = float(n+1); vec2 s = floor(f/px); s.y += floor(travel*k*14.);
     vec2 q = floor(s/37.), o = floor(vec2(hash(q+k), hash(q+k+7.))*36.);
     if (s-q*37. == o && hash(q+k*3.) > .45) c += .75 * (.25+.25*k) * (.6+.4*step(.3,fract(time*.7+hash(q))));
   }
@@ -314,9 +322,9 @@ async function start() {
     history.replaceState(null, '', i ? '#' + SCENES[i][0] : location.pathname + location.search);
     mark();
   }
-  const label = document.querySelector('.stage');
-  const mark = () => { sound.level = scene; label.textContent = `Stage ${scene + 1}/${SCENES.length}`; marks.forEach((b, i) => i === scene ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); };
-  document.querySelector('.play').addEventListener('click', () => go(1));
+  const label = document.querySelector('.count');
+  const mark = () => { sound.level = scene; label.textContent = `0${scene + 1} / 0${SCENES.length}`; marks.forEach((b, i) => i === scene ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); };
+  document.querySelector('.next').addEventListener('click', () => go(1));
   const jump = () => { scene = Math.max(0, SCENES.findIndex(s => '#' + s[0] === location.hash)); beat = SCENES[scene][1]; trip = { from: beat, to: beat, at: 0, time: 1 }; mark(); };
   // A wheel notch or trackpad flick counts once: the glide after a flick fades, a new push does not.
   let wheelAt = 0, wheelSize = 0, stepAt = -9e9, pushed = 0;
@@ -444,7 +452,7 @@ async function start() {
       else draw(s, cam, now, [0, 0, 0, 0]);
     }
 
-    // Small picture to arcade screen.
+    // Small picture to the monitor.
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, soft); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, flat);
     gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, OW, OH);
