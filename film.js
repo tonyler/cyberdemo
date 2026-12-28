@@ -498,8 +498,8 @@ async function start() {
     const u = crt.u; gl.uniform1i(u.film, 3); gl.uniform4fv(u.hole, hole); gl.uniform2f(u.out_, OW, OH);
     gl.uniform1f(u.px, px); gl.uniform1f(u.coarse, 1 + Math.round(tear * 2)); gl.uniform1f(u.tear, Math.max(tear > .08 ? tear : 0, Math.sin(Math.PI * q) * .5));
     gl.uniform1f(u.time, still ? 0 : now % 600); gl.uniform1f(u.travel, b + q * q * 2);
-    const d = OW / canvas.clientWidth, w = canvas.clientWidth, h = canvas.clientHeight, keys = w > 640 ? 92 : 84, side = w > 640 ? clamp(w * .032, 16, 52) : 6;   // as in dash.css
-    gl.uniform1f(u.leap, q); gl.uniform4f(u.land, (keys + Math.max(84, h * .19) + 28.5) / h, keys * d, (w - side * 2 + 6) / 2 * d, OW / 2);
+    const d = OW / canvas.clientWidth, w = canvas.clientWidth, h = canvas.clientHeight, low = w >= 560 && w <= 1000 && h <= 500, tall = !low && w <= 640, keys = low ? 48 : tall ? 84 : 92, side = tall ? 6 : clamp(w * .032, 16, 52);   // as in dash.css
+    gl.uniform1f(u.leap, q); gl.uniform4f(u.land, (keys + (low ? 72.5 : Math.max(84, h * .19) + 28.5)) / h, keys * d, (w - side * 2 + 6) / 2 * d, OW / 2);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     if (b <= 6.45 && flash.textContent) flash.textContent = '';
