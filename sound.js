@@ -51,7 +51,7 @@ export function synth(ctx) {
   return {
     STEP, out,
     start(t) { begin = t; },
-    // One sixteenth note. level: how far into the film we are, 0 to 7.
+    // One sixteenth note. level: how far into the film we are, 0 to 5.
     step(n, t, level) {
       const [root, notes] = CHORDS[(n >> 4) % 4], k = n % 16;
       if (k === 0) for (const [i, m] of notes.entries()) for (const d of [-9, 8]) tone(pad, m, t, STEP * 17, .085, { detune: d, rise: .25, fall: .35, pan: (i - 1.5) * .3 * Math.sign(d) });

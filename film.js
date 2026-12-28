@@ -1,9 +1,9 @@
 // Plays the film, as an old studio monitor would show it. Geometry (film.bin) and the page come from the Blood build; this file only
 // plays it: one scroll, swipe or key press runs the film to the next scene and stops there.
-const HEAD = 0, WORDS = 1, CHAIN = 2, BLOCKS = 3, RATE = 4;
+const HEAD = 0, WORDS = 1, CHAIN = 2, BLOCKS = 3;
 // Each scene: the moment ("beat") the film rests on, and the seconds it takes to arrive from the scene before.
-const SCENES = [['open', 0, 0], ['build', 2.7, 2], ['investors', 5.55, 2.3], ['networks', 7.7, 2.6],
-  ['staked', 12, 3.8], ['blocks', 13.9, 2.1], ['rewards', 15.9, 2.1], ['end', 17.9, 2.5]];
+const SCENES = [['open', 0, 0], ['build', 2.7, 2], ['investors', 5.55, 2.3], ['networks', 12, 4],
+  ['blocks', 13.9, 2.1], ['end', 15.9, 2.4]];
 const FOV = Math.tan(17 * Math.PI / 180);
 const root = document.documentElement;
 const canvas = document.getElementById('screen');
@@ -66,11 +66,11 @@ void main(){
 const FS = `#version 300 es
 precision highp float; precision highp int;
 in vec2 vA, vB; in vec3 wp; in float t, lit; flat in float tint;
-uniform sampler2D head, words, rate; uniform int kindA, kindB; uniform float scat, fog; uniform vec3 eye;
+uniform sampler2D head, words; uniform int kindA, kindB; uniform float scat, fog; uniform vec3 eye;
 uniform vec4 hole; // centre, radius, mode: 0 none, 1 keep inside, -1 keep outside
 uniform vec2 res; uniform vec3 net[6];
 out vec4 col;
-vec4 art(int k, vec2 uv, vec4 solid){ return k==0 ? texture(head,uv) : k==1 ? vec4(vec3(.78),texture(words,uv).a) : k==4 ? vec4(min(solid.rgb*1.5+.12,.95), texture(rate,uv).a) : solid; }
+vec4 art(int k, vec2 uv, vec4 solid){ return k==0 ? texture(head,uv) : k==1 ? vec4(vec3(.78),texture(words,uv).a) : solid; }
 void main(){
   if (hole.w != 0.) {
     float d = length((gl_FragCoord.xy/res*2.-1.-hole.xy)*vec2(res.x/res.y,1.)) - hole.z;
@@ -188,12 +188,10 @@ const DAY = [
   [5.55, 0, -.85, -2, 3.9, 2.75, .12, .08, { 2: -.35, 4: 1.75 }], [6, 0, -.3, -1, 3, 2, .25, .06, { 4: 1.5 }], [7, -.021, .373, .5925, .016, .016, 0, 0],
 ];
 const NIGHT = [
-  [6.2, -5.4, 0, 0, 3.4, 2.4, .95, .3], [7.7, -2.9, -.75, 0, 2.9, 1.9, .6, .3, { 1: -3.1, 2: -.55, 4: 1.5 }],
-  [8.4, -3.9, -.4, 0, 1.5, 1.25, .6, .25, { 4: 1.15 }], [11, 3.9, -.4, 0, 1.5, 1.25, -.6, .3, { 4: 1.15 }],
+  [6.2, -5.4, 0, 0, 3.4, 2.4, .95, .3], [7.6, -3.9, -.4, 0, 1.5, 1.25, .6, .25, { 4: 1.15 }], [11, 3.9, -.4, 0, 1.5, 1.25, -.6, .3, { 4: 1.15 }],
   [12, 0, -1.9, 0, 5, 3.4, -.3, .34, { 1: -.4, 2: -1.4, 4: 2.1, 6: -1.05, 7: .42 }],
   [13.9, 0, -2.1, 0, 3.9, 3.3, .5, .42, { 2: -1.1, 4: 2.3, 7: .5 }],
-  [15.9, 0, -.35, 0, 2.7, 1.6, -.16, .06, { 2: -.4, 4: 2.25 }],
-  [17.2, 0, -.42, .2, 1.28, 1.6, .3, .05, { 2: -.3, 4: 1 }], [17.9, 0, -.42, .2, 1.28, 1.6, -.1, .05, { 2: -.3, 4: .98 }],
+  [15.2, 0, -.42, .2, 1.28, 1.6, .3, .05, { 2: -.3, 4: 1 }], [15.9, 0, -.42, .2, 1.28, 1.6, -.1, .05, { 2: -.3, 4: .98 }],
 ];
 function camera(keys, b, aspect, swayX, swayY, roll) {
   let i = 0; while (i < keys.length - 2 && b > keys[i + 1][0]) i++;
@@ -225,9 +223,9 @@ const nets = [...document.querySelectorAll('[data-net]')];
 const names = nets.map(el => el.firstElementChild.textContent);
 const tints = nets.map(el => getComputedStyle(el).getPropertyValue('--net').trim());
 const flash = document.querySelector('.flash');
-const caps = [[-2, -1, .1, .5], [1.75, 2.35, 2.85, 3.2], [4.7, 5.25, 5.65, 5.95], [7.05, 7.5, 7.8, 8.05],
-  [11.35, 11.85, 12.1, 12.4], [13.1, 13.65, 14, 14.35], [15.1, 15.65, 16, 16.3], [17.05, 17.5, 98, 99]]
-  .map((w, i) => ({ el: document.getElementById(SCENES[i][0]), w, fade: i === 0 || i === 7 }));
+const caps = [[-2, -1, .1, .5], [1.75, 2.35, 2.85, 3.2], [4.7, 5.25, 5.65, 5.95], [11.35, 11.85, 12.1, 12.4],
+  [13.1, 13.65, 14, 14.3], [15.05, 15.5, 98, 99]]
+  .map((w, i) => ({ el: document.getElementById(SCENES[i][0]), w, fade: i === 0 || i === SCENES.length - 1 }));
 function captions(b) {
   for (const c of caps) {
     const [a, x, y, z] = c.w, on = b > a && b < z;
@@ -270,10 +268,10 @@ const sound = (() => {
 async function start() {
   if (!gl) return;
   const main = program(VS, FS), crt = program(BGV, CRT);
-  const [bin] = await Promise.all([fetch('film.bin' + V).then(r => { if (!r.ok) throw new Error('film.bin'); return r.arrayBuffer(); }), texture('head.webp', 0), texture('words.webp', 1), texture('rate.webp', 2)]);
+  const [bin] = await Promise.all([fetch('film.bin' + V).then(r => { if (!r.ok) throw new Error('film.bin'); return r.arrayBuffer(); }), texture('head.webp', 0), texture('words.webp', 1)]);
 
-  // film.bin: five scenes, each a run of corners as six 16-bit numbers.
-  const src = new Int16Array(bin), corners = src.length / 6 / 5, mid = new Float32Array(src.length / 2);
+  // film.bin: four shapes, each a run of corners as six 16-bit numbers.
+  const src = new Int16Array(bin), corners = src.length / 6 / 4, mid = new Float32Array(src.length / 2);
   for (let i = 0; i < src.length / 18; i++) for (let k = 0; k < 3; k++) {
     const v = (src[i * 18 + k] + src[i * 18 + 6 + k] + src[i * 18 + 12 + k]) / 12288;
     for (let j = 0; j < 3; j++) mid[(i * 3 + j) * 3 + k] = v;
@@ -338,7 +336,9 @@ async function start() {
   const label = document.querySelector('.count');
   const mark = () => { sound.level = scene; label.textContent = `0${scene + 1} / 0${SCENES.length}`; marks.forEach((b, i) => i === scene ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); };
   document.querySelector('.next').addEventListener('click', () => go(1));
-  const jump = () => { scene = Math.max(0, SCENES.findIndex(s => '#' + s[0] === location.hash)); beat = SCENES[scene][1]; trip = { from: beat, to: beat, at: 0, time: 1 }; mark(); };
+  // #staked and #rewards from older links lead to the scenes that now hold them.
+  const linked = () => { const id = document.getElementById(location.hash.slice(1))?.closest('.cap')?.id; return SCENES.findIndex(s => s[0] === id); };
+  const jump = () => { scene = Math.max(0, linked()); beat = SCENES[scene][1]; trip = { from: beat, to: beat, at: 0, time: 1 }; mark(); };
   // A wheel notch or trackpad flick counts once: the glide after a flick fades, a new push does not.
   let wheelAt = 0, wheelSize = 0, stepAt = -9e9, pushed = 0;
   addEventListener('wheel', e => {
@@ -363,7 +363,7 @@ async function start() {
     const to = { ArrowDown: scene + 1, ArrowRight: scene + 1, PageDown: scene + 1, ' ': scene + (e.shiftKey ? -1 : 1), ArrowUp: scene - 1, ArrowLeft: scene - 1, PageUp: scene - 1, Home: 0, End: SCENES.length - 1 }[e.key];
     if (to !== undefined) { e.preventDefault(); if (!e.repeat) go(to); }
   });
-  addEventListener('hashchange', () => { const i = SCENES.findIndex(s => '#' + s[0] === location.hash); if (i >= 0) go(i); });
+  addEventListener('hashchange', () => { const i = linked(); if (i >= 0) go(i); });
   const size = () => {
     const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
     if (w === OW && h === OH) return;
@@ -423,7 +423,7 @@ async function start() {
   function draw(s, cam, now, hole) {
     const u = main.u, asp = W / H, age = now - ring.at;
     gl.useProgram(main.p); bind(s.A, 0, 6); bind(s.B, 3, 7);
-    gl.uniform1i(u.kindA, s.A); gl.uniform1i(u.kindB, s.B); gl.uniform1i(u.head, 0); gl.uniform1i(u.words, 1); gl.uniform1i(u.rate, 2);
+    gl.uniform1i(u.kindA, s.A); gl.uniform1i(u.kindB, s.B); gl.uniform1i(u.head, 0); gl.uniform1i(u.words, 1);
     gl.uniform1f(u.T, clamp(s.T)); gl.uniform1f(u.scat, s.scat || 0); gl.uniform1f(u.crowd, s.crowd || 0); gl.uniform1f(u.front, s.front || 0);
     gl.uniform1f(u.time, now % 1000); gl.uniform1f(u.life, still ? 0 : 1); gl.uniform1f(u.aspect, asp);
     gl.uniform1f(u.hover, still ? 0 : mouse.on); gl.uniform2f(u.mouse, mouse.x, mouse.y);
@@ -454,11 +454,11 @@ async function start() {
     mouse.sx = lerp(mouse.sx, mouse.want ? mouse.tx : 0, slow); mouse.sy = lerp(mouse.sy, mouse.want ? mouse.ty : 0, slow);
     const b = beat, asp = W / H, calm = 1 - ramp(b, 6, 6.8) + ramp(b, 7, 7.6);
     const swayX = still ? 0 : (mouse.sx * .22 + Math.sin(now * .45) * .05) * calm, swayY = still ? 0 : (-mouse.sy * .12 + Math.sin(now * .37) * .02) * calm;
-    const run = ramp(b, 8.2, 11.2);
+    const run = ramp(b, 7.5, 11.2);
     const roll = clamp(speed * .02, -.09, .09) * calm + Math.sin(run * Math.PI * 2) * .28;
 
     const diag = Math.hypot(asp, 1) * 1.02;
-    const portal = ramp(b, 6.45, 7), ret = ramp(b, 16.3, 16.95);
+    const portal = ramp(b, 6.45, 7), ret = ramp(b, 14.6, 15.25);
     let hole = [0, 0, 0, 0];
     if (b < 7 && portal > 0) hole = [0, 0, diag * portal ** 2.2, 1];
     if (ret > 0) { hole = [0, 0, diag * ease(ret), 1]; if (ret >= 1) { hole[3] = 0; } }
@@ -479,11 +479,10 @@ async function start() {
     if (b > 6.45) {
       const cam = camera(NIGHT, b, asp, swayX, swayY, roll);
       const s = b < 13.4 ? { A: CHAIN, B: BLOCKS, T: (b - 12.05) / 1.3, scat: (1 - ramp(b, 6.3, 7.6)) ** 2 }
-                         : b < 15.9 ? { A: BLOCKS, B: RATE, T: (b - 13.95) / 1.7 }
-                         : { A: RATE, B: HEAD, T: (b - 15.95) / 1.4 };
+                         : { A: BLOCKS, B: HEAD, T: (b - 13.95) / 1.5 };
       s.scat = Math.max(s.scat || 0, apart);
       s.front = -3 + ramp(b, 12.7, 13.9) * 34;
-      const near = clamp(Math.round(cam.x / 1.56 + 2.5), 0, 5), name = b > 8.1 && b < 11.25 ? names[near] : '';
+      const near = clamp(Math.round(cam.x / 1.56 + 2.5), 0, 5), name = b > 7.35 && b < 11.25 ? names[near] : '';
       if (flash.textContent !== name) { flash.textContent = name; flash.style.color = tints[near]; }
       if (b < 7) { gl.clear(gl.DEPTH_BUFFER_BIT); draw(s, cam, now, hole); }
       else draw(s, cam, now, [0, 0, 0, 0]);
@@ -506,8 +505,8 @@ async function start() {
     if (b <= 6.45 && flash.textContent) flash.textContent = '';
     captions(b);
     marks.forEach((m, i) => { const full = i ? ramp(b, SCENES[i - 1][1], SCENES[i][1]) : 1; if (m.full !== full) m.style.setProperty('--full', m.full = full); });
-    root.style.setProperty('--low', b > 8.1 && b < 16.6 ? 1 : b > 1.3 && b < 8.1 ? .6 : 0);
-    home.toggleAttribute('data-off', !leap && (b < .5 || b > 17));
+    root.style.setProperty('--low', b > 7.35 && b < 14.6 ? 1 : b > 1.3 && b < 7.35 ? .6 : 0);
+    home.toggleAttribute('data-off', !leap && (b < .5 || b > 15));
     if (q === 1) leave();
   }
   requestAnimationFrame(frame);
@@ -524,7 +523,7 @@ async function refresh() {
     if (up.every(u => u?.window > 0)) {
       const all = up.reduce((a, u) => a + u.window, 0), missed = up.reduce((a, u) => a + u.missed, 0);
       document.querySelector('[data-signed]').textContent = n(all - missed); document.querySelector('[data-window]').textContent = n(all);
-      document.querySelectorAll('.reel button')[5]?.setAttribute('aria-label', `Scene 6: ${n(all - missed)}`);
+      const i = SCENES.findIndex(s => s[0] === 'blocks'); document.querySelectorAll('.reel button')[i]?.setAttribute('aria-label', `Scene ${i + 1}: ${n(all - missed)}`);
     }
   } catch { /* keep the numbers from the last build */ }
 }
