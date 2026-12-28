@@ -8,7 +8,8 @@ const DAYS = 90, KINDS = 9, DAY = 864e5, PAGE = 12, MORE = 20, BLOCKS = 50;
 const KIND = { staked: 0, flows: 2, stakerRewards: 4, operatorRewards: 6 }, RECORDED = 8;   // +1 = the same in tokens
 const $ = id => document.getElementById(id), body = document.body;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const phone = matchMedia('(max-width: 899px)');
+const phone = matchMedia('(max-width: 899px) and (min-height: 501px), (max-width: 559px)');   // the same limits as in dash.css
+const upright = matchMedia('(max-width: 640px) and (min-height: 501px), (max-width: 559px)'), small = matchMedia('(max-width: 640px), (max-width: 1000px) and (max-height: 500px)');
 window.CYBERNETICS = { memo: 'Staked with The Cybernetics' };                              // read by wallet.js
 const wallet = window.CyberneticsWallet;
 const screen = createScreen($('screen'), { still });
@@ -116,8 +117,8 @@ const say = text => { $('note').textContent = text; $('note').parentElement.hidd
 let shown = 0, rolling = 0;
 function fitBig(text) {                                                                // a long number gets smaller, never cut off
   const line = $('big').parentElement, lead = line.parentElement, css = getComputedStyle(lead); line.style.fontSize = ''; $('big').textContent = text;
-  const beside = innerWidth >= 900 && ['charts', 'uptime'].includes(state.view) ? 260 : 0, unit = $('unit').offsetWidth;
-  const room = lead.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - beside - (unit && unit + 12), wide = $('big').offsetWidth;
+  const beside = upright.matches ? state.view === 'charts' ? 0 : state.view === 'inflows' ? $('days').offsetWidth : 110 : !phone.matches && ['charts', 'uptime'].includes(state.view) ? 260 : 0, unit = $('unit').offsetWidth;
+  const room = lead.parentElement.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - beside - (unit && unit + 12), wide = $('big').offsetWidth;
   if (wide > room) line.style.fontSize = parseFloat(getComputedStyle(line).fontSize) * room / wide + 'px';
 }
 function big(value, write, unit = '') {
@@ -240,11 +241,22 @@ function row(e) {
   const peer = e.type === 'redelegation' && e.peerName ? (e.dir === 'in' ? 'from ' : 'to ') + e.peerName : '';
   const back = e.type === 'undelegation' ? Date.parse(e.unbondsAt || '') || when + c.unbonding * DAY : 0;
   const time = el('time', { textContent: ago(when), title: new Date(when).toUTCString(), dateTime: e.date });
-  const under = [one() ? null : el('em', { textContent: c.name }), phone.matches && ago(when), peer].filter(Boolean).flatMap((x, i) => i ? [' · ', x] : [x]);
+  const under = [one() ? null : el('em', { textContent: c.name }), (phone.matches || small.matches) && ago(when), peer].filter(Boolean).flatMap((x, i) => i ? [' · ', x] : [x]);
   box.append(
     el('span', {}, el('b', { textContent: e.text }), under.length ? el('small', {}, ...under) : null),
     el('span', { className: 'sum' }, e.detail.replace('−', '-'), back > Date.now() ? el('small', { textContent: 'unbonds ' + dayName(back / DAY) }) : null), time);
   return el('li', {}, box);
+}
+function picker(key) {                               // on a phone the kinds are one menu, not two rows of buttons
+  const s = el('select', { ariaLabel: 'Kind of transaction', onchange: () => set({ [key]: s.value }) }, ...VALID[key].map(t => el('option', { value: t, textContent: t === 'all' ? 'All transactions' : NAMES[t], selected: state[key] === t })));
+  s.dataset.type = 'menu'; return s;
+}
+function fitRows() {                                 // a phone first gets the rows that fit its screen; Show more brings the rest
+  if (!small.matches || limit !== PAGE || $('list').hidden || !$('rows').children.length) return;
+  const rows = [...$('rows').children], floor = innerHeight - $('keys').offsetHeight - 6, off = scrollY, ends = rows.map(r => r.getBoundingClientRect().bottom + off);
+  if ($('more').hidden && ends.at(-1) <= floor) return;
+  const n = Math.max(3, ends.filter(y => y <= floor - 48).length); if (n >= rows.length) return;
+  rows.slice(n).forEach(r => r.remove()); $('more').hidden = false;
 }
 function list() {
   const view = state.view, key = view === 'explorer' ? 'type' : 'flowType', from = lastDay - state.days + 1;
@@ -252,13 +264,13 @@ function list() {
   const found = pool.filter(e => wanted[view](e)), held = document.activeElement?.dataset?.type;
   $('filters').replaceChildren(
     ...(state.day && view === 'inflows' ? [el('button', { type: 'button', id: 'day', textContent: dayName(dayOf(state.day)) + ' ×', ariaLabel: `Show all days, not only ${dayName(dayOf(state.day))}`, onclick: () => { set({ day: '' }); $('plot').focus({ preventScroll: true }); } })] : []),
-    ...VALID[key].map(t => { const b = el('button', { type: 'button', textContent: NAMES[t], ariaPressed: String(state[key] === t), onclick: () => set({ [key]: t }) }); b.dataset.type = t; return b; }));
-  if (held) $('filters').querySelector(`[data-type=${held}]`)?.focus({ preventScroll: true });
-  $('rows').replaceChildren(...found.slice(0, limit).map(row));
+    ...small.matches ? [picker(key)] : VALID[key].map(t => { const b = el('button', { type: 'button', textContent: NAMES[t], ariaPressed: String(state[key] === t), onclick: () => set({ [key]: t }) }); b.dataset.type = t; return b; }));
+  if (held) $('filters').querySelector(small.matches ? 'select' : `[data-type=${held}]`)?.focus({ preventScroll: true });
+  $('rows').replaceChildren(...found.slice(0, limit === PAGE && small.matches ? MORE : limit).map(row));
   $('empty').hidden = found.length > 0; $('empty').textContent = 'No transactions here';
-  $('more').hidden = found.length <= limit;
+  $('more').hidden = found.length <= $('rows').children.length;
 }
-$('more').onclick = () => { const n = limit; limit += MORE; list(); $('rows').children[n]?.firstChild.focus({ preventScroll: true }); };
+$('more').onclick = () => { const n = $('rows').children.length; limit = n + MORE; list(); $('rows').children[n]?.firstChild.focus({ preventScroll: true }); };
 
 /* Uptime */
 function putBlocks() {                              // row 0 is the oldest and nearest; 50 blocks for each network
@@ -382,6 +394,7 @@ function render(before = null, first = false) {
   if (!$('list').hidden) list();
   const changed = before && before.chain !== state.chain, lane = changed && c && !moved ? NETS.indexOf(c.id) : null;
   draw({ sweep: moved || changed, lane: first && arrive ? 2.5 : lane });        // from the film, the ridge rises outwards from the middle
+  fitRows();
   if (before && hashOf(before) !== hashOf(state)) $('say').textContent = `${c ? c.name : 'All networks'}. ${$('plot').getAttribute('aria-label')}`;
 }
 
@@ -453,9 +466,10 @@ $('legend').addEventListener('click', e => {
 });
 const travel = () => { const before = { ...state }; readHash(); limit = PAGE; if (hashOf(before) !== hashOf(state)) render(before); };
 addEventListener('popstate', travel); addEventListener('hashchange', travel);
-let wait = 0;
-addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => data && draw({}), 80); });
-document.fonts?.ready.then(() => data && draw({}));
+let wait = 0, wide = innerWidth;
+const relist = () => { if (!$('list').hidden) list(); };
+addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { if (!data) return; if (innerWidth !== wide) { wide = innerWidth; relist(); } draw({}); fitRows(); }, 80); });
+document.fonts?.ready.then(() => { if (data) { relist(); draw({}); fitRows(); } });
 
 // Coming from the film, the floor it ran along is already here; the rest arrives on top of it.
 const arrive = !still && document.documentElement.classList.contains('arrive');
