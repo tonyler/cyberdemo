@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png">
 <link rel="preload" href="jersey10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="dash.css?v=1">
+<link rel="stylesheet" href="dash.css?v=2">
 </head>
 <body data-view="charts" data-built="28 Dec 2026">
 <header>
@@ -40,13 +40,12 @@
     </div>
     <div class="lead">
       <p class="big"><span id="big">$1.82M</span> <small id="unit"></small></p>
-      <p class="note"><button type="button" id="chip" aria-label="Show all networks" hidden></button><span id="note">-19.62% in 30 days</span></p>
+      <p class="note"><span id="note">-19.62%</span></p>
       <div class="legend" id="legend" role="group" aria-label="Lines" hidden>
         <button type="button" data-line="value" aria-pressed="true"><i></i>Value</button>
         <button type="button" data-line="tokens" aria-pressed="false"><i class="dash"></i>Tokens</button>
       </div>
     </div>
-    <ul class="lanes" id="lanes"></ul>
     <div id="plot" tabindex="0" role="application" aria-label="Chart">
       <div id="ticks" aria-hidden="true"></div>
       <div id="tip" role="status" hidden></div>
@@ -98,7 +97,7 @@
       <button type="button" data-net="chihuahua" aria-pressed="false"><img src="nets/chihuahua.webp" width="64" height="64" alt=""><span class="k-name">Chihuahua</span><span class="k-token">HUAHUA</span><b>$5.7K</b></button>
 </div>
 <p class="sr" id="say" aria-live="polite"></p>
-<script src="wallet.js?v=1" defer></script>
-<script src="dash.js?v=1" type="module"></script>
+<script src="wallet.js?v=2" defer></script>
+<script src="dash.js?v=2" type="module"></script>
 </body>
 </html>

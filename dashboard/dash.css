@@ -20,6 +20,7 @@ ol, ul { list-style: none; }
 :focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 ::selection { background: var(--fg); color: #000; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#say { top: 0; }
 
 #screen { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
 
@@ -45,8 +46,6 @@ main { position: relative; }
 .big { grid-column: 1 / -1; font-size: clamp(84px, min(13vw, 22svh), 196px); line-height: .8; letter-spacing: 0; padding-top: .06em; white-space: nowrap; }
 .big small { font-size: .24em; color: #d0d0cb; background: rgb(8 8 8 / .7); letter-spacing: .02em; }
 .note > span { background: rgb(8 8 8 / .7); } .note { font-size: 28px; line-height: 36px; margin-top: 10px; min-height: 36px; display: flex; flex-wrap: wrap; gap: 0 14px; }
-#chip { background: var(--net); color: #000; padding: 0 12px; height: 36px; }
-#chip::after { content: " ×"; }
 .legend { display: flex; margin-left: -10px; }
 .legend button { padding: 0 10px; height: 36px; color: var(--dim); display: flex; align-items: center; gap: 8px; }
 .legend button[aria-pressed=true] { color: var(--fg); }
@@ -65,7 +64,6 @@ main { position: relative; }
 #status { text-align: center; }
 #status button { text-decoration: underline; text-underline-offset: 3px; color: var(--fg); padding: 0 4px; }
 .road { height: 19svh; min-height: 84px; flex: none; }
-.lanes { display: none; }
 
 /* One key for each network, at the end of its lane. */
 .keys {
@@ -131,16 +129,9 @@ body[data-any] .keys [aria-pressed=false]:not(:hover, :focus-visible) { opacity:
 body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-view=uptime] #days, body[data-view=stake] #days { display: none; }
 
 /* Uptime: the road stands up and becomes a panel of lamps. */
-[data-view=uptime] .lanes { display: grid; }
 [data-view=uptime] #plot { margin-right: 0; margin-top: 12px; }
 [data-view=uptime] .dates { padding-right: var(--pad); }
 [data-view=uptime] .road { height: 10px; min-height: 0; }
-.lanes { grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 14px var(--pad) 0; }
-.lanes li { padding: 0 0 0 12px; min-width: 0; }
-.lanes b { display: none; font-weight: 400; }
-.lanes .l-name { display: none; }
-.lanes small { font-size: 22px; line-height: 24px; color: var(--dim); display: block; }
-.lanes strong { font-weight: 400; background: var(--fg); color: #000; padding: 0 8px; }
 
 @media (min-width: 900px) {
   /* The words stand beside the big number, so the ridge gets the height. */
@@ -205,15 +196,6 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
   #rows > li > * { grid-template-columns: 24px 1fr auto; column-gap: 11px; }
   #rows time { display: none; }
   #rows b, #rows .sum { font-size: 23px; line-height: 22px; }
-  [data-view=uptime] .scene { height: auto; }
-  [data-view=uptime] #plot { flex: none; height: clamp(170px, 34svh, 300px); order: 1; }
-  [data-view=uptime] .dates { order: 2; }
-  [data-view=uptime] .lanes { order: 3; display: block; padding-top: 10px; padding-bottom: calc(var(--keys) + 20px); background: var(--screen); }
-  [data-view=uptime] .road { display: none; }
-  .lanes li { display: grid; grid-template-columns: 1fr auto; padding: 8px 0 9px; border-bottom: 2px solid #1d1d1c; }
-  .lanes .l-name { display: block; font-size: 25px; color: var(--net); }
-  .lanes b { display: block; font-size: 25px; line-height: 1.15; grid-column: 2; grid-row: 1; }
-  .lanes small { grid-column: 1 / -1; font-size: 20px; }
   .amount input { font-size: 72px; height: 72px; } .amount { font-size: 28px; }
 }
 

@@ -1,6 +1,6 @@
 // The dashboard's controls and numbers. The daily series are worked out by crunch.wasm, which is
 // written in Blood; this file asks for live data, puts numbers on the page and steers the pixel screen.
-import { createScreen, COLOURS } from './screen.js?v=1';
+import { createScreen, COLOURS } from './screen.js?v=2';
 
 const LIVE = 'https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json';
 const NETS = ['cosmos', 'osmosis', 'juno', 'nolus', 'dymension', 'chihuahua'];
@@ -54,8 +54,8 @@ function set(change) {
 /* Data */
 let data = null, daily = null, lastDay = 0, stale = false, loading = true;
 const at = (net, kind, day) => daily[(net * KINDS + kind) * DAYS + day];
-const blood = WebAssembly.instantiateStreaming ? WebAssembly.instantiateStreaming(fetch('crunch.wasm?v=1')).catch(slow) : slow();
-async function slow() { return WebAssembly.instantiate(await (await fetch('crunch.wasm?v=1')).arrayBuffer()); }
+const blood = WebAssembly.instantiateStreaming ? WebAssembly.instantiateStreaming(fetch('crunch.wasm?v=2')).catch(slow) : slow();
+async function slow() { return WebAssembly.instantiate(await (await fetch('crunch.wasm?v=2')).arrayBuffer()); }
 let started = false;
 async function crunch(bytes) {
   const w = (await blood).instance.exports, count = 1 + NETS.length * KINDS * DAYS;
@@ -82,7 +82,7 @@ async function refresh() {
   clearTimeout(timer); loading = true; if (stale) status();
   const first = !data; let live = true;
   try { await read(LIVE); stale = false; }
-  catch (e) { live = false; stale = true; if (!data) await read('last.json?v=1').catch(() => {}); }
+  catch (e) { live = false; stale = true; if (!data) await read('last.json?v=2').catch(() => {}); }
   loading = false; timer = setTimeout(() => document.hidden ? 0 : refresh(), live ? 3e5 : 3e4);
   if (data) { putBlocks(); render(first ? null : { ...state }, first); }
   status();
@@ -95,7 +95,7 @@ function status() {
   if (stale) {
     const retry = el('button', { type: 'button', textContent: loading ? 'Trying…' : 'Try again', onclick: refresh });
     box.append(`Live data did not load. Numbers from ${dayName(lastDay)} `, retry);
-  } else { const a = ago(t); box.append(a === 'now' ? 'Updated just now' : /[mhd]$/.test(a) ? `Updated ${a} ago` : `Updated ${a}`); }
+  } else if (Date.now() - t > DAY) { const a = ago(t); box.append(/[mhd]$/.test(a) ? `Updated ${a} ago` : `Updated ${a}`); }   // silent while the numbers are fresh
 }
 setInterval(() => { if (data && !loading) status(); }, 6e4);
 
@@ -109,6 +109,8 @@ function series(kind, days, ids = mine()) {
     return any ? sum : NaN;
   });
 }
+
+const say = text => { $('note').textContent = text; $('note').parentElement.hidden = !text; };
 
 /* The big number rolls to its new value and can be interrupted at any moment. */
 let shown = 0, rolling = 0;
@@ -163,12 +165,8 @@ function charts() {
   const words = value ? x => stake ? compact(x) : usd(x, x < 100 ? 2 : 0) : x => amount(x);
   const good = main.filter(known), first = good[0], last = good.at(-1) ?? NaN;
   big(last, words, [value ? '' : c.token, stake ? '' : 'per day'].filter(Boolean).join(' '));
-  let note = 'Estimate from stake and yearly rate';
-  if (stake) {
-    note = first > 0 && good.length > 1 ? `${last >= first ? '+' : ''}${((last - first) / first * 100).toFixed(2)}% in ${days} days` : 'Change unknown';
-    if (c && value) { const d = t.at(-1) - t[0]; note += Math.abs(d) < 1e-9 ? `, no change in ${c.token}` : `, ${sign(d)}${amount(Math.abs(d))} ${c.token}`; }
-  }
-  $('note').textContent = note;
+  const note = !stake ? 'Estimate' : first > 0 && good.length > 1 ? `${last >= first ? '+' : ''}${((last - first) / first * 100).toFixed(2)}%` : 'Change unknown';
+  say(note);
   const ids = mine().map(id => NETS.indexOf(id));
   points = v.map((x, i) => {
     const day = DAYS - days + i, guess = stake && ids.some(n => !at(n, RECORDED, day)), y = known(main[i]) ? main[i] : null;
@@ -177,7 +175,7 @@ function charts() {
   });
   const r = span(main), y = fit(main, r), both = value && tokens; points.forEach((p, i) => p.y = known(y[i]) ? y[i] : null);
   const ticks = r && good.some(Boolean) ? axis(niceTicks(r.lo, r.hi).map(x => [(x - r.lo) / (r.hi - r.lo), x]).filter(([h]) => h > .06 && h < .98), value ? money : short) : axis([], money);
-  $('plot').setAttribute('aria-label', `${known(last) ? words(last) : 'Unavailable'}${stake ? '' : ' a day'}, ${note}. Use the arrow keys to read each day.`);
+  $('plot').setAttribute('aria-label', `${known(last) ? words(last) : 'Unavailable'}${stake ? '' : ' a day'}, ${note}${stake ? ` in ${days} days` : ''}. Use the arrow keys to read each day.`);
   return { y, alt: both ? fit(t, span(t)) : null, ticks, dot: known(y.at(-1)) ? { x: 1, y: y.at(-1) } : null };
 }
 
@@ -192,8 +190,7 @@ function inflows() {
   const c = one(), days = state.days, value = !c || state.lines !== 'tokens', tokens = !!c && state.lines !== 'value';
   const v = series(KIND.flows, days), t = c ? series(KIND.flows + 1, days) : null, main = value ? v : t, net = main.reduce((a, b) => a + b, 0);
   big(net, x => sign(x) + (value ? compact(Math.abs(x)) : amount(Math.abs(x))), value ? '' : c.token);
-  const sum = c && value ? t.reduce((a, b) => a + b, 0) : 0;
-  $('note').textContent = `Net ${net < 0 ? 'outflow' : 'inflow'} in ${days} days` + (c && value ? `, ${sign(sum)}${amount(Math.abs(sum))} ${c.token}` : '');
+  say('');
   const b = bars(main, value && tokens ? t : null);
   points = v.map((x, i) => ({ x: (i + .5) / days, y: null, day: lastDay - days + 1 + i, date: dayName(lastDay - days + 1 + i),
     lines: [value && sign(x) + usd(Math.abs(x)), c && `${sign(t[i])}${amount(Math.abs(t[i]))} ${c.token}`].filter(Boolean) }));
@@ -216,7 +213,7 @@ function explorer() {
   for (const e of list) { const i = DAYS - 1 - (lastDay - dayOf(e.date)); if (i >= 0 && i < DAYS) per[i]++; }
   big(list.length, x => plain(Math.round(x), 0));
   const oldest = list.at(-1);
-  $('note').textContent = (state.type === 'all' ? 'Events' : NAMES[state.type]) + (oldest ? ` since ${dayName(Date.parse(oldest.date) / DAY)}` : '');
+  say((state.type === 'all' ? 'Events' : NAMES[state.type]) + (oldest ? ` since ${dayName(Date.parse(oldest.date) / DAY)}` : ''));
   points = per.map((n, i) => ({ x: (i + .5) / DAYS, y: null, date: dayName(lastDay - DAYS + 1 + i), lines: [`${n} ${n === 1 ? 'event' : 'events'}`] }));
   const max = Math.max(1, ...per);
   const ticks = axis(niceTicks(0, max, 2).filter(v => v > 0 && v % 1 === 0).map(v => [v / max * .96, v]), v => plain(v));
@@ -237,8 +234,9 @@ function row(e) {
   const peer = e.type === 'redelegation' && e.peerName ? (e.dir === 'in' ? 'from ' : 'to ') + e.peerName : '';
   const back = e.type === 'undelegation' ? Date.parse(e.unbondsAt || '') || when + c.unbonding * DAY : 0;
   const time = el('time', { textContent: ago(when), title: new Date(when).toUTCString(), dateTime: e.date });
+  const under = [one() ? null : el('em', { textContent: c.name }), phone.matches && ago(when), peer].filter(Boolean).flatMap((x, i) => i ? [' · ', x] : [x]);
   box.append(
-    el('span', {}, el('b', { textContent: e.text }), el('small', {}, el('em', { textContent: c.name }), (phone.matches ? ' · ' + ago(when) : '') + (peer ? ' · ' + peer : ''))),
+    el('span', {}, el('b', { textContent: e.text }), under.length ? el('small', {}, ...under) : null),
     el('span', { className: 'sum' }, e.detail.replace('−', '-'), back > Date.now() ? el('small', { textContent: 'unbonds ' + dayName(back / DAY) }) : null), time);
   return el('li', {}, box);
 }
@@ -253,7 +251,6 @@ function list() {
   $('rows').replaceChildren(...found.slice(0, limit).map(row));
   $('empty').hidden = found.length > 0; $('empty').textContent = 'No transactions here';
   $('more').hidden = found.length <= limit;
-  $('more').textContent = `Show more (${plain(found.length - limit)} left)`;
 }
 $('more').onclick = () => { const n = limit; limit += MORE; list(); $('rows').children[n]?.firstChild.focus({ preventScroll: true }); };
 
@@ -267,14 +264,7 @@ function uptime() {
   let window_ = 0, missed = 0;
   for (const id of mine()) { const u = data.uptime?.[id]; if (u) { window_ += u.window; missed += u.missed; } }
   big(window_ ? (1 - missed / window_) * 100 : NaN, x => x.toFixed(2) + '%');
-  $('note').textContent = window_ ? `${plain(window_ - missed)} of ${plain(window_)} blocks signed` : 'Not known right now';
-  $('lanes').replaceChildren(...NETS.filter(id => data.chains[id]).map(id => {
-    const u = data.uptime?.[id], c = data.chains[id], b = data.uptimeBlocks?.[id], seen = b ? Object.values(b.blocks) : [], lost = seen.filter(s => !s).length;
-    const li = el('li', {}, el('span', { className: 'l-name', textContent: c.name }), el('b', { textContent: u ? (u.uptime * 100).toFixed(2) + '%' : 'unknown' }),
-      el('small', { textContent: u ? `${plain(u.missed)} missed in ${plain(u.window)}` : '' }), el('span', { className: 'sr', textContent: b ? `${lost} missed of the last ${seen.length} blocks` : '' }),
-      c.jailed || !c.active ? el('strong', { textContent: c.jailed ? 'Jailed' : 'Inactive' }) : null);
-    li.dataset.net = id; return li;
-  }));
+  say(window_ ? `${plain(missed)} missed in ${plain(window_)} blocks` : 'Not known right now');
   $('ticks').replaceChildren(); points = [];
   $('plot').setAttribute('aria-label', 'The last 50 blocks of each network. Use the arrow keys to read each block.');
   return EMPTY;
@@ -287,20 +277,19 @@ const remembered = () => { try { return localStorage.getItem('cyb.wallet') === '
 const typed = () => Math.max(0, parseFloat($('amount').value.replace(/,/g, '')) || 0);
 function stake() {
   const c = one(), many = typed(), facts = $('facts'); points = [];
-  $('amount').disabled = !c; $('token').textContent = c?.token || ''; $('wallet').hidden = true;
+  $('form').hidden = !c; $('amount').disabled = !c; $('token').textContent = c?.token || ''; $('wallet').hidden = true;
   if (!c) {
-    cancelAnimationFrame(rolling); shown = 0; $('big').textContent = 'Stake'; $('unit').textContent = ''; $('note').textContent = 'Choose a network below'; $('ticks').replaceChildren();
+    cancelAnimationFrame(rolling); shown = 0; $('big').textContent = 'Stake'; $('unit').textContent = ''; say('Choose a network'); $('ticks').replaceChildren();
     facts.replaceChildren(); go('', 'Choose a network', true); $('plot').setAttribute('aria-label', 'Choose a network to see what staking earns');
     return EMPTY;
   }
   const rate = c.apr == null ? NaN : c.apr / 100, tok = v => plain(v, v < 1 ? 4 : 2) + ' ' + c.token;
   big(many * rate, x => plain(x, x >= 1e4 ? 0 : x < 1 ? 4 : 2), known(rate) ? c.token + ' a year' : '');
-  $('note').textContent = known(rate) ? `Worth ${usd(many * rate * c.price, many * rate * c.price < 1000 ? 2 : 0)} at today's price` : 'Yearly rate unavailable';
+  say(known(rate) ? `Worth ${usd(many * rate * c.price, many * rate * c.price < 1000 ? 2 : 0)}` : 'Yearly rate unavailable');
   const months = known(rate) ? Array.from({ length: 13 }, (_, m) => many * (1 + rate / 12) ** m) : [];
   const flat = !(months[12] > months[0]), y = months.map(v => flat ? .3 : .22 + (v - months[0]) / (months[12] - months[0]) * .62);
   points = months.map((v, m) => ({ x: m / 12, y: y[m], date: m ? `After ${m} month${m > 1 ? 's' : ''}` : 'Today', lines: [tok(v)] }));
-  facts.replaceChildren(...[['Yearly rate, after commission', known(rate) ? c.apr.toFixed(1) + '%' : 'unavailable'], known(rate) && ['After 1 year, rewards restaked monthly', tok(months[12])],
-    ['Validator commission', plain(c.commission * 100) + '%'], ['Time to unstake', c.unbonding + ' days']].filter(Boolean).map(([a, b]) => el('div', {}, el('dt', { textContent: a }), el('dd', { textContent: b }))));
+  facts.replaceChildren(...[['Yearly rate, after commission', known(rate) ? c.apr.toFixed(1) + '%' : 'unavailable'], ['Commission', plain(c.commission * 100) + '%'], ['Time to unstake', c.unbonding + ' days']].map(([a, b]) => el('div', {}, el('dt', { textContent: a }), el('dd', { textContent: b }))));
   $('plot').setAttribute('aria-label', known(rate) ? `${tok(many)} becomes ${tok(months[12])} after one year at today's rate. Use the arrow keys to read each month.` : 'Yearly rate unavailable');
   button(c, many);
   return { y, dot: y.length ? { x: 1, y: y[12] } : null, ticks: months.length ? axis(flat ? [[.3, months[0]]] : [[.22, months[0]], [.84, months[12]]], short) : [] };
@@ -357,7 +346,7 @@ function keyValue(id) {
   if (state.view === 'charts') { const v = at(n, KIND[state.metric], DAYS - 1); return known(v) ? compact(v) : 'unknown'; }
   if (state.view === 'inflows') { const v = series(KIND.flows, state.days, [id]).reduce((a, b) => a + b, 0); return sign(v) + compact(Math.abs(v)); }
   if (state.view === 'explorer') return plain(data.events.filter(e => e.chain === id && wanted.explorer(e)).length);
-  if (state.view === 'uptime') { const u = data.uptime?.[id]; return u ? (u.uptime * 100).toFixed(2) + '%' : 'unknown'; }
+  if (state.view === 'uptime') { const u = data.uptime?.[id]; return c.jailed ? 'Jailed' : !c.active ? 'Inactive' : u ? (u.uptime * 100).toFixed(2) + '%' : 'unknown'; }
   return c.apr == null ? 'unknown' : c.apr.toFixed(1) + '%';
 }
 function draw({ sweep = false, lane = null }) {
@@ -378,12 +367,11 @@ function render(before = null, first = false) {
   if (!data) return;
   const c = one(); if (state.chain !== 'all' && !c) { state.chain = 'all'; return render(before, first); }
   body.toggleAttribute('data-any', !!c); c ? document.querySelector('.scene').dataset.net = c.id : delete document.querySelector('.scene').dataset.net; $('stake').dataset.net = c?.id || '';
-  $('chip').hidden = !c; $('chip').textContent = c?.name || '';
   const two = c && (view === 'charts' || view === 'inflows'); $('legend').hidden = !two;
   $('legend').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(state.lines !== (b.dataset.line === 'value' ? 'tokens' : 'value'))));
   $('keys').querySelectorAll('button').forEach(b => { const id = b.dataset.net; b.hidden = !data.chains[id]; if (b.hidden) return; b.setAttribute('aria-pressed', String(id === state.chain)); b.querySelector('b').textContent = keyValue(id); });
   const days = view === 'explorer' ? DAYS : state.days, plan = view === 'stake', wall = view === 'uptime';
-  $('from').textContent = plan ? c ? 'Today' : '' : wall ? 'Last 50 blocks, newest on top' + (NETS.some(id => Object.values(data.uptimeBlocks?.[id]?.blocks || {}).includes(false)) ? ', outlined = missed' : '') : dayName(lastDay - days + 1); $('to').textContent = plan ? c ? '1 year' : '' : wall ? '' : dayName(lastDay);
+  $('from').textContent = plan ? c ? 'Today' : '' : wall ? 'Last 50 blocks' + (NETS.some(id => Object.values(data.uptimeBlocks?.[id]?.blocks || {}).includes(false)) ? ', outlined = missed' : '') : dayName(lastDay - days + 1); $('to').textContent = plan ? c ? '1 year' : '' : wall ? '' : dayName(lastDay);
   if (moved || !before || before.chain !== state.chain) $('result').textContent = '';
   if (!$('list').hidden) list();
   const changed = before && before.chain !== state.chain, lane = changed && c && !moved ? NETS.indexOf(c.id) : null;
@@ -451,7 +439,6 @@ $('metric').addEventListener('click', e => { const b = e.target.closest('button'
 $('days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) set({ days: +b.dataset.value }); });
 $('keys').addEventListener('click', e => { const b = e.target.closest('button'); if (b) set({ chain: state.chain === b.dataset.net ? 'all' : b.dataset.net }); });
 $('keys').addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], all = [...$('keys').children]; if (d) { e.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); } if (e.key === 'Escape') set({ chain: 'all' }); });
-$('chip').onclick = () => { const id = state.chain; set({ chain: 'all' }); $('keys').querySelector(`[data-net=${id}]`).focus({ preventScroll: true }); };
 $('legend').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const on = { value: state.lines !== 'tokens', tokens: state.lines !== 'value' }, k = b.dataset.line; on[k] = !on[k];
