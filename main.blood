@@ -58,15 +58,12 @@ pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
     try {
         let head = cybernetics.mesh.Map4 { w: 520, h: 457, px: std.sys.Fs.read("prep/head.raw")? }
         let words = cybernetics.mesh.Map4 { w: 512, h: 260, px: std.sys.Fs.read("prep/words.raw")? }
-        let rate = cybernetics.mesh.Map4 { w: 512, h: 215, px: std.sys.Fs.read("prep/rate.raw")? }
         let head_pts = cybernetics.mesh.scatter(head, 3.7, 10.4, 90000, 20231)
         let word_pts = cybernetics.mesh.scatter(words, 3.5, 6.2, 70000, 77)
-        let rate_pts = cybernetics.mesh.scatter(rate, 3.4, 5.6, 70000, 95)
         let head_tris = cybernetics.mesh.from_picture(head, head_pts, 228.5, 1.0)
         let word_tris = cybernetics.mesh.from_picture(words, word_pts, 122.0, 0.0)
-        let rate_tris = cybernetics.mesh.from_picture(rate, rate_pts, 122.0, 0.8)
-        std.sys.Stdio.write_out("head ${head_tris.len()} shards, words ${word_tris.len()}, rate ${rate_tris.len()} shards\n")?
-        if head_tris.len() > cybernetics.mesh.SHARDS || word_tris.len() > cybernetics.mesh.SHARDS || rate_tris.len() > cybernetics.mesh.SHARDS {
+        std.sys.Stdio.write_out("head ${head_tris.len()} shards, words ${word_tris.len()} shards\n")?
+        if head_tris.len() > cybernetics.mesh.SHARDS || word_tris.len() > cybernetics.mesh.SHARDS {
             std.sys.Stdio.eprintln("too many shards: raise the point spacing")
             return 1
         }
@@ -75,7 +72,6 @@ pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
         cybernetics.mesh.put_scene(mut film, move word_tris, true)
         cybernetics.mesh.put_scene(mut film, cybernetics.mesh.chain(), true)
         cybernetics.mesh.put_scene(mut film, cybernetics.mesh.blocks(), false)
-        cybernetics.mesh.put_scene(mut film, move rate_tris, true)
         std.sys.Fs.write("web/film.bin", std.bytes.Bytes.into_vec(move film))?
         let nets = load_networks("data/networks.json")?
         std.sys.write_text("web/index.html", page(std.sys.Fs.read_text("page.html")?, nets))?

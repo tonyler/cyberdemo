@@ -42,12 +42,6 @@ def line(txt,y,h,x=20):
 line('WE',20,470,32); line('BUILD',550,470,32)
 Image.merge('LA',(Image.new('L',t.size,0),t)).convert('RGBA').save('../web/words.webp',lossless=True)
 q=t.resize((512,260),Image.LANCZOS); open('words.raw','wb').write(Image.merge('RGBA',(q.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(2)).point(lambda v:min(255,v*3)),q.filter(ImageFilter.MaxFilter(3)),Image.new('L',q.size,0),Image.new('L',q.size,0))).tobytes())
-# The 95% figure: lettering with a cut-gem depth map.
-t=Image.new('L',(2048,860),0); line('95%',110,640)
-q=t.crop((0,0,t.getbbox()[2]+20,860)); t=Image.new('L',(2048,860),0); t.paste(q,((2048-q.width)//2,0))
-Image.merge('LA',(Image.new('L',t.size,255),t)).convert('RGBA').save('../web/rate.webp',lossless=True)
-q=t.resize((512,215),Image.LANCZOS); wide=q.filter(ImageFilter.GaussianBlur(9)).point(lambda v:int(255*max(0,(v/255-.45)/.55)))
-open('rate.raw','wb').write(Image.merge('RGBA',(q.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(2)).point(lambda v:min(255,v*3)),q.filter(ImageFilter.MaxFilter(3)),wide,q.filter(ImageFilter.MaxFilter(3)))).tobytes())
 # The mark as a small sprite. share.jpg is a screenshot of the opening scene, so it is not made here.
 o=Image.new('RGB',(16,16),(8,8,8))
 for y in range(16):

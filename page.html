@@ -12,8 +12,8 @@
 <link rel="icon" href="favicon.png">
 <link rel="preload" href="dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="film.css?v=8">
-<script src="film.js?v=8" type="module"></script>
+<link rel="stylesheet" href="film.css?v=9">
+<script src="film.js?v=9" type="module"></script>
 </head>
 <body>
 <canvas id="screen" aria-hidden="true"></canvas>
@@ -35,22 +35,21 @@
     <h2 class="rise"><span>A group of investors</span></h2>
     <p class="lede rise"><span>No-nonsense professionals on a mission.</span></p>
   </section>
-  <section class="cap" id="networks">
+  <section class="cap staked" id="networks">
     <h2 class="rise"><span>Validators on six Cosmos networks</span></h2>
-    <p class="lede rise"><span>We help keep every one of them running.</span></p>
-  </section>
-  <section class="cap staked" id="staked">
-    <h2 class="rise"><span>Staked with us</span></h2>
-    <ul class="rise">
+    <p class="lede rise"><span>We help keep every one of them running. Staked with us:</span></p>
+    <ul class="rise" id="staked">
 {{networks}}    </ul>
   </section>
   <section class="cap blocks" id="blocks">
-    <h2 class="rise"><span data-signed>{{signed}}</span></h2>
-    <p class="lede rise"><span>of our last <span data-window>{{window}}</span> blocks signed, across all six networks.</span></p>
-  </section>
-  <section class="cap rewards" id="rewards">
-    <h2 class="drawn">95%</h2>
-    <p class="lede rise"><span>of the staking rewards stay with you. Our commission is 5%, and 10% on Osmosis.</span></p>
+    <div>
+      <h2 class="rise"><span data-signed>{{signed}}</span></h2>
+      <p class="lede rise"><span>of our last <span data-window>{{window}}</span> blocks signed, across all six networks.</span></p>
+    </div>
+    <div id="rewards">
+      <h2 class="rise"><span>95%</span></h2>
+      <p class="lede rise"><span>of the staking rewards stay with you. Our commission is 5%, and 10% on Osmosis.</span></p>
+    </div>
   </section>
   <section class="cap end" id="end">
     <h2><img src="wordmark.webp" width="1664" height="160" alt="The Cybernetics"></h2>
