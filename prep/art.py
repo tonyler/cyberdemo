@@ -29,20 +29,31 @@ open('head.raw','wb').write(Image.merge('RGBA',(edge,c,dome,m)).tobytes()); prin
 w=Image.open(R+'word.png').convert('RGBA').getchannel('A')
 w=up(w,2.2).point([max(0,min(255,int((v-128)*4+128))) for v in range(256)])
 Image.merge('LA',(Image.new('L',w.size,17),w)).convert('RGBA').save('../web/wordmark.webp',lossless=True); print('word',w.size)
-f=ImageFont.truetype('G.ttf',560); f.set_variation_by_axes([900,0,100,0])
+Image.merge('LA',(Image.new('L',(208,20),17),w.resize((208,20),Image.BOX).point(lambda v:255*(v>70)))).convert('RGBA').save('../web/wordmark-pixel.webp',lossless=True)
+f=ImageFont.truetype('Jersey10.ttf',900)
 t=Image.new('L',(2048,1040),0); d=ImageDraw.Draw(t)
-def line(txt,y,h):
+def line(txt,y,h,x=20):
     b=f.getbbox(txt); q=Image.new('L',(b[2]-b[0],b[3]-b[1]),0); ImageDraw.Draw(q).text((-b[0],-b[1]),txt,font=f,fill=255)
     q=q.resize((int(q.width*h/q.height),h),Image.LANCZOS) if q.width*h/q.height<=2008 else q.resize((2008,h),Image.LANCZOS)
-    t.paste(q,(20,y)); print(txt,q.size)
-line('WE',20,480); line('BUILD',540,480)
+    t.paste(q,(x,y)); print(txt,q.size)
+line('WE',20,480,220); line('BUILD',540,480,220)
 Image.merge('LA',(Image.new('L',t.size,0),t)).convert('RGBA').save('../web/words.webp',lossless=True)
 q=t.resize((512,260),Image.LANCZOS); open('words.raw','wb').write(Image.merge('RGBA',(q.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(2)).point(lambda v:min(255,v*3)),q.filter(ImageFilter.MaxFilter(3)),Image.new('L',q.size,0),Image.new('L',q.size,0))).tobytes())
 t.save('words.png')
 # The 95% figure: lettering with a cut-gem depth map.
-t=Image.new('L',(2048,860),0); d=ImageDraw.Draw(t); line('95%',20,820)
+t=Image.new('L',(2048,860),0); d=ImageDraw.Draw(t); line('95',50,750)
+# The font's own percent sign is too thin to cut into shards, so this one is drawn on the same square grid.
+x0,c=t.getbbox()[2]+90,75
+for x,y,w in [(0,0,3),(5,7,3)]+[(6-1.5*i,2*i,2) for i in range(5)]: d.rectangle([x0+x*c,50+y*c,x0+(x+w)*c-1,50+(y+w)*c-1],fill=255)
+q=t.crop((0,0,t.getbbox()[2]+20,860)); t=Image.new('L',(2048,860),0); t.paste(q,((2048-q.width)//2,0))
 Image.merge('LA',(Image.new('L',t.size,255),t)).convert('RGBA').save('../web/rate.webp',lossless=True)
 q=t.resize((512,215),Image.LANCZOS); wide=q.filter(ImageFilter.GaussianBlur(9)).point(lambda v:int(255*max(0,(v/255-.45)/.55)))
 open('rate.raw','wb').write(Image.merge('RGBA',(q.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(2)).point(lambda v:min(255,v*3)),q.filter(ImageFilter.MaxFilter(3)),wide,q.filter(ImageFilter.MaxFilter(3)))).tobytes())
-fav=Image.open(R+'mark.webp').convert('RGBA')
-o=Image.new('RGBA',(1200,630),(237,237,235,255)); h2=head.convert('RGBA').resize((640,563)); o.alpha_composite(h2,(280,10)); ww=Image.open('../web/wordmark.webp').resize((416,40)); o.alpha_composite(ww,(392,576)); o.convert('RGB').save('../web/share.jpg',quality=88)
+# The mark as a small sprite. share.jpg is a screenshot of the opening scene, so it is not made here.
+o=Image.new('RGB',(16,16),(7,7,13))
+for y in range(16):
+    for x in range(16):
+        r=math.hypot(x-7.5,y-7.5)
+        if 3.9<r<5.6: o.putpixel((x,y),(255,154,31))
+        if x==y and 1<=x<=14: o.putpixel((x,y),(255,240,77))
+o.resize((256,256),Image.NEAREST).save('../web/favicon.png',optimize=True)

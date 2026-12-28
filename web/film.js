@@ -1,4 +1,4 @@
-// Plays the film. Geometry (film.bin) and the page come from the Blood build; this file only
+// Plays the film, as an arcade machine would show it. Geometry (film.bin) and the page come from the Blood build; this file only
 // plays it: one scroll, swipe or key press runs the film to the next scene and stops there.
 const HEAD = 0, WORDS = 1, CHAIN = 2, BLOCKS = 3, RATE = 4;
 // Each scene: the moment ("beat") the film rests on, and the seconds it takes to arrive from the scene before.
@@ -8,7 +8,7 @@ const FOV = Math.tan(17 * Math.PI / 180);
 const root = document.documentElement;
 const canvas = document.getElementById('stage');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ramp = (x, a, b) => clamp((x - a) / (b - a));
@@ -66,11 +66,11 @@ void main(){
 const FS = `#version 300 es
 precision highp float; precision highp int;
 in vec2 vA, vB; in vec3 wp; in float t, lit; flat in float tint;
-uniform sampler2D head, words, rate; uniform int kindA, kindB; uniform float dark, scat, fog; uniform vec3 eye;
+uniform sampler2D head, words, rate; uniform int kindA, kindB; uniform float scat, fog; uniform vec3 eye;
 uniform vec4 hole; // centre, radius, mode: 0 none, 1 keep inside, -1 keep outside
 uniform vec2 res;
 out vec4 col;
-vec4 art(int k, vec2 uv, vec4 solid){ return k==0 ? texture(head,uv) : k==1 ? texture(words,uv) : k==4 ? vec4(min(solid.rgb*1.5+.12,.95), texture(rate,uv).a) : solid; }
+vec4 art(int k, vec2 uv, vec4 solid){ return k==0 ? texture(head,uv) : k==1 ? vec4(vec3(.64),texture(words,uv).a) : k==4 ? vec4(min(solid.rgb*1.5+.12,.95), texture(rate,uv).a) : solid; }
 void main(){
   if (hole.w != 0.) {
     float d = length((gl_FragCoord.xy/res*2.-1.-hole.xy)*vec2(res.x/res.y,1.)) - hole.z;
@@ -80,31 +80,62 @@ void main(){
   vec3 e = normalize(eye-wp); n *= sign(dot(n,e));
   float light = clamp(dot(n, normalize(vec3(-.45,.75,.55))),0.,1.);
   float rim = pow(1.-abs(dot(n,e)),3.);
-  float ink = .035 + light*light*.30 + rim*.12 + tint*.03;          // dark facet on paper
-  float chalk = .07 + pow(light,1.7)*.86 + rim*.14;                           // pale facet on black
-  float face = mix(ink, chalk*mix(.24,1.,lit), dark);
+  float face = .07 + pow(light,1.7)*.86 + rim*.14;               
+  face *= mix(.24,1.,lit);
   vec4 solid = vec4(vec3(face),1.);
   vec4 a = art(kindA,vA,solid), b = art(kindB,vB,solid);
   float relief = (light-.62)*.16;
-  float paper = mix(.929,.93,dark);
-  if (kindA<2) a.rgb = vec3(mix(.055+max(relief,0.)*1.5, paper+min(relief,0.)*.6, a.r));
-  if (kindB<2) b.rgb = vec3(mix(.055+max(relief,0.)*1.5, paper+min(relief,0.)*.6, b.r));
+  if (kindA==0) a.rgb = vec3(mix(.21+max(relief,0.)*1.5, .93+min(relief,0.)*.6, a.r));
+  if (kindB==0) b.rgb = vec3(mix(.21+max(relief,0.)*1.5, .93+min(relief,0.)*.6, b.r));
   float loose = clamp(scat*4.,0.,1.);
   a = mix(a, solid, max(loose, smoothstep(.02,.22,t))); b = mix(b, solid, smoothstep(.98,.8,t));
   vec4 c = mix(a,b,smoothstep(.45,.55,t));
   if (c.a < .06) discard;
-  vec3 bg = mix(vec3(.929,.929,.922), vec3(.05), dark);
+  vec3 bg = vec3(.05);
   float far = length(eye-wp);
   c.rgb = mix(c.rgb, bg, clamp((far-fog)/(fog*1.5),0.,.94));
   col = vec4(c.rgb, c.a);
 }`;
 const BGV = `#version 300 es
 void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(p*2.-1.,0.,1.); }`;
-const BGF = `#version 300 es
-precision highp float; uniform vec4 hole; uniform vec2 res; uniform float dark; out vec4 col;
-void main(){ float d = length((gl_FragCoord.xy/res*2.-1.-hole.xy)*vec2(res.x/res.y,1.)) - hole.z;
-  float inside = hole.w==0. ? 0. : smoothstep(1.5/res.y,-1.5/res.y,d);
-  col = vec4(mix(vec3(.929,.929,.922), vec3(.05), mix(dark,1.-dark,inside)),1.); }`;
+// The arcade screen: the film is drawn small, reduced to five colours with a dot pattern, and shown as fat pixels.
+const CRT = `#version 300 es
+precision highp float; uniform sampler2D film; uniform vec4 hole; uniform vec2 out_; uniform float px, coarse, tear, time, travel;
+uniform vec3 lo, mid, top, low_; out vec4 col;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float bayer(vec2 p){ ivec2 i = ivec2(p) & 3; int m[16] = int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[i.y*4+i.x]) + .5) / 16.; }
+float light(vec2 uv, float lod){ return clamp((textureLod(film, uv, lod).g-.05)/.84, 0., 1.); }
+vec3 paint(vec2 uv, vec2 cell){
+  float v = light(uv, 1. + log2(coarse)), g = floor(uv.y*14.)/14.;
+  int i = int(clamp(floor(pow(v,.8)*4. + bayer(cell)), 0., 4.));
+  vec3 hi = mix(low_, top, smoothstep(.25,.85,g));
+  return i==0 ? vec3(.027,.027,.05) : i==1 ? lo : i==2 ? mid : i==3 ? hi : vec3(1.,.99,.94);
+}
+void main(){
+  float size = px*coarse; vec2 f = gl_FragCoord.xy, cell = floor(f/size), uv = (cell+.5)*size/out_;
+  float band = floor(cell.y/5.), slip = step(.55, hash(vec2(band, floor(time*18.)))) * (hash(vec2(band+9., floor(time*18.)))-.5) * tear;
+  uv.x += floor(slip*40.)/160.;
+  vec2 split = vec2(tear*.012, 0.);
+  vec3 c = vec3(paint(uv+split,cell).r, paint(uv,cell).g, paint(uv-split,cell).b);
+  // A bright rim on the edge between the two worlds.
+  if (hole.w != 0.) { float d = length((uv*2.-1.-hole.xy)*vec2(out_.x/out_.y,1.)) - hole.z; if (abs(d) < .022) c = mix(top, vec3(1.), .5); }
+  // Stars, only where the film is empty.
+  if (light(uv,1.) < .03) for (int n=0;n<3;n++) {
+    float k = float(n+1); vec2 s = floor(f/px); s.y += floor(travel*k*46. + time*k*3.);
+    vec2 q = floor(s/37.), o = floor(vec2(hash(q+k), hash(q+k+7.))*36.);
+    if (s-q*37. == o && hash(q+k*3.) > .45) c += mix(mid,vec3(1.),.4) * (.25+.25*k) * (.6+.4*step(.3,fract(time*.7+hash(q))));
+  }
+  vec3 glow = (mix(low_,top,uv.y)) * (light(f/out_,4.5)*.16 + light(f/out_,6.)*.12);
+  vec2 g = fract(f/px);
+  c *= mix(1., .62, step(1.-1./px*max(1.,floor(px/3.)), g.y)); c *= 1. - .1*step(1.-1./px, g.x);
+  vec2 e = f/out_*2.-1.; c = (c + glow) * (1. - .38*pow(dot(e,e)*.5, 2.));
+  col = vec4(c,1.);
+}`;
+// One palette per scene: shadow, middle, and the two ends of the bright colour (top, bottom).
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+const COLOURS = [['#3a0f4a', '#d11f5b', '#ffd21f', '#ff5a1f'], ['#0d3a4a', '#0f8f7a', '#d9ff3d', '#19e08a'], ['#1b1f7a', '#2f5bff', '#4df0ff', '#4d8dff'],
+  ['#4a0f3a', '#c21f8a', '#ff9a3d', '#ff3d8a'], ['#102a6b', '#1f6fe0', '#5dffd9', '#2fb4ff'], ['#0f3d1e', '#1f9a3d', '#eaff4d', '#4dff5a'],
+  ['#5a1a0a', '#d1560f', '#fff04d', '#ff9a1f'], ['#3a0f4a', '#d11f5b', '#ffd21f', '#ff5a1f']].map(c => c.map(hex));
 
 function program(vs, fs) {
   const p = gl.createProgram();
@@ -137,7 +168,7 @@ async function texture(url, unit) {
 
 // ---- Camera: [beat, target x y z, half width, half height, turn, tilt, changes for tall screens by position]
 const DAY = [
-  [0, 0, -.2, .2, 1.28, 1.42, -.1, .05, { 2: -.3, 4: .98 }], [1.3, 0, 0, .2, 2, 1.7, .5, .1, { 4: 1.6 }],
+  [0, 0, -.42, .2, 1.28, 1.6, -.1, .05, { 2: -.3, 4: .98 }], [1.3, 0, 0, .2, 2, 1.7, .5, .1, { 4: 1.6 }],
   [2.7, 0, -.2, 0, 2.4, 2, -.12, .04, { 2: -.35, 4: 2.2 }], [3.7, 0, 0, 0, 1.6, 1.6, -.4, .06, { 4: 1.4 }],
   [5.55, 0, -.85, -2, 3.9, 2.75, .12, .08, { 2: -.35, 4: 1.75 }], [6, 0, -.3, -1, 3, 2, .25, .06, { 4: 1.5 }], [7, -.021, .373, .5925, .016, .016, 0, 0],
 ];
@@ -147,7 +178,7 @@ const NIGHT = [
   [12, 0, -1.9, 0, 5, 3.4, -.3, .34, { 1: -.4, 2: -1.4, 4: 2.1, 6: -1.05, 7: .42 }],
   [13.9, 0, -2.1, 0, 3.9, 3.3, .5, .42, { 2: -1.1, 4: 2.3, 7: .5 }],
   [15.9, 0, -.35, 0, 2.7, 1.6, -.16, .06, { 2: -.4, 4: 2.25 }],
-  [17.2, 0, -.2, .2, 1.28, 1.42, .3, .05, { 2: -.3, 4: 1 }], [17.9, 0, -.2, .2, 1.28, 1.42, -.1, .05, { 2: -.3, 4: .98 }],
+  [17.2, 0, -.42, .2, 1.28, 1.6, .3, .05, { 2: -.3, 4: 1 }], [17.9, 0, -.42, .2, 1.28, 1.6, -.1, .05, { 2: -.3, 4: .98 }],
 ];
 function camera(keys, b, aspect, swayX, swayY, roll) {
   let i = 0; while (i < keys.length - 2 && b > keys[i + 1][0]) i++;
@@ -198,9 +229,43 @@ const TALL = [[0, 0, 0], [-1.25, .75, -1.6], [1.25, .75, -1.6], [0, 1.45, -2.9],
   [0, 3.1, -5.8], [-2.6, 3.2, -6], [2.6, 3.2, -6], [-1.4, 4, -7], [1.4, 4, -7], [-3.4, 2.1, -5], [3.4, 2.1, -5]];
 const [crowdWide, crowdTall] = [WIDE, TALL].map(list => new Float32Array(list.flatMap(([x, y, z]) => [x, y, z, x > 0 ? -1 : 1])));
 
+// 8-bit sound, made on the spot from square waves. Off until the visitor asks for it.
+const sound = (() => {
+  let ctx, out, noise, on = false;
+  const button = document.querySelector('.sound');
+  const beep = (f, at, long, to = f, type = 'square', loud = .5) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + long);
+    g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(.001, t + long); o.connect(g).connect(out); o.start(t); o.stop(t + long);
+  };
+  const crash = (at, long) => {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + at;
+    s.buffer = noise; s.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(6000, t); f.frequency.exponentialRampToValueAtTime(200, t + long);
+    g.gain.setValueAtTime(.45, t); g.gain.exponentialRampToValueAtTime(.001, t + long); s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + long);
+  };
+  button.addEventListener('click', () => {
+    if (!ctx) {
+      ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = .12; out.connect(ctx.destination);
+      noise = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i += 6) d.fill(Math.random() * 2 - 1, i, i + 6);
+    }
+    on = !on; if (on) { ctx.resume(); beep(988, 0, .09); beep(1319, .09, .4); } else ctx.suspend();
+    button.textContent = on ? 'Sound on' : 'Sound off'; button.setAttribute('aria-pressed', on);
+  });
+  return {
+    go(i, time) { // break apart, climb while flying, land on a chord a step higher each scene
+      if (!on) return;
+      const base = 131 * 2 ** ([0, 2, 4, 5, 7, 9, 11, 12][i] / 12), steps = Math.max(4, Math.round(time * 9));
+      crash(0, .35);
+      for (let n = 0; n < steps; n++) beep(base * [1, 1.5, 2, 2.5][n % 4] * (1 + (n >> 2 & 1)), n / 9, .1, undefined, 'square', .28);
+      [2, 2.5, 3, 4].forEach((m, n) => beep(base * m, time + n * .06, .35)); beep(base / 2, time, .5, base / 2, 'triangle', 1);
+    },
+    zap() { if (on) beep(1400, 0, .16, 180, 'square', .35); },
+  };
+})();
+
 async function start() {
   if (!gl) return;
-  const main = program(VS, FS), back = program(BGV, BGF);
+  const main = program(VS, FS), crt = program(BGV, CRT);
   const [bin] = await Promise.all([fetch('film.bin' + V).then(r => { if (!r.ok) throw new Error('film.bin'); return r.arrayBuffer(); }), texture('head.webp', 0), texture('words.webp', 1), texture('rate.webp', 2)]);
 
   // film.bin: five scenes, each a run of corners as six 16-bit numbers.
@@ -230,9 +295,24 @@ async function start() {
     gl.vertexAttribPointer(c, 3, gl.FLOAT, false, 0, o * 12);
   };
 
+  // The small picture the film is drawn into before it reaches the screen.
+  const film = gl.createTexture(), soft = gl.createFramebuffer(), flat = gl.createFramebuffer(), ink = gl.createRenderbuffer(), depth = gl.createRenderbuffer();
+  const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
+  function screen(w, h) {
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, film);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, flat); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, film, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, soft);
+    for (const [b, f, a] of [[ink, gl.RGBA8, gl.COLOR_ATTACHMENT0], [depth, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]]) {
+      gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, f, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, a, gl.RENDERBUFFER, b);
+    }
+  }
+
   bind(HEAD, 0, 6); bind(WORDS, 3, 7);
   root.classList.add('film');
-  let W = 0, H = 0, beat = 0, scene = 0, trip = { from: 0, to: 0, at: 0, time: 0 }, seen = -1, last = 0, born = 0, intro = still ? 1 : 0, speed = 0, dirty = true, quality = 1, cost = 16, count = 0;
+  let W = 0, H = 0, OW = 0, OH = 0, px = 3, tear = 0, beat = 0, scene = 0, trip = { from: 0, to: 0, at: 0, time: 0 }, seen = -1, last = 0, born = 0, intro = still ? 1 : 0, speed = 0, dirty = true;
   const mouse = { x: 9, y: 9, tx: 9, ty: 9, sx: 0, sy: 0, on: 0, want: 0 }, ring = { x: 0, y: 0, at: -9 };
   // ---- One gesture, one scene. The film never rests between scenes.
   const reel = document.querySelector('.reel');
@@ -246,11 +326,14 @@ async function start() {
     // Time for the scenes crossed; a long jump fast-forwards.
     const time = SCENES.slice(Math.min(i, scene) + 1, Math.max(i, scene) + 1).reduce((a, s) => a + s[2], 0);
     const whole = Math.abs(SCENES[i][1] - SCENES[scene][1]), left = Math.abs(SCENES[i][1] - beat);
+    sound.go(i, clamp(time * Math.min(1.3, left / whole), .7, 4));
     scene = i; trip = { from: beat, to: SCENES[i][1], at: now, time: clamp(time * Math.min(1.3, left / whole), .7, 4) };
     history.replaceState(null, '', i ? '#' + SCENES[i][0] : location.pathname + location.search);
     mark();
   }
-  const mark = () => marks.forEach((b, i) => i === scene ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  const label = document.querySelector('.stage');
+  const mark = () => { label.textContent = `Stage ${scene + 1}/${SCENES.length}`; marks.forEach((b, i) => i === scene ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); };
+  document.querySelector('.play').addEventListener('click', () => go(1));
   const jump = () => { scene = Math.max(0, SCENES.findIndex(s => '#' + s[0] === location.hash)); beat = SCENES[scene][1]; trip = { from: beat, to: beat, at: 0, time: 1 }; mark(); };
   // A wheel notch or trackpad flick counts once: the glide after a flick fades, a new push does not.
   let wheelAt = 0, wheelSize = 0, stepAt = -9e9, pushed = 0;
@@ -278,8 +361,11 @@ async function start() {
   });
   addEventListener('hashchange', () => { const i = SCENES.findIndex(s => '#' + s[0] === location.hash); if (i >= 0) go(i); });
   const size = () => {
-    const d = Math.min(devicePixelRatio || 1, 2) * quality, w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
-    if (w !== W || h !== H) { canvas.width = W = w; canvas.height = H = h; dirty = true; }
+    const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
+    if (w === OW && h === OH) return;
+    canvas.width = OW = w; canvas.height = OH = h; dirty = true;
+    // About 240 fat pixels on the short side, like the old machines.
+    px = Math.max(2, Math.round(Math.min(w, h) / 240)); W = Math.ceil(w / px) * 2; H = Math.ceil(h / px) * 2; screen(W, H);
   };
   addEventListener('resize', size); size(); jump();
   const point = e => {
@@ -287,7 +373,7 @@ async function start() {
     if (!mouse.want) { mouse.x = mouse.tx; mouse.y = mouse.ty; } mouse.want = 1;
   };
   addEventListener('pointermove', point, { passive: true });
-  addEventListener('pointerdown', e => { point(e); ring.x = mouse.tx; ring.y = mouse.ty; ring.at = performance.now() / 1000; }, { passive: true });
+  addEventListener('pointerdown', e => { point(e); if (!e.target.closest('a, button')) sound.zap(); ring.x = mouse.tx; ring.y = mouse.ty; ring.at = performance.now() / 1000; }, { passive: true });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerType !== 'mouse') mouse.want = 0; });
   root.addEventListener('pointerleave', () => mouse.want = 0);
   // Keyboard users tabbing to the last links are taken to the scene that holds them.
@@ -307,15 +393,15 @@ async function start() {
     canvas.addEventListener('webglcontextrestored', () => { clearTimeout(wait); location.reload(); });
   });
 
-  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.DEPTH_TEST); gl.clearColor(.05, .05, .05, 1);
   gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
 
-  function draw(s, cam, now, hole, dark) {
+  function draw(s, cam, now, hole) {
     const u = main.u, asp = W / H, age = now - ring.at;
     gl.useProgram(main.p); bind(s.A, 0, 6); bind(s.B, 3, 7);
     gl.uniform1i(u.kindA, s.A); gl.uniform1i(u.kindB, s.B); gl.uniform1i(u.head, 0); gl.uniform1i(u.words, 1); gl.uniform1i(u.rate, 2);
     gl.uniform1f(u.T, clamp(s.T)); gl.uniform1f(u.scat, s.scat || 0); gl.uniform1f(u.crowd, s.crowd || 0); gl.uniform1f(u.front, s.front || 0);
-    gl.uniform1f(u.time, now % 1000); gl.uniform1f(u.life, still ? 0 : 1); gl.uniform1f(u.aspect, asp); gl.uniform1f(u.dark, dark);
+    gl.uniform1f(u.time, now % 1000); gl.uniform1f(u.life, still ? 0 : 1); gl.uniform1f(u.aspect, asp);
     gl.uniform1f(u.hover, still ? 0 : mouse.on); gl.uniform2f(u.mouse, mouse.x, mouse.y);
     gl.uniform4f(u.burst, ring.x, ring.y, age * 1.7, still || age > 2 ? 0 : (1 - age / 2) ** 2);
     gl.uniform4fv(u.inst, asp < 1 ? crowdTall : crowdWide); gl.uniformMatrix4fv(u.vp, false, cam.vp); gl.uniform3fv(u.eye, cam.eye);
@@ -336,9 +422,6 @@ async function start() {
       const was = beat; beat = part === 1 && Math.abs(play - beat) < .002 ? play : lerp(beat, play, 1 - Math.exp(-dt * 14));
       speed = lerp(speed, (beat - was) / dt, 1 - Math.exp(-dt * 5));
     }
-    // Slow graphics: draw fewer pixels rather than dropping frames.
-    cost = lerp(cost, dt * 1000, .08);
-    if (++count > 45 && cost > 26 && quality > .45) { quality *= .8; count = 0; cost = 16; size(); }
     seen = beat; dirty = false;
     const k = 1 - Math.exp(-dt * 7), slow = 1 - Math.exp(-dt * 2.6);
     mouse.x = lerp(mouse.x, mouse.tx, k); mouse.y = lerp(mouse.y, mouse.ty, k); mouse.on = lerp(mouse.on, mouse.want, k);
@@ -350,13 +433,11 @@ async function start() {
 
     const diag = Math.hypot(asp, 1) * 1.02;
     const portal = ramp(b, 6.45, 7), ret = ramp(b, 16.3, 16.95);
-    let hole = [0, 0, 0, 0], night = b >= 7 ? 1 : 0;
+    let hole = [0, 0, 0, 0];
     if (b < 7 && portal > 0) hole = [0, 0, diag * portal ** 2.2, 1];
-    if (ret > 0) { hole = [0, 0, diag * ease(ret), 1]; if (ret >= 1) { hole[3] = 0; night = 0; } }
+    if (ret > 0) { hole = [0, 0, diag * ease(ret), 1]; if (ret >= 1) { hole[3] = 0; } }
 
-    gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.disable(gl.DEPTH_TEST); gl.useProgram(back.p);
-    gl.uniform4fv(back.u.hole, hole); gl.uniform2f(back.u.res, W, H); gl.uniform1f(back.u.dark, night); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, soft); gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
 
     const outside = [hole[0], hole[1], hole[2], hole[3] ? -1 : 0];
@@ -365,7 +446,7 @@ async function start() {
       const s = b < 2.7 ? { A: HEAD, B: WORDS, T: (b - .08) / 2, scat: (1 - intro) ** 3 }
                         : { A: WORDS, B: HEAD, T: (b - 2.72) / 1.4, crowd: ramp(b, 3.85, 5.4), fog: cam.d + 3 };
       // In the shader, hole.w = 1 drops what is outside the circle and -1 drops what is inside.
-      draw(s, cam, now, outside, 0);
+      draw(s, cam, now, outside);
     }
     if (b > 6.45) {
       const cam = camera(NIGHT, b, asp, swayX, swayY, roll);
@@ -375,16 +456,31 @@ async function start() {
       s.front = -3 + ramp(b, 12.7, 13.9) * 34;
       const near = clamp(Math.round(cam.x / 1.56 + 2.5), 0, 5), name = b > 8.1 && b < 11.25 ? names[near] : '';
       if (flash.textContent !== name) flash.textContent = name;
-      if (b < 7) { gl.clear(gl.DEPTH_BUFFER_BIT); draw(s, cam, now, hole, 1); }
-      else if (hole[3]) { draw(s, cam, now, outside, 1); draw(s, cam, now, hole, 0); }
-      else draw(s, cam, now, hole, night);
+      if (b < 7) { gl.clear(gl.DEPTH_BUFFER_BIT); draw(s, cam, now, hole); }
+      else draw(s, cam, now, [0, 0, 0, 0]);
     }
+
+    // Small picture to arcade screen.
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, soft); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, flat);
+    gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, OW, OH);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, film); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.disable(gl.DEPTH_TEST); gl.useProgram(crt.p);
+    let at = 0; while (at < SCENES.length - 2 && b > SCENES[at + 1][1]) at++;
+    const mix = ramp(b, lerp(SCENES[at][1], SCENES[at + 1][1], .3), lerp(SCENES[at][1], SCENES[at + 1][1], .8));
+    const pal = COLOURS[at].map((c, i) => c.map((v, j) => lerp(v, COLOURS[at + 1][i][j], mix)));
+    const rush = still ? 0 : clamp(Math.abs(speed) / 2.2 - .12); tear = lerp(tear, rush, k);
+    const u = crt.u; gl.uniform1i(u.film, 3); gl.uniform4fv(u.hole, hole); gl.uniform2f(u.out_, OW, OH);
+    gl.uniform1f(u.px, px); gl.uniform1f(u.coarse, 1 + Math.round(tear * 2)); gl.uniform1f(u.tear, tear > .08 ? tear : 0);
+    gl.uniform1f(u.time, still ? 0 : now % 600); gl.uniform1f(u.travel, b);
+    ['lo', 'mid', 'top', 'low_'].forEach((n, i) => gl.uniform3fv(u[n], pal[i]));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    pal.forEach((c, i) => root.style.setProperty('--c' + i, `rgb(${c.map(v => Math.round(v * 255)).join(' ')})`));
 
     if (b <= 6.45 && flash.textContent) flash.textContent = '';
     captions(b);
     marks.forEach((m, i) => { const full = i ? ramp(b, SCENES[i - 1][1], SCENES[i][1]) : 1; if (m.full !== full) m.style.setProperty('--full', m.full = full); });
-    const flip = (b > 6.9 && ret < .85) ? 1 : 0;
-    root.style.setProperty('--fg', flip ? 'var(--paper)' : 'var(--ink)'); root.style.setProperty('--bg', flip ? '13 13 13' : '237 237 235'); root.style.setProperty('--flip', flip); root.style.setProperty('--low', flip && b > 8.1 ? 1 : 0);
+    root.style.setProperty('--low', b > 8.1 && b < 16.6 ? 1 : 0);
     home.toggleAttribute('data-off', b < .5 || b > 17);
   }
   requestAnimationFrame(frame);
