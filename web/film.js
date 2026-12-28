@@ -244,24 +244,39 @@ const TALL = [[0, 0, 0], [-1.25, .75, -1.6], [1.25, .75, -1.6], [0, 1.45, -2.9],
   [0, 3.1, -5.8], [-2.6, 3.2, -6], [2.6, 3.2, -6], [-1.4, 4, -7], [1.4, 4, -7], [-3.4, 2.1, -5], [3.4, 2.1, -5]];
 const [crowdWide, crowdTall] = [WIDE, TALL].map(list => new Float32Array(list.flatMap(([x, y, z]) => [x, y, z, x > 0 ? -1 : 1])));
 
-// The soundtrack (sound.js) loads only when the visitor asks for it.
+// The soundtrack (sound.js) is on unless the visitor turned it off last time. Browsers keep a page silent until
+// the first click, tap or key press, so until then the button asks for one.
 const sound = (() => {
   let ctx, synth, on = false;
   const button = document.querySelector('.sound');
-  button.addEventListener('click', async () => {
-    on = !on; button.textContent = on ? 'Sound on' : 'Sound off'; button.setAttribute('aria-pressed', on);
-    ctx ||= new AudioContext(); // made inside the click, as phones require
-    if (on) ctx.resume();
+  const playing = () => on && ctx?.state === 'running';
+  const show = () => {
+    button.textContent = !on ? 'Sound off' : playing() || document.hidden ? 'Sound on' : matchMedia('(hover: none) and (pointer: coarse)').matches ? 'Tap for sound' : 'Click for sound';
+    button.setAttribute('aria-pressed', !!playing());
+  };
+  async function turn(to) {
+    on = to; if (!ctx) { ctx = new AudioContext(); ctx.addEventListener('statechange', show); }
+    if (on) ctx.resume().catch(() => {});
+    show();
     try { synth ||= import('./sound.js' + V).then(m => m.play(ctx, () => me.level)); const s = await synth; s.out.gain.setTargetAtTime(on ? .6 : 0, ctx.currentTime, on ? .3 : .08); }
-    catch (e) { synth = null; on = false; button.textContent = 'Sound off'; button.setAttribute('aria-pressed', false); console.error(e); }
+    catch (e) { synth = null; on = false; show(); console.error(e); }
     if (!on) setTimeout(() => on || ctx.suspend(), 500);
+  }
+  button.addEventListener('click', () => {
+    const to = !playing(); turn(to);
+    try { localStorage.sound = to ? 'on' : 'off'; } catch { /* then it is on again next time */ }
   });
+  for (const n of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(n, e => {
+    if (on && !playing() && !button.contains(e.target)) ctx.resume().catch(() => {});
+  }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (ctx && on) document.hidden ? ctx.suspend() : ctx.resume(); });
   const me = {
     level: 0, // the scene we are in: later scenes have more instruments
-    go(time) { if (on) synth?.then(s => s.go(ctx.currentTime, time)); },
+    begin() { let off; try { off = localStorage.sound === 'off'; } catch { /* no memory: on */ } if (!off) turn(true); },
+    stop() { if (on) turn(false); },
+    go(time) { if (playing()) synth?.then(s => s.go(ctx.currentTime, time)); },
     hush(quiet) { if (on) synth?.then(s => s.out.gain.setTargetAtTime(quiet ? 0 : .6, ctx.currentTime, .25)); },
-    touch() { if (on) synth?.then(s => s.touch(ctx.currentTime)); },
+    touch() { if (playing()) synth?.then(s => s.touch(ctx.currentTime)); },
   };
   return me;
 })();
@@ -374,7 +389,7 @@ async function start() {
     easy = canvas.clientWidth > 1000 && w > h;
     px = Math.max(2, Math.round(Math.min(w, h) / (easy ? 320 : 240))); W = Math.ceil(w / px) * 2; H = Math.ceil(h / px) * 2; screen(W, H);
   };
-  addEventListener('resize', size); size(); jump();
+  addEventListener('resize', size); size(); jump(); sound.begin();
   const point = e => {
     mouse.tx = e.clientX / innerWidth * 2 - 1; mouse.ty = 1 - e.clientY / innerHeight * 2;
     if (!mouse.want) { mouse.x = mouse.tx; mouse.y = mouse.ty; } mouse.want = 1;
@@ -409,7 +424,7 @@ async function start() {
   // Devices sometimes take the graphics away (sleep, low memory). Reload once they return it;
   // if they do not, or it happens again within a minute, show the plain reading version.
   let lost = false;
-  const plain = () => root.classList.remove('film');
+  const plain = () => { root.classList.remove('film'); sound.stop(); };   // no button there, so no sound
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault(); lost = true;
     const again = Date.now() - (sessionStorage.lostAt || 0) < 60000; sessionStorage.lostAt = Date.now();
@@ -530,4 +545,4 @@ async function refresh() {
     }
   } catch { /* keep the numbers from the last build */ }
 }
-start().catch(e => { root.classList.remove('film'); console.error(e); refresh(); });
+start().catch(e => { root.classList.remove('film'); sound.stop(); console.error(e); refresh(); });

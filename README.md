@@ -5,7 +5,7 @@ A film of the brand in six scenes, shown as a retro synthwave tech demo in white
 - `web/` is the finished site. It is what the `gh-pages` branch serves.
 - `main.blood` and `mesh.blood` build `web/index.html` and `web/film.bin` (the shard geometry).
 - `web/film.js` plays the film in the browser with WebGL2.
-- `web/sound.js` plays the dark synthwave soundtrack live. It is off until the visitor turns it on.
+- `web/sound.js` plays the dark synthwave soundtrack live. It is on by default, starts at the first click, tap or key press (browsers require one), and remembers when a visitor turns it off.
 - `prep/` prepares the artwork. `web/share.jpg` is a screenshot of the opening scene.
 - The film uses the dashboard's fonts: Cybernetics, drawn from the logo by `dashboard/font/make.py`, and Quicksand (`web/dashboard/quicksand-OFL.txt`). `prep/art.py` draws "WE BUILD" with a heavier cut of the same lettering.
 - `dashboard/` is the Blood source of the validator dashboard. Its finished files are in `web/dashboard/`, live at https://tonyler.github.io/cyberdemo/dashboard/. See `dashboard/README.md`.
