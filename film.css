@@ -24,6 +24,7 @@ h2 { font-size: 7vw; }
 
 /* Plain reading version: no script, or no 3D graphics. */
 header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px var(--pad); }
+@media (min-width: 761px) { .film header { padding-top: calc(9px + env(safe-area-inset-top)) !important; } }
 header img { width: 232px; filter: invert(1); }
 .links { display: flex; gap: 1.2em; }
 .links a { padding: .6em 0; text-decoration: none; }
@@ -47,6 +48,8 @@ html:not(.film) .staked ul { margin-top: 1.5rem; max-width: 34rem; }
 .film body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .film #screen { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 .film .still { display: none; }
+.leaving :is(.cap, .flash, .panel, .links) { opacity: 0 !important; pointer-events: none; transition: opacity .25s !important; }
+.leaving main::after { opacity: 0 !important; }
 .film header { position: fixed; inset: 0 0 auto; z-index: 3; color: var(--fg); padding: calc(12px + env(safe-area-inset-top)) var(--side) 0; }
 /* Clears the picture behind the menu and the captions so the text always reads. */
 .film main::before, .film main::after { content: ""; position: fixed; inset: 0 0 auto; height: 120px; z-index: 1; pointer-events: none; background: linear-gradient(rgb(var(--bg) / .92) 35%, rgb(var(--bg) / 0)); }
@@ -107,5 +110,11 @@ html:not(.film) .staked ul { margin-top: 1.5rem; max-width: 34rem; }
   .film .cue, .film .end p, .film .staked ul { margin-top: .3em; }
   .film .cap { bottom: calc(var(--foot) + 24px); }
   h2 { font-size: 2.3rem; } .film .blocks h2 { font-size: 4.5rem; } .film .lede { margin-top: .3em; font-size: 1.05rem; } .film .staked li { font-size: .9rem; padding: .25em 0; }
+}
+/* Pages change with a short dissolve, and the logo keeps its place. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(*) { animation-duration: .35s; }
+  .home img { view-transition-name: brand; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

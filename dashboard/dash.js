@@ -1,6 +1,6 @@
 // The dashboard's controls and numbers. The daily series are worked out by crunch.wasm, which is
 // written in Blood; this file asks for live data, puts numbers on the page and steers the pixel screen.
-import { createScreen, COLOURS } from './screen.js?v=3';
+import { createScreen, COLOURS } from './screen.js?v=4';
 
 const LIVE = 'https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json';
 const NETS = ['cosmos', 'osmosis', 'juno', 'nolus', 'dymension', 'chihuahua'];
@@ -54,8 +54,8 @@ function set(change) {
 /* Data */
 let data = null, daily = null, lastDay = 0, stale = false, loading = true;
 const at = (net, kind, day) => daily[(net * KINDS + kind) * DAYS + day];
-const blood = WebAssembly.instantiateStreaming ? WebAssembly.instantiateStreaming(fetch('crunch.wasm?v=3')).catch(slow) : slow();
-async function slow() { return WebAssembly.instantiate(await (await fetch('crunch.wasm?v=3')).arrayBuffer()); }
+const blood = WebAssembly.instantiateStreaming ? WebAssembly.instantiateStreaming(fetch('crunch.wasm?v=4')).catch(slow) : slow();
+async function slow() { return WebAssembly.instantiate(await (await fetch('crunch.wasm?v=4')).arrayBuffer()); }
 let started = false;
 async function crunch(bytes) {
   const w = (await blood).instance.exports, count = 1 + NETS.length * KINDS * DAYS;
@@ -82,7 +82,7 @@ async function refresh() {
   clearTimeout(timer); loading = true; if (stale) status();
   const first = !data; let live = true;
   try { await read(LIVE); stale = false; }
-  catch (e) { live = false; stale = true; if (!data) await read('last.json?v=3').catch(() => {}); }
+  catch (e) { live = false; stale = true; if (!data) await read('last.json?v=4').catch(() => {}); }
   loading = false; timer = setTimeout(() => document.hidden ? 0 : refresh(), live ? 3e5 : 3e4);
   if (data) { putBlocks(); render(first ? null : { ...state }, first); }
   status();
@@ -381,7 +381,7 @@ function render(before = null, first = false) {
   if (moved || !before || before.chain !== state.chain) $('result').textContent = '';
   if (!$('list').hidden) list();
   const changed = before && before.chain !== state.chain, lane = changed && c && !moved ? NETS.indexOf(c.id) : null;
-  draw({ sweep: moved || changed, lane });
+  draw({ sweep: moved || changed, lane: first && arrive ? 2.5 : lane });        // from the film, the ridge rises outwards from the middle
   if (before && hashOf(before) !== hashOf(state)) $('say').textContent = `${c ? c.name : 'All networks'}. ${$('plot').getAttribute('aria-label')}`;
 }
 
@@ -457,4 +457,8 @@ let wait = 0;
 addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => data && draw({}), 80); });
 document.fonts?.ready.then(() => data && draw({}));
 
-readHash(); render(); refresh();
+// Coming from the film, the floor it ran along is already here; the rest arrives on top of it.
+const arrive = !still && document.documentElement.classList.contains('arrive');
+readHash(); render();
+if (arrive && state.view === 'charts') screen.set(place(true), EMPTY, { lit: true });
+refresh();

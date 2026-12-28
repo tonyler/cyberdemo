@@ -102,11 +102,12 @@ void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec
 // The monitor: the film is drawn small, reduced to five shades with a dot pattern, and shown as fat pixels.
 const CRT = `#version 300 es
 #define HORIZON .36
-precision highp float; uniform sampler2D film; uniform vec4 hole; uniform vec2 out_; uniform float px, coarse, tear, time, travel;
+precision highp float; uniform sampler2D film; uniform vec4 hole; uniform vec2 out_; uniform float px, coarse, tear, time, travel, leap; uniform vec4 land; uniform vec3 net[6];   // leap: 0 to 1 on the way to the dashboard; land: where its floor lies
 out vec4 col;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float bayer(vec2 p){ ivec2 i = ivec2(p) & 3; int m[16] = int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[i.y*4+i.x]) + .5) / 16.; }
-float light(vec2 uv, float lod){ vec3 s = textureLod(film, uv, lod).rgb; return clamp((max(s.r,max(s.g,s.b))-.05)/.84, 0., 1.); }
+float dim(){ return 1. - smoothstep(.3,.7,leap); }
+float light(vec2 uv, float lod){ vec3 s = textureLod(film, uv, lod).rgb; return clamp((max(s.r,max(s.g,s.b))-.05)/.84, 0., 1.)*dim(); }
 vec3 paint(vec2 uv, vec2 cell){
   float lod = 1. + log2(coarse), v = light(uv, lod), g = floor(uv.y*14.)/14.;
   int i = int(clamp(floor(pow(v,.8)*4. + bayer(cell)), 0., 4.));
@@ -122,22 +123,33 @@ void main(){
   // A bright rim on the edge between the two worlds.
   if (hole.w != 0.) { float d = length((uv*2.-1.-hole.xy)*vec2(out_.x/out_.y,1.)) - hole.z; if (abs(d) < .022) c = vec3(1.); }
   // Where the film is empty: a grid floor running to the horizon, and stars above it.
-  float sky = floor(f.y/px)*px/out_.y - HORIZON; bool empty = light(uv,1.) < .03;
+  float sky = floor(f.y/px)*px/out_.y - mix(HORIZON, land.x, smoothstep(0.,.8,leap)); bool empty = light(uv,1.) < .03;
   if (empty && sky < 0.) {
     float z = .16/(px*.5/out_.y - sky), w = px/out_.y; vec2 p = vec2((floor(f.x/px)+.5)*px/out_.x-.5, 0.); p.x *= out_.x/out_.y*z*4.; p.y = z*2.2 + time*.35 + travel*2.;
     vec2 d = vec2(abs(fract(p.x)-.5), abs(fract(p.y+.5)-.5)), t = vec2(w*z*4.*max(1., abs(p.x)/.64), w*z*z*13.75)*.55;
-    c += (d.x < t.x || d.y < t.y ? .28 : 0.) * smoothstep(0., .07, -sky) * (1.-smoothstep(.3,.5,max(t.x,t.y)));
+    c += (d.x < t.x || d.y < t.y ? .28 : 0.) * smoothstep(0., .07, -sky) * (1.-smoothstep(.1,.46,max(t.x,t.y))) * (1.-smoothstep(0.,.35,leap));
   }
-  if (empty && abs(sky) < px*.5/out_.y) c += .4 * (1. - abs(uv.x*2.-1.));
+  if (empty && abs(sky) < px*.5/out_.y) c += mix(.4 * (1. - abs(uv.x*2.-1.)), .5, smoothstep(.2,.8,leap));
   if (empty && sky > 0.) for (int n=0;n<3;n++) {
     float k = float(n+1); vec2 s = floor(f/px); s.y += floor(travel*k*14.);
     vec2 q = floor(s/37.), o = floor(vec2(hash(q+k), hash(q+k+7.))*36.);
     if (s-q*37. == o && hash(q+k*3.) > .45) c += .75 * (.25+.25*k) * (.6+.4*step(.3,fract(time*.7+hash(q))));
   }
-  vec3 glow = max(textureLod(film,f/out_,4.5).rgb-.05,0.)*.15 + max(textureLod(film,f/out_,6.).rgb-.05,0.)*.11;
+  if (leap > 0.) {
+    // The dashboard's road: six lanes in the networks' colours, drawn as dashboard/screen.js draws them.
+    float rise = sin(3.14159*min(leap*1.12,1.)), y = -sky*out_.y, deep = land.x*out_.y - land.y, v = y/deep, s = mix(.42,1.,v), s2 = mix(.42,1.,v+px/deep), n = 1./.42-1.;
+    float t = (1./s-1.)/n*10., t2 = (1./s2-1.)/n*10., run = 26.*leap*leap*(3.-2.*leap);
+    float wide = land.z*s/3., u = ((floor(f.x/px)+.5)*px - land.w)/wide + 3., lane = floor(u), a = (u-lane-.05)/.9, dot_ = px/(wide*.9);
+    if (y > 0. && lane >= 0. && lane < 6. && a >= 0. && a < 1. && v < smoothstep(.12,.6,leap)*2.4) {
+      bool rim = a < dot_ || a > 1.-dot_ || floor(t+run) != floor(t2+run);
+      if (rim) c = max(c, net[int(lane)] * min(1., mix(.2,.6,min(v,1.)) * (1.+rise*1.3)));
+    }
+    c += vec3(rise*.75) * exp(-abs(sky)*out_.y/px*.16) * (.35+.65*step(bayer(floor(f/px)), .9*exp(-abs(sky)*out_.y/px*.07)));
+  }
+  vec3 glow = max(textureLod(film,f/out_,4.5).rgb-.05,0.)*.15 + max(textureLod(film,f/out_,6.).rgb-.05,0.)*.11; glow *= dim();
   vec2 g = fract(f/px);
   c *= mix(1., .62, step(1.-1./px*max(1.,floor(px/3.)), g.y)); c *= 1. - .1*step(1.-1./px, g.x);
-  vec2 e = f/out_*2.-1.; c = (c + glow) * (1. - .38*pow(dot(e,e)*.5, 2.));
+  vec2 e = f/out_*2.-1.; c = (c + glow) * (1. - .38*(1.-leap)*pow(dot(e,e)*.5, 2.));
   col = vec4(c,1.);
 }`;
 function program(vs, fs) {
@@ -249,6 +261,7 @@ const sound = (() => {
   const me = {
     level: 0, // the scene we are in: later scenes have more instruments
     go(time) { if (on) synth?.then(s => s.go(ctx.currentTime, time)); },
+    hush(quiet) { if (on) synth?.then(s => s.out.gain.setTargetAtTime(quiet ? 0 : .6, ctx.currentTime, .25)); },
     touch() { if (on) synth?.then(s => s.touch(ctx.currentTime)); },
   };
   return me;
@@ -313,7 +326,7 @@ async function start() {
     b.addEventListener('click', () => go(i)); reel.append(b); return b;
   });
   function go(i, now = performance.now() / 1000) {
-    i = clamp(i, 0, SCENES.length - 1); if (i === scene) return;
+    i = clamp(i, 0, SCENES.length - 1); if (i === scene || leap) return;
     // Time for the scenes crossed; a long jump fast-forwards.
     const time = SCENES.slice(Math.min(i, scene) + 1, Math.max(i, scene) + 1).reduce((a, s) => a + s[2], 0);
     const whole = Math.abs(SCENES[i][1] - SCENES[scene][1]), left = Math.abs(SCENES[i][1] - beat);
@@ -372,6 +385,24 @@ async function start() {
   const home = document.querySelector('.home');
   home.addEventListener('click', e => { e.preventDefault(); go(0); });
 
+  // To the dashboard: the picture breaks up, the floor lights up in six lanes and runs into the dashboard's own.
+  let leap = null;
+  const leave = () => { if (leap && !leap.gone) { leap.gone = true; location.href = leap.url; } };
+  for (const a of document.querySelectorAll('a[href="dashboard/"]')) a.addEventListener('click', e => {
+    if (still || lost || !root.classList.contains('film') || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); if (leap) return;
+    leap = { url: a.href, at: 0 }; root.classList.add('leaving'); sound.hush(true);
+    try { sessionStorage.leap = Date.now(); } catch { /* the dashboard then simply opens */ }
+    setTimeout(leave, 2000);   // never wait on a slow picture
+  });
+  addEventListener('pageshow', e => { if (e.persisted && leap) { leap = null; root.classList.remove('leaving'); sound.hush(false); dirty = true; } });
+  // Everything the dashboard needs is fetched ahead, so it opens at once.
+  const ahead = async () => {
+    const html = await (await fetch('dashboard/', { priority: 'low' })).text();
+    for (const [, url] of html.matchAll(/(?:src|href)="([^":]+\?v=\d+)"/g)) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: 'dashboard/' + url }));
+  };
+  if (!still) setTimeout(() => ahead().catch(() => {}), 3000);
+
   // Devices sometimes take the graphics away (sleep, low memory). Reload once they return it;
   // if they do not, or it happens again within a minute, show the plain reading version.
   let lost = false;
@@ -386,7 +417,8 @@ async function start() {
 
   gl.enable(gl.DEPTH_TEST); gl.clearColor(.05, .05, .05, 1);
   gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-  gl.useProgram(main.p); gl.uniform3fv(main.u.net, tints.flatMap(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)));
+  const hues = tints.flatMap(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255));
+  for (const p of [main, crt]) { gl.useProgram(p.p); gl.uniform3fv(p.u.net, hues); }
 
   function draw(s, cam, now, hole) {
     const u = main.u, asp = W / H, age = now - ring.at;
@@ -415,6 +447,8 @@ async function start() {
       speed = lerp(speed, (beat - was) / dt, 1 - Math.exp(-dt * 5));
     }
     seen = beat; dirty = false;
+    if (leap) leap.at ||= now;
+    const q = leap ? clamp((now - leap.at) / 1.15) : 0;
     const k = 1 - Math.exp(-dt * 7), slow = 1 - Math.exp(-dt * 2.6);
     mouse.x = lerp(mouse.x, mouse.tx, k); mouse.y = lerp(mouse.y, mouse.ty, k); mouse.on = lerp(mouse.on, mouse.want, k);
     mouse.sx = lerp(mouse.sx, mouse.want ? mouse.tx : 0, slow); mouse.sy = lerp(mouse.sy, mouse.want ? mouse.ty : 0, slow);
@@ -432,11 +466,13 @@ async function start() {
     gl.bindFramebuffer(gl.FRAMEBUFFER, soft); gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
 
+    const apart = ramp(q, 0, .75) ** 2 * 1.4;   // the picture's shards fly off
     const outside = [hole[0], hole[1], hole[2], hole[3] ? -1 : 0];
     if (b < 7) {
       const cam = camera(DAY, b, asp, swayX, swayY, roll);
       const s = b < 2.7 ? { A: HEAD, B: WORDS, T: (b - .08) / 2, scat: (1 - intro) ** 3 }
                         : { A: WORDS, B: HEAD, T: (b - 2.72) / 1.4, crowd: ramp(b, 3.85, 5.4), fog: cam.d + 3 };
+      s.scat = Math.max(s.scat || 0, apart);
       // In the shader, hole.w = 1 drops what is outside the circle and -1 drops what is inside.
       draw(s, cam, now, outside);
     }
@@ -445,6 +481,7 @@ async function start() {
       const s = b < 13.4 ? { A: CHAIN, B: BLOCKS, T: (b - 12.05) / 1.3, scat: (1 - ramp(b, 6.3, 7.6)) ** 2 }
                          : b < 15.9 ? { A: BLOCKS, B: RATE, T: (b - 13.95) / 1.7 }
                          : { A: RATE, B: HEAD, T: (b - 15.95) / 1.4 };
+      s.scat = Math.max(s.scat || 0, apart);
       s.front = -3 + ramp(b, 12.7, 13.9) * 34;
       const near = clamp(Math.round(cam.x / 1.56 + 2.5), 0, 5), name = b > 8.1 && b < 11.25 ? names[near] : '';
       if (flash.textContent !== name) { flash.textContent = name; flash.style.color = tints[near]; }
@@ -460,15 +497,18 @@ async function start() {
     gl.disable(gl.DEPTH_TEST); gl.useProgram(crt.p);
     const rush = still ? 0 : clamp(Math.abs(speed) / 2.2 - .12); tear = lerp(tear, rush, k);
     const u = crt.u; gl.uniform1i(u.film, 3); gl.uniform4fv(u.hole, hole); gl.uniform2f(u.out_, OW, OH);
-    gl.uniform1f(u.px, px); gl.uniform1f(u.coarse, 1 + Math.round(tear * 2)); gl.uniform1f(u.tear, tear > .08 ? tear : 0);
-    gl.uniform1f(u.time, still ? 0 : now % 600); gl.uniform1f(u.travel, b);
+    gl.uniform1f(u.px, px); gl.uniform1f(u.coarse, 1 + Math.round(tear * 2)); gl.uniform1f(u.tear, Math.max(tear > .08 ? tear : 0, Math.sin(Math.PI * q) * .5));
+    gl.uniform1f(u.time, still ? 0 : now % 600); gl.uniform1f(u.travel, b + q * q * 2);
+    const d = OW / canvas.clientWidth, w = canvas.clientWidth, h = canvas.clientHeight, keys = w > 640 ? 92 : 84, side = w > 640 ? clamp(w * .032, 16, 52) : 6;   // as in dash.css
+    gl.uniform1f(u.leap, q); gl.uniform4f(u.land, (keys + Math.max(84, h * .19) + 28.5) / h, keys * d, (w - side * 2 + 6) / 2 * d, OW / 2);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     if (b <= 6.45 && flash.textContent) flash.textContent = '';
     captions(b);
     marks.forEach((m, i) => { const full = i ? ramp(b, SCENES[i - 1][1], SCENES[i][1]) : 1; if (m.full !== full) m.style.setProperty('--full', m.full = full); });
-    root.style.setProperty('--low', b > 8.1 && b < 16.6 ? 1 : 0);
-    home.toggleAttribute('data-off', b < .5 || b > 17);
+    root.style.setProperty('--low', b > 8.1 && b < 16.6 ? 1 : b > 1.3 && b < 8.1 ? .6 : 0);
+    home.toggleAttribute('data-off', !leap && (b < .5 || b > 17));
+    if (q === 1) leave();
   }
   requestAnimationFrame(frame);
   addEventListener('load', refresh); if (document.readyState === 'complete') refresh();
@@ -484,6 +524,7 @@ async function refresh() {
     if (up.every(u => u?.window > 0)) {
       const all = up.reduce((a, u) => a + u.window, 0), missed = up.reduce((a, u) => a + u.missed, 0);
       document.querySelector('[data-signed]').textContent = n(all - missed); document.querySelector('[data-window]').textContent = n(all);
+      document.querySelectorAll('.reel button')[5]?.setAttribute('aria-label', `Scene 6: ${n(all - missed)}`);
     }
   } catch { /* keep the numbers from the last build */ }
 }
