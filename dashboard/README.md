@@ -31,4 +31,4 @@ The page reads `https://tonyler.github.io/cybernetics-dashboard/data/snapshot.js
 
 Blood 0.0.22 has no browser drawing, clicks, network requests in the page or wallet access, so those parts are hand-written JavaScript.
 
-Font: Jersey 10, SIL Open Font License (`jersey10-OFL.txt`).
+Fonts: big numbers and the desktop menu use our own drawing of the logo lettering (`font/make.py` writes `cybernetics.woff2` and `cybernetics-bold.woff2`). Small text is Quicksand, SIL Open Font License (`quicksand-OFL.txt`).

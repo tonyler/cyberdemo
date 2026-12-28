@@ -1,6 +1,6 @@
 // The dashboard's controls and numbers. The daily series are worked out by crunch.wasm, which is
 // written in Blood; this file asks for live data, puts numbers on the page and steers the pixel screen.
-import { createScreen, COLOURS } from './screen.js?v=2';
+import { createScreen, COLOURS } from './screen.js?v=3';
 
 const LIVE = 'https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json';
 const NETS = ['cosmos', 'osmosis', 'juno', 'nolus', 'dymension', 'chihuahua'];
@@ -54,8 +54,8 @@ function set(change) {
 /* Data */
 let data = null, daily = null, lastDay = 0, stale = false, loading = true;
 const at = (net, kind, day) => daily[(net * KINDS + kind) * DAYS + day];
-const blood = WebAssembly.instantiateStreaming ? WebAssembly.instantiateStreaming(fetch('crunch.wasm?v=2')).catch(slow) : slow();
-async function slow() { return WebAssembly.instantiate(await (await fetch('crunch.wasm?v=2')).arrayBuffer()); }
+const blood = WebAssembly.instantiateStreaming ? WebAssembly.instantiateStreaming(fetch('crunch.wasm?v=3')).catch(slow) : slow();
+async function slow() { return WebAssembly.instantiate(await (await fetch('crunch.wasm?v=3')).arrayBuffer()); }
 let started = false;
 async function crunch(bytes) {
   const w = (await blood).instance.exports, count = 1 + NETS.length * KINDS * DAYS;
@@ -82,7 +82,7 @@ async function refresh() {
   clearTimeout(timer); loading = true; if (stale) status();
   const first = !data; let live = true;
   try { await read(LIVE); stale = false; }
-  catch (e) { live = false; stale = true; if (!data) await read('last.json?v=2').catch(() => {}); }
+  catch (e) { live = false; stale = true; if (!data) await read('last.json?v=3').catch(() => {}); }
   loading = false; timer = setTimeout(() => document.hidden ? 0 : refresh(), live ? 3e5 : 3e4);
   if (data) { putBlocks(); render(first ? null : { ...state }, first); }
   status();
@@ -114,9 +114,15 @@ const say = text => { $('note').textContent = text; $('note').parentElement.hidd
 
 /* The big number rolls to its new value and can be interrupted at any moment. */
 let shown = 0, rolling = 0;
+function fitBig(text) {                                                                // a long number gets smaller, never cut off
+  const line = $('big').parentElement, lead = line.parentElement, css = getComputedStyle(lead); line.style.fontSize = ''; $('big').textContent = text;
+  const beside = innerWidth >= 900 && ['charts', 'uptime'].includes(state.view) ? 260 : 0, unit = $('unit').offsetWidth;
+  const room = lead.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - beside - (unit && unit + 12), wide = $('big').offsetWidth;
+  if (wide > room) line.style.fontSize = parseFloat(getComputedStyle(line).fontSize) * room / wide + 'px';
+}
 function big(value, write, unit = '') {
   cancelAnimationFrame(rolling); $('unit').textContent = unit;
-  if (!known(value)) { $('big').textContent = 'unavailable'; return; }
+  fitBig(known(value) ? write(value) : 'unavailable'); if (!known(value)) return;
   const from = shown, t0 = performance.now();
   const tick = t => {
     const p = Math.min(1, Math.max(0, (t - t0) / 520)), e = 1 - (1 - p) ** 4;
