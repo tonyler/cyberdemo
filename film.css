@@ -1,4 +1,7 @@
-@font-face { font-family: Jersey; src: url(jersey10.woff2) format("woff2"); font-display: swap; }
+/* The fonts are shared with the dashboard. Cybernetics is drawn from the logo; see dashboard/font/make.py. */
+@font-face { font-family: Cybernetics; src: url(dashboard/cybernetics.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Cybernetics; src: url(dashboard/cybernetics-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: Quicksand; src: url(dashboard/quicksand.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
 :root { color-scheme: dark; --screen: #080808; --fg: #f4f4f2; --bg: 8 8 8; --pad: clamp(18px, 3.2vw, 52px); }
 /* The only colours on the site: one per network. film.js reads them for the chain links too. */
 [data-net=cosmos] { --net: #9d6bff; }
@@ -8,22 +11,23 @@
 [data-net=dymension] { --net: #a9acb0; }
 [data-net=chihuahua] { --net: #ffd92e; }
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--screen); color: var(--fg); font: 400 clamp(1.4rem, 1.2rem + .7vw, 2rem)/1.15 Jersey, monospace; -webkit-font-smoothing: none; -webkit-text-size-adjust: 100%; }
+html { background: var(--screen); color: var(--fg); font: 600 clamp(1.05rem, .95rem + .4vw, 1.35rem)/1.2 Quicksand, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 3px; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 ul { list-style: none; padding: 0; }
-h2 { font-weight: 400; line-height: .8; text-transform: uppercase; color: var(--fg); text-shadow: .05em .05em 0 var(--screen), -.03em -.03em 0 var(--screen); text-wrap: balance; }
-h2 { font-size: clamp(2.6rem, 11vw, 13rem); }
+h2, .flash { font-family: Cybernetics, Quicksand, sans-serif; font-weight: 700; line-height: 1.05; text-transform: uppercase; color: var(--fg); text-shadow: 0 0 .12em var(--screen), 0 0 .3em var(--screen); text-wrap: balance; }
+h2 { font-size: 7vw; }
 #screen { display: none; }
 
 /* Plain reading version: no script, or no 3D graphics. */
 header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px var(--pad); }
-header img { width: 170px; filter: invert(1); }
+header img { width: 232px; filter: invert(1); }
 .links { display: flex; gap: 1.2em; }
 .links a { padding: .6em 0; text-decoration: none; }
+@media (min-width: 761px) { .links a { font: 700 1.25em/1 Cybernetics, Quicksand, sans-serif; text-transform: uppercase; } }
 .links a:hover { text-decoration: underline; }
 html:not(.film) .open h1, html:not(.film) .cue, html:not(.film) .flash, html:not(.film) .panel { display: none; }
 html:not(.film) .still { filter: invert(1); width: min(100%, 860px); margin: auto; }
@@ -33,7 +37,7 @@ html:not(.film) .staked ul { margin-top: 1.5rem; max-width: 34rem; }
 .go { display: inline-block; margin-right: 1.6em; padding: .5em 0; }
 
 .staked li { white-space: nowrap; display: flex; justify-content: space-between; gap: 1em; padding: .5em 0; border-top: 1px solid rgb(from currentColor r g b / .3); }
-.staked b { font-weight: 400; color: var(--net); font-variant-numeric: tabular-nums; }
+.staked b { font-weight: 700; color: var(--net); font-variant-numeric: tabular-nums; }
 .finger { display: none; }
 @media (hover: none) and (pointer: coarse) { .finger { display: inline; } .mouse { display: none; } }
 
@@ -59,20 +63,20 @@ html:not(.film) .staked ul { margin-top: 1.5rem; max-width: 34rem; }
 .film ul.rise { opacity: calc(1 - max(var(--y, 0), -1 * var(--y, 0))); transform: translateY(calc(var(--y, 0) * 4em)); }
 .film .lede { margin-top: .7em; font-size: clamp(1.15rem, 1rem + .75vw, 1.8rem); line-height: 1.3; max-width: 27em; text-wrap: balance; }
 .film .open, .film .end { text-align: center; }
-.film .open h1 img, .film .end h2 img { width: min(calc(100vw - 2 * var(--side)), 624px); margin: auto; image-rendering: pixelated; filter: invert(1); }
+.film .open h1 img, .film .end h2 img { width: min(calc(100vw - 2 * var(--side)), 720px); margin: auto; filter: invert(1); }
 .film .cue { margin-top: 1em; display: grid; gap: .3em; justify-items: center; }
 .film .cap[data-on] button { pointer-events: auto; }
 .next { display: grid; justify-items: center; gap: .5em; padding: .3em 1em; font-size: 1.25em; line-height: 1; color: var(--fg); }
-.next::after { content: ""; width: 20px; height: 12px; background: var(--fg); clip-path: polygon(0 0, 4px 0, 4px 4px, 8px 4px, 8px 8px, 12px 8px, 12px 4px, 16px 4px, 16px 0, 100% 0, 100% 4px, 16px 4px, 16px 8px, 12px 8px, 12px 100%, 8px 100%, 8px 8px, 4px 8px, 4px 4px, 0 4px); animation: fall 1.4s ease-in-out infinite alternate; }
+.next::after { content: ""; width: 22px; height: 12px; background: var(--fg); clip-path: polygon(0 0, 3px 0, 11px 9px, 19px 0, 100% 0, 11px 100%); animation: fall 1.4s ease-in-out infinite alternate; }
 .next:hover, .next:focus-visible { text-decoration: underline; text-underline-offset: .25em; }
 @keyframes fall { to { transform: translateY(8px); } }
 .film .drawn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .film .staked ul { margin-top: 1.1em; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 3vw; }
-.film .blocks h2 { font-size: clamp(4rem, 16vw, 15rem); line-height: .95; font-variant-numeric: tabular-nums; }
+.film .blocks h2 { font-size: 15vw; line-height: 1; font-variant-numeric: tabular-nums; }
 .film .end p { margin-top: 1.2em; }
 .film .go { margin: 0 .8em; }
-.film .flash { position: fixed; z-index: 2; left: var(--side); bottom: calc(var(--foot) + 40px); color: var(--fg); font-size: clamp(2.9rem, 15vw, 15rem); line-height: 1; white-space: nowrap; pointer-events: none; }
-.film .panel { position: fixed; z-index: 3; left: var(--side); right: var(--side); bottom: calc(var(--foot) - 14px); display: flex; align-items: center; gap: 1em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.film .flash { position: fixed; z-index: 2; left: var(--side); bottom: calc(var(--foot) + 40px); color: var(--fg); font-size: 13vw; line-height: 1; white-space: nowrap; pointer-events: none; }
+.film .panel { position: fixed; z-index: 3; left: var(--side); right: var(--side); bottom: calc(var(--foot) - 14px); display: flex; align-items: center; gap: 1em; line-height: 1; white-space: nowrap; }
 .count { font-variant-numeric: tabular-nums; }
 .reel { flex: 1; display: flex; }
 .reel button { flex: 1; height: 34px; }
@@ -85,6 +89,8 @@ html:not(.film) .staked ul { margin-top: 1.5rem; max-width: 34rem; }
   .links { gap: 1.1em; }
 }
 @media (max-aspect-ratio: 1) {
+  h2 { font-size: 11vw; }
+  .film .blocks h2 { font-size: 21vw; }
   .film main::after { height: 64vh; background: linear-gradient(rgb(var(--bg) / 0), rgb(var(--bg) / .88) 42%); }
   .film .staked ul { grid-template-columns: 1fr; }
   .film .staked li { padding: .42em 0; }
