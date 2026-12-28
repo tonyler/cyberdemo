@@ -12,3 +12,5 @@ Build: `blood build -o build-film && ./build-film`
 Preview: `python3 -m http.server -d web 8000`
 
 Publish: `git subtree push --prefix web origin gh-pages`
+
+Before you publish a change, raise both `?v=` numbers in `page.html` and build again. Otherwise returning visitors can get old and new files mixed.

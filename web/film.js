@@ -121,8 +121,10 @@ function program(vs, fs) {
   }
   return { p, u };
 }
+// The ?v= from page.html also marks the film's data, so a returning visitor never mixes two versions.
+const V = new URL(import.meta.url).search;
 async function texture(url, unit) {
-  const img = new Image(); img.src = url; await img.decode();
+  const img = new Image(); img.src = url + V; await img.decode();
   const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
   gl.generateMipmap(gl.TEXTURE_2D);
@@ -199,7 +201,7 @@ const [crowdWide, crowdTall] = [WIDE, TALL].map(list => new Float32Array(list.fl
 async function start() {
   if (!gl) return;
   const main = program(VS, FS), back = program(BGV, BGF);
-  const [bin] = await Promise.all([fetch('film.bin').then(r => { if (!r.ok) throw new Error('film.bin'); return r.arrayBuffer(); }), texture('head.webp', 0), texture('words.webp', 1), texture('rate.webp', 2)]);
+  const [bin] = await Promise.all([fetch('film.bin' + V).then(r => { if (!r.ok) throw new Error('film.bin'); return r.arrayBuffer(); }), texture('head.webp', 0), texture('words.webp', 1), texture('rate.webp', 2)]);
 
   // film.bin: five scenes, each a run of corners as six 16-bit numbers.
   const src = new Int16Array(bin), corners = src.length / 6 / 5, mid = new Float32Array(src.length / 2);
