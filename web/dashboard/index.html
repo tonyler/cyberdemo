@@ -8,9 +8,12 @@
 <meta name="theme-color" content="#080808">
 <link rel="icon" href="favicon.png">
 <link rel="preload" href="cybernetics.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="screen.js?v=4">
 <link rel="preload" href="https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="dash.css?v=3">
+<link rel="stylesheet" href="dash.css?v=4">
+<script>try { if (Date.now() - sessionStorage.leap < 1e4) document.documentElement.className = "arrive"; delete sessionStorage.leap; } catch {}</script>
 </head>
 <body data-view="charts" data-built="28 Dec 2026">
 <header>
@@ -98,7 +101,7 @@
       <button type="button" data-net="chihuahua" aria-pressed="false"><img src="nets/chihuahua.webp" width="64" height="64" alt=""><span class="k-name">Chihuahua</span><span class="k-token">HUAHUA</span><b>$5.7K</b></button>
 </div>
 <p class="sr" id="say" aria-live="polite"></p>
-<script src="wallet.js?v=3" defer></script>
-<script src="dash.js?v=3" type="module"></script>
+<script src="wallet.js?v=4" defer></script>
+<script src="dash.js?v=4" type="module"></script>
 </body>
 </html>

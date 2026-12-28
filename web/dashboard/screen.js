@@ -53,7 +53,11 @@ void main(){
     float v = (c.y - T + .5)/(F - T), v2 = v + 1./(F - T), s = mix(far, 1., v), s2 = mix(far, 1., min(v2,1.));
     float n = 1./far - 1., t = (1./s - 1.)/n, t2 = (1./s2 - 1.)/n;
     float half_ = floorP.z*s, u = (c.x + .5 - floorP.w)/half_*3. + 3., lane = floor(u), a = (u - lane - .05)/.9*5., cell = half_/3.*.9/5.;
-    float row = floor(t*10.), tall = 1./max(1e-4, (t-t2)*10.);
+    float P = floor(floorP.z*.06), first = floor(floorP.w + (lane-3.)*floorP.z/3. + (floorP.z/3. - P*5.)*.5 + .5);
+    if (far >= .8 && P >= 3.) { cell = P; a = (c.x - first)/P; }                         // upright, the lamps stand on whole pixels, evenly spaced
+    float row = floor(t*10.), tall = 1./max(1e-4, (t-t2)*10.), Q = floor((F-T)/10.), top = T + floor((F-T-Q*10.)*.5);
+    bool even = far >= .98 && Q >= 3.;                                                // and so do their rows
+    if (even) { row = floor((c.y-top)/Q); tall = Q; }
     bool gap = a < 0. || a >= 5. || (cell > 2.2 && fract(a)*cell < 1.) || (tall > 2.2 && row != floor(t2*10. + 1e-4));
     bool grid_ = far < .8;                           // lying down it is a grid of light, upright a panel of round lamps
     bool rim = a >= 0. && a < 5. && (a*cell < 1. || a >= 5. - 1./cell || (tall > 2.2 && row != floor(t2*10. + 1e-4)));
@@ -65,14 +69,14 @@ void main(){
       vec3 hue = mine ? net[i] : vec3(.5);
       float b = grid_ ? (mine ? mix(.2,.6,v) : .12) : (mine ? .68 : .16) + (mine ? w*.4 : 0.);
       if (chosen == lane) b += exp(-pow(t*10. - pulse, 2.)*.35)*1.2 + .12;
-      if (ok < .25) b = gap ? 0. : .05;                                               // not known yet
-      else if (ok < .75) { float fx = fract(a)*cell; b = !gap && (fx < 2. || fx > cell-1. || row != floor((1./mix(far,1.,v+2./(F-T))-1.)/n*10.)) ? 1. : 0.; hue = vec3(1.); }
+      if (ok < .25 && !grid_) b = gap ? 0. : .05;                                               // not known yet
+      else if (ok >= .25 && ok < .75) { float fx = fract(a)*cell; b = !gap && (fx < 2. || fx > cell-1. || row != floor((1./mix(far,1.,v+2./(F-T))-1.)/n*10.)) ? 1. : 0.; hue = vec3(1.); }
       if (pick.x == lane && pick.y == row*5. + floor(a)) { hue = vec3(1.); b = 1.; }
       if (grid_) { if (a >= 0. && a < 5.) o = max(o, hue*(rim ? min(b, 1.) : 0.)); }
       else if (a >= 0. && a < 5.) {                                                   // a round lamp with a halo; a missed block is a white ring
         float sm = 1./(1. + n*(row+.5)/10.);
-        vec2 mid = floor(vec2(floorP.w + (lane + .05 + (floor(a)+.5)*.18 - 3.)/3.*floorP.z*sm, T + (sm-far)/(1.-far)*(F-T))) + .5;
-        float R = max(1.5, floor(min(cell, tall)*.36) + .3), e = length(c + .5 - mid);
+        vec2 mid = vec2(first + floor(a)*P + floor((P-1.)*.5), even ? top + row*Q + floor((Q-1.)*.5) : floor(T + (sm-far)/(1.-far)*(F-T))) + (P == 5. ? 0. : .5);
+        float R = P == 5. ? 2.1 : max(1.5, floor(min(cell, tall)*.36) + .3), e = length(c + .5 - mid);
         if (ok >= .25 && ok < .75) o = max(o, vec3(e <= R && e > R - 1.3 ? 1. : 0.));
         else o = max(o, hue*(e <= R ? clamp(steps(min(b*1.25,1.) - .3*e/R*step(3.,R) + .12, c),0.,1.) : b*(cell < 8. ? .1 : .3)*exp(-(e-R)*.55)) + vec3(e <= R ? max(b-1.,0.) : 0.));
       }
@@ -156,8 +160,8 @@ export function createScreen(canvas, { still }) {
       if (n && x >= x0 && x <= x1) {
         const p = (x - x0) / Math.max(1, x1 - x0);
         if (bars) {
-          const w = (x1 - x0) / n, b = Math.min(n - 1, Math.floor(p * n)), inside = x - x0 - b * w, gap = w > 9 ? w * .3 : w > 3 ? 1.5 : w > 2 ? 1 : 0;
-          if (inside >= gap / 2 && inside < w - gap / 2 || !gap) { const v = y[b]; if (v >= 0) hi = v ? Math.max(zero + .008, zero + v) : zero; else { lo = zero + v; out = 1; } }
+          const w = (x1 - x0) / n, b = Math.min(n - 1, Math.floor((x - x0 + .5) / w)), inside = x - x0 - Math.round(b * w), wide = Math.max(1, Math.floor(w * .8));   // whole pixels, so every bar is as wide as the next
+          if (inside >= 0 && inside < wide || w < 2) { const v = y[b]; if (v >= 0) hi = v ? Math.max(zero + .008, zero + v) : zero; else { lo = zero + v; out = 1; } }
           if (alt) { const q = Math.max(0, Math.min(n - 1, p * n - .5)), a = Math.floor(q); al = zero + alt[a] + (alt[Math.min(n - 1, a + 1)] - alt[a]) * (q - a); }
         } else {
           lo = 0; hi = 0;
@@ -231,9 +235,9 @@ export function createScreen(canvas, { still }) {
 
   return {
     // place: where things stand, in page pixels. shape: the data as heights from 0 to 1.
-    set(place, next, { sweep = false, lane = null } = {}) {
+    set(place, next, { sweep = false, lane = null, lit = false } = {}) {
       size();
-      Object.assign(to, place); if (!placed) { Object.assign(now, to); now.road = 0; placed = true; }
+      Object.assign(to, place); if (!placed) { Object.assign(now, to); now.road = lit ? 1 : 0; placed = true; }
       shape = next; from = lane == null ? null : to.mid + (lane - 2.5) / 3 * to.half * to.far;
       to.bars = next.bars ? 1 : 0; to.zero = next.zero || 0; free.ticks = [0, 1, 2, 3].map(i => next.ticks?.[i] ?? 0); free.dot = next.dot || null; free.cursor = null;
       if (lane != null) free.pulse = -1;
