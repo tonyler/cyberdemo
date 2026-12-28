@@ -3,3 +3,5 @@ build-film
 screenshots/
 __pycache__/
 prep/look.png
+dashboard/build/
+dashboard/data/

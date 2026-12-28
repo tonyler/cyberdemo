@@ -1,0 +1,54 @@
+namespace dash
+
+fn near(a: f64, b: f64) -> bool { std.f64.abs(a - b) < 0.000001 }
+
+fn sample() -> str {
+    r#"{"generatedAt":"2026-03-02T09:00:00.000Z","surprise":[1,2],"chains":{"juno":{"id":"juno","name":"Juno","token":"JUNO","denom":"ujuno","decimals":6,"chainId":"juno-1","registry":"juno","valoper":"v","tokens":1000,"commission":0.05,"chainApr":0.365,"apr":null,"price":2,"unbonding":28,"gasPrice":"0.1ujuno","wallet":true,"active":true,"jailed":false,"keplrUrl":"k","txBase":"t","extra":null}},"events":[{"key":"a","chain":"juno","hash":"A","date":"2026-03-02T01:00:00.000Z","type":"delegation","amount":100,"text":"Delegation","detail":"+100 JUNO"},{"key":"b","chain":"juno","hash":"B","date":"2026-02-28T23:59:59.000Z","type":"undelegation","amount":-50,"text":"Undelegation","detail":"-50 JUNO"},{"key":"b:done","chain":"juno","hash":"B","date":"2026-03-01T23:59:59.000Z","type":"unbonded","amount":-50,"text":"Unbonding complete","detail":"-50 JUNO"}],"uptime":{},"uptimeBlocks":{},"history":{"2026-02-28":{"juno":{"price":3}},"2026-02-27":{"juno":{"tokens":777,"price":4,"chainApr":0.73}}}}"#
+}
+
+test "days count across leap years and year ends" {
+    assert day_number("1970-01-01")? == 0
+    assert day_number("2024-02-29T10:00:00Z")? == 19782
+    assert day_number("2026-12-28")? == 20815
+    for d in [0i64, 59, 60, 11016, 19782, 20815] { assert day_number(day_name(d))? == d }
+    assert day_name(20815) == "2026-12-28"
+}
+
+test "stake is worked back from later transactions" {
+    let d = daily(std.json.decode<Snapshot>(sample())?)?
+    assert near(d.at(2, 1, 89), 1000.0)
+    assert near(d.at(2, 1, 88), 900.0)   // before today's +100
+    assert near(d.at(2, 1, 87), 900.0)   // a finished unbonding moves nothing
+    assert near(d.at(2, 1, 85), 950.0)   // before the -50
+}
+
+test "a recorded day wins over the estimate" {
+    let d = daily(std.json.decode<Snapshot>(sample())?)?
+    assert near(d.at(2, 1, 86), 777.0)
+    assert near(d.at(2, 0, 86), 3108.0)
+    assert near(d.at(2, 8, 86), 1.0)
+    assert near(d.at(2, 8, 87), 0.0)
+    assert near(d.at(2, 0, 87), 2700.0)  // that day's price, estimated stake
+}
+
+test "rewards split by commission" {
+    let d = daily(std.json.decode<Snapshot>(sample())?)?
+    assert near(d.at(2, 5, 89), 0.95)
+    assert near(d.at(2, 7, 89), 0.05)
+    assert near(d.at(2, 4, 89), 1.9)
+    assert near(d.at(2, 3, 89), 100.0)
+    assert near(d.at(2, 2, 89), 200.0)
+}
+
+test "a missing network stays unknown, not zero" {
+    let d = daily(std.json.decode<Snapshot>(sample())?)?
+    assert !known(d.at(0, 0, 89))
+}
+
+test "nonsense is refused" {
+    let out: Vec<u8> = []
+    for _ in 0..64 { out.push(0) }
+    assert crunch(std.bytes.of_str("<html>404</html>"), mut out.view_of_mut()) == 0 - 1
+    assert crunch(std.bytes.of_str("{}"), mut out.view_of_mut()) == 0 - 1
+    assert crunch(std.bytes.of_str(sample()), mut out.view_of_mut()) == 0 - 2
+}

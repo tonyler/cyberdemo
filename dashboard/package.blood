@@ -1,0 +1,6 @@
+Package {
+    name: "dash"
+    version: "0.1.0"
+    entry: "dash.main"
+    ffi: Ffi { symbols: ["crunch"] }
+}

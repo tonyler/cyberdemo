@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Cybernetics · Validator dashboard</title>
+<meta name="description" content="Stake, rewards, transactions and uptime of The Cybernetics validator on six Cosmos networks.">
+<meta name="theme-color" content="#080808">
+<link rel="icon" href="favicon.png">
+<link rel="preload" href="jersey10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="dash.css?v=1">
+</head>
+<body data-view="charts" data-built="{{date}}">
+<header>
+  <a class="brand" href="../" aria-label="The Cybernetics, back to the film"><img src="wordmark.webp" width="416" height="40" alt="The Cybernetics"></a>
+  <nav aria-label="Dashboard">
+    <a href="#" data-view="charts" aria-current="page">Charts</a>
+    <a href="#view=explorer" data-view="explorer">Explorer</a>
+    <a href="#view=inflows" data-view="inflows">Inflows</a>
+    <a href="#view=uptime" data-view="uptime">Uptime</a>
+    <a href="#view=stake" data-view="stake">Stake</a>
+  </nav>
+</header>
+<canvas id="screen" aria-hidden="true"></canvas>
+<main>
+  <h1 class="sr">The Cybernetics validator dashboard</h1>
+  <section class="scene" aria-label="Overview">
+    <div class="controls">
+      <div class="seg" id="metric" role="group" aria-label="What to show">
+        <button type="button" data-value="staked" aria-pressed="true">Total staked</button>
+        <button type="button" data-value="stakerRewards" aria-pressed="false">Staker rewards</button>
+        <button type="button" data-value="operatorRewards" aria-pressed="false">Operator rewards</button>
+      </div>
+      <div class="seg" id="days" role="group" aria-label="Period">
+        <button type="button" data-value="7" aria-pressed="false">7D</button>
+        <button type="button" data-value="30" aria-pressed="true">30D</button>
+        <button type="button" data-value="90" aria-pressed="false">90D</button>
+      </div>
+    </div>
+    <div class="lead">
+      <p class="big"><span id="big">{{total}}</span> <small id="unit"></small></p>
+      <p class="note"><button type="button" id="chip" aria-label="Show all networks" hidden></button><span id="note">{{change}} in 30 days</span></p>
+      <div class="legend" id="legend" role="group" aria-label="Lines" hidden>
+        <button type="button" data-line="value" aria-pressed="true"><i></i>Value</button>
+        <button type="button" data-line="tokens" aria-pressed="false"><i class="dash"></i>Tokens</button>
+      </div>
+    </div>
+    <ul class="lanes" id="lanes"></ul>
+    <div id="plot" tabindex="0" role="application" aria-label="Chart">
+      <div id="ticks" aria-hidden="true"></div>
+      <div id="tip" role="status" hidden></div>
+    </div>
+    <p class="dates"><span id="from">{{from}}</span><span id="status" role="status"></span><span id="to">{{to}}</span></p>
+    <div class="road"></div>
+  </section>
+  <section class="panel" id="list" aria-label="Transactions" hidden>
+    <div class="filters" id="filters" role="group" aria-label="Kind of transaction"></div>
+    <ol id="rows"></ol>
+    <p id="empty" hidden></p>
+    <button type="button" class="solid" id="more" hidden>Show more</button>
+  </section>
+  <section class="panel" id="stake" aria-label="Stake" hidden>
+    <form id="form">
+      <label for="amount">Amount to stake</label>
+      <div class="amount"><input id="amount" inputmode="decimal" autocomplete="off" value="100"><span id="token"></span></div>
+      <p class="wallet" id="wallet" hidden><span id="address"></span><span id="balance"></span><button type="button" id="max">Max</button></p>
+      <dl id="facts"></dl>
+      <a class="solid" id="go" href="#" role="button">Choose a network</a>
+      <p id="result" role="status"></p>
+    </form>
+  </section>
+  <noscript>
+    <section class="plain">
+      <h2>Numbers from {{date}}</h2>
+      <svg viewBox="0 0 600 200" role="img" aria-label="Total staked, last 30 days"><polyline points="{{line}}" fill="none" stroke="#f4f4f2" stroke-width="4"/></svg>
+      <table>
+        <thead><tr><th scope="col">Network</th><th scope="col">Staked</th><th scope="col">Value</th><th scope="col">Yearly rate</th><th scope="col">Blocks signed</th></tr></thead>
+        <tbody>
+{{table}}        </tbody>
+      </table>
+      <p>Turn on JavaScript for live numbers.</p>
+    </section>
+  </noscript>
+</main>
+<div class="keys" id="keys" role="group" aria-label="Networks">
+{{keys}}</div>
+<p class="sr" id="say" aria-live="polite"></p>
+<script src="wallet.js?v=1" defer></script>
+<script src="dash.js?v=1" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+// The numbers. The same code runs in two places: in the build (main.blood) and,
+// compiled to WebAssembly, in the visitor's browser on the live data.
+namespace dash
+
+pub const DAYS: u64 = 90
+/// Series kept for every network, one value per day. dash.js reads them in this order.
+pub const KINDS: u64 = 9
+pub const NETS: u64 = 6
+
+pub fn net_ids() -> Vec<str> { ["cosmos", "osmosis", "juno", "nolus", "dymension", "chihuahua"] }
+
+@derive(std.Json)
+pub struct Chain {
+    pub id: str
+    pub name: str
+    pub token: str
+    pub denom: str
+    pub decimals: u64
+    pub chainId: str
+    pub registry: str
+    pub valoper: str
+    pub tokens: f64
+    pub commission: f64
+    @std.Json(omit_empty) pub chainApr: Option<f64>
+    @std.Json(omit_empty) pub apr: Option<f64>
+    pub price: f64
+    pub unbonding: u64
+    pub gasPrice: str
+    pub wallet: bool
+    pub active: bool
+    pub jailed: bool
+    pub keplrUrl: str
+    pub txBase: str
+}
+
+@derive(std.Json)
+pub struct Event {
+    pub chain: str
+    @std.Json(omit_empty) pub hash: str
+    pub date: str
+    pub r#type: str
+    pub amount: f64
+    pub text: str
+    pub detail: str
+    @std.Json(omit_empty) pub dir: str
+    @std.Json(omit_empty) pub peerName: str
+    @std.Json(omit_empty) pub unbondsAt: str
+}
+
+/// What was recorded for one network on one day. Early days have only a price.
+@derive(std.Json)
+pub struct Record {
+    @std.Json(omit_empty) pub tokens: Option<f64>
+    @std.Json(omit_empty) pub price: Option<f64>
+    @std.Json(omit_empty) pub chainApr: Option<f64>
+}
+
+@derive(std.Json)
+pub struct Uptime { pub window: u64, pub missed: u64, pub uptime: f64 }
+
+@derive(std.Json)
+pub struct Signed { pub latest: u64, pub blocks: Map<str, bool> }
+
+@derive(std.Json)
+pub struct Snapshot {
+    pub generatedAt: str
+    pub chains: Map<str, Chain>
+    pub events: Vec<Event>
+    pub uptime: Map<str, Uptime>
+    pub uptimeBlocks: Map<str, Signed>
+    pub history: Map<str, Map<str, Record>>
+}
+
+/// All series in one flat list: network, then kind, then day.
+pub struct Daily { pub last_day: i64, pub v: Vec<f64> }
+
+pub fn Daily.at(d: Daily, net: u64, kind: u64, day: u64) -> f64 { d.v[(net * KINDS + kind) * DAYS + day] }
+
+/// Not a number: "we do not know", which is never shown as zero.
+pub fn unknown() -> f64 { std.f64.from_bits(0x7ff8000000000000) }
+pub fn known(x: f64) -> bool { x == x }
+
+/// Days since 1 January 1970 for a date that starts with YYYY-MM-DD.
+pub fn day_number(date: str) -> i64 fails { std.Malformed, std.Overflow } {
+    if date.len() < 10 { return 0 - 1 }
+    let y = std.num.parse_i64(date[0..4])?
+    let m = std.num.parse_i64(date[5..7])?
+    let d = std.num.parse_i64(date[8..10])?
+    let yy = if m <= 2 { y - 1 } else { y }
+    let era = yy / 400
+    let yoe = yy - era * 400
+    let mp = (m + 9) % 12
+    let doy = (153 * mp + 2) / 5 + d - 1
+    era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468
+}
+
+/// The reverse: a day number back to YYYY-MM-DD.
+pub fn day_name(day: i64) -> str {
+    let z = day + 719468
+    let era = z / 146097
+    let doe = z - era * 146097
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+    let mp = (5 * doy + 2) / 153
+    let d = doy - (153 * mp + 2) / 5 + 1
+    let m = if mp < 10 { mp + 3 } else { mp - 9 }
+    let y = yoe + era * 400 + (if m <= 2 { 1 } else { 0 })
+    let mm = if m < 10 { "0$m" } else { "$m" }
+    let dd = if d < 10 { "0$d" } else { "$d" }
+    "$y-$mm-$dd"
+}
+
+fn is_flow(kind: str) -> bool { kind == "delegation" || kind == "undelegation" || kind == "redelegation" }
+
+/// Ninety days per network, ending on the day the snapshot was taken.
+/// A recorded stake is used as it is. Older days are worked back from today's stake and the
+/// transactions after them. Rewards are estimates: stake x yearly rate / 365, split by commission.
+pub fn daily(s: Snapshot) -> Daily fails { std.Malformed, std.Overflow } {
+    let last_day = day_number(s.generatedAt)?
+    let ids = net_ids()
+    let net: Vec<f64> = []
+    for _ in 0..NETS * DAYS { net.push(0.0) }
+    for e in s.events {
+        if !is_flow(e.r#type) { continue }
+        let ago = last_day - day_number(e.date)?
+        if ago < 0 || ago >= DAYS.to_i64() { continue }
+        for n in 0..NETS {
+            if ids[n] == e.chain { net[n * DAYS + DAYS - 1 - ago.to_u64()] += e.amount }
+        }
+    }
+    let v: Vec<f64> = []
+    for _ in 0..NETS * KINDS * DAYS { v.push(unknown()) }
+    for n in 0..NETS {
+        let .Some(c) = s.chains.get_view(ids[n]) else { continue }
+        let rate_now = c.chainApr ?? unknown()
+        let later: f64 = 0.0
+        for back in 0..DAYS {
+            let day = DAYS - 1 - back
+            let tokens = std.num.max(0.0, c.tokens - later)
+            let price = c.price
+            let rate = rate_now
+            let recorded: f64 = 0.0
+            if s.history.get_view(day_name(last_day - back.to_i64())) is .Some(row) {
+                if row.get_view(ids[n]) is .Some(r) {
+                    if r.tokens is .Some(t) {
+                        tokens = t
+                        recorded = 1.0
+                    }
+                    price = r.price ?? price
+                    rate = r.chainApr ?? rate
+                }
+            }
+            let flow = net[n * DAYS + day]
+            let reward = tokens * rate / 365.0
+            let staker = reward * (1.0 - c.commission)
+            let operator = reward * c.commission
+            let row = [tokens * price, tokens, flow * price, flow, staker * price, staker, operator * price, operator, recorded]
+            for k in 0..KINDS { v[(n * KINDS + k) * DAYS + day] = row[k] }
+            later += flow
+        }
+    }
+    Daily { last_day, v }
+}
+
+/// Called from the browser: the live snapshot goes in as text, the series come out as numbers.
+/// Returns how many numbers were written, or a negative number when the text is not a snapshot.
+@export("crunch")
+pub fn crunch(raw: [u8], mut out: [u8]) -> i32 {
+    try {
+        let d = daily(std.json.decode_bytes<Snapshot>(raw)?)?
+        if out.len() < (d.v.len() + 1) * 8 { return 0 - 2 }
+        put(mut out, 0, d.last_day.to_f64())
+        for i in 0..d.v.len() { put(mut out, i + 1, d.v[i]) }
+        (d.v.len() + 1).to_i32()
+    } catch {
+        std.json.Bad => 0 - 1
+        std.Malformed => 0 - 1
+        std.Overflow => 0 - 1
+    }
+}
+
+fn put(mut out: [u8], at: u64, x: f64) {
+    let bits = x.to_bits()
+    for i in 0..8 { out[at * 8 + i] = (bits >> (i * 8)).to_u8() }
+}

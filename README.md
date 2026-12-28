@@ -8,6 +8,7 @@ A film of the brand in eight scenes, shown as a retro synthwave tech demo in whi
 - `web/sound.js` plays the synthwave soundtrack live. It is off until the visitor turns it on.
 - `prep/` prepares the artwork. `web/share.jpg` is a screenshot of the opening scene.
 - The pixel font is Jersey 10 (`web/jersey10-OFL.txt`).
+- `dashboard/` is the Blood source of the validator dashboard. Its finished files are in `web/dashboard/`, live at https://tonyler.github.io/cyberdemo/dashboard/. See `dashboard/README.md`.
 
 Build: `blood build -o build-film && ./build-film`
 

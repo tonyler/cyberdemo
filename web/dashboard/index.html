@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Cybernetics · Validator dashboard</title>
+<meta name="description" content="Stake, rewards, transactions and uptime of The Cybernetics validator on six Cosmos networks.">
+<meta name="theme-color" content="#080808">
+<link rel="icon" href="favicon.png">
+<link rel="preload" href="jersey10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="dash.css?v=1">
+</head>
+<body data-view="charts" data-built="28 Dec 2026">
+<header>
+  <a class="brand" href="../" aria-label="The Cybernetics, back to the film"><img src="wordmark.webp" width="416" height="40" alt="The Cybernetics"></a>
+  <nav aria-label="Dashboard">
+    <a href="#" data-view="charts" aria-current="page">Charts</a>
+    <a href="#view=explorer" data-view="explorer">Explorer</a>
+    <a href="#view=inflows" data-view="inflows">Inflows</a>
+    <a href="#view=uptime" data-view="uptime">Uptime</a>
+    <a href="#view=stake" data-view="stake">Stake</a>
+  </nav>
+</header>
+<canvas id="screen" aria-hidden="true"></canvas>
+<main>
+  <h1 class="sr">The Cybernetics validator dashboard</h1>
+  <section class="scene" aria-label="Overview">
+    <div class="controls">
+      <div class="seg" id="metric" role="group" aria-label="What to show">
+        <button type="button" data-value="staked" aria-pressed="true">Total staked</button>
+        <button type="button" data-value="stakerRewards" aria-pressed="false">Staker rewards</button>
+        <button type="button" data-value="operatorRewards" aria-pressed="false">Operator rewards</button>
+      </div>
+      <div class="seg" id="days" role="group" aria-label="Period">
+        <button type="button" data-value="7" aria-pressed="false">7D</button>
+        <button type="button" data-value="30" aria-pressed="true">30D</button>
+        <button type="button" data-value="90" aria-pressed="false">90D</button>
+      </div>
+    </div>
+    <div class="lead">
+      <p class="big"><span id="big">$1.82M</span> <small id="unit"></small></p>
+      <p class="note"><button type="button" id="chip" aria-label="Show all networks" hidden></button><span id="note">-19.62% in 30 days</span></p>
+      <div class="legend" id="legend" role="group" aria-label="Lines" hidden>
+        <button type="button" data-line="value" aria-pressed="true"><i></i>Value</button>
+        <button type="button" data-line="tokens" aria-pressed="false"><i class="dash"></i>Tokens</button>
+      </div>
+    </div>
+    <ul class="lanes" id="lanes"></ul>
+    <div id="plot" tabindex="0" role="application" aria-label="Chart">
+      <div id="ticks" aria-hidden="true"></div>
+      <div id="tip" role="status" hidden></div>
+    </div>
+    <p class="dates"><span id="from">29 Nov</span><span id="status" role="status"></span><span id="to">28 Dec</span></p>
+    <div class="road"></div>
+  </section>
+  <section class="panel" id="list" aria-label="Transactions" hidden>
+    <div class="filters" id="filters" role="group" aria-label="Kind of transaction"></div>
+    <ol id="rows"></ol>
+    <p id="empty" hidden></p>
+    <button type="button" class="solid" id="more" hidden>Show more</button>
+  </section>
+  <section class="panel" id="stake" aria-label="Stake" hidden>
+    <form id="form">
+      <label for="amount">Amount to stake</label>
+      <div class="amount"><input id="amount" inputmode="decimal" autocomplete="off" value="100"><span id="token"></span></div>
+      <p class="wallet" id="wallet" hidden><span id="address"></span><span id="balance"></span><button type="button" id="max">Max</button></p>
+      <dl id="facts"></dl>
+      <a class="solid" id="go" href="#" role="button">Choose a network</a>
+      <p id="result" role="status"></p>
+    </form>
+  </section>
+  <noscript>
+    <section class="plain">
+      <h2>Numbers from 28 Dec 2026</h2>
+      <svg viewBox="0 0 600 200" role="img" aria-label="Total staked, last 30 days"><polyline points="0,35 21,20 41,23 62,41 83,61 103,175 124,140 145,107 166,104 186,118 207,118 228,129 248,122 269,126 290,135 310,156 331,161 352,162 372,159 393,143 414,131 434,156 455,180 476,143 497,149 517,148 538,145 559,159 579,171 600,172 " fill="none" stroke="#f4f4f2" stroke-width="4"/></svg>
+      <table>
+        <thead><tr><th scope="col">Network</th><th scope="col">Staked</th><th scope="col">Value</th><th scope="col">Yearly rate</th><th scope="col">Blocks signed</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Cosmos Hub</th><td>1,708,292 ATOM</td><td>$1.57M</td><td>14.7%</td><td>100.00% (0 missed in 10,000)</td></tr>
+          <tr><th scope="row">Osmosis</th><td>8,585,297 OSMO</td><td>$191.9K</td><td>5.8%</td><td>100.00% (2 missed in 80,000)</td></tr>
+          <tr><th scope="row">Juno</th><td>8,075,385 JUNO</td><td>$31.2K</td><td>22.7%</td><td>99.85% (30 missed in 20,000)</td></tr>
+          <tr><th scope="row">Nolus</th><td>12,281,212 NLS</td><td>$23.2K</td><td>4.6%</td><td>100.00% (0 missed in 10,000)</td></tr>
+          <tr><th scope="row">Dymension</th><td>248,921 DYM</td><td>$2.1K</td><td>12.6%</td><td>99.88% (70 missed in 60,000)</td></tr>
+          <tr><th scope="row">Chihuahua</th><td>4,219,801,071 HUAHUA</td><td>$5.7K</td><td>0.0%</td><td>100.00% (0 missed in 10,000)</td></tr>
+        </tbody>
+      </table>
+      <p>Turn on JavaScript for live numbers.</p>
+    </section>
+  </noscript>
+</main>
+<div class="keys" id="keys" role="group" aria-label="Networks">
+      <button type="button" data-net="cosmos" aria-pressed="false"><img src="nets/cosmos.webp" width="64" height="64" alt=""><span class="k-name">Cosmos Hub</span><span class="k-token">ATOM</span><b>$1.57M</b></button>
+      <button type="button" data-net="osmosis" aria-pressed="false"><img src="nets/osmosis.webp" width="64" height="64" alt=""><span class="k-name">Osmosis</span><span class="k-token">OSMO</span><b>$191.9K</b></button>
+      <button type="button" data-net="juno" aria-pressed="false"><img src="nets/juno.webp" width="64" height="64" alt=""><span class="k-name">Juno</span><span class="k-token">JUNO</span><b>$31.2K</b></button>
+      <button type="button" data-net="nolus" aria-pressed="false"><img src="nets/nolus.webp" width="64" height="64" alt=""><span class="k-name">Nolus</span><span class="k-token">NLS</span><b>$23.2K</b></button>
+      <button type="button" data-net="dymension" aria-pressed="false"><img src="nets/dymension.webp" width="64" height="64" alt=""><span class="k-name">Dymension</span><span class="k-token">DYM</span><b>$2.1K</b></button>
+      <button type="button" data-net="chihuahua" aria-pressed="false"><img src="nets/chihuahua.webp" width="64" height="64" alt=""><span class="k-name">Chihuahua</span><span class="k-token">HUAHUA</span><b>$5.7K</b></button>
+</div>
+<p class="sr" id="say" aria-live="polite"></p>
+<script src="wallet.js?v=1" defer></script>
+<script src="dash.js?v=1" type="module"></script>
+</body>
+</html>
