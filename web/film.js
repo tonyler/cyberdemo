@@ -68,9 +68,9 @@ precision highp float; precision highp int;
 in vec2 vA, vB; in vec3 wp; in float t, lit; flat in float tint;
 uniform sampler2D head, words, rate; uniform int kindA, kindB; uniform float scat, fog; uniform vec3 eye;
 uniform vec4 hole; // centre, radius, mode: 0 none, 1 keep inside, -1 keep outside
-uniform vec2 res;
+uniform vec2 res; uniform vec3 net[6];
 out vec4 col;
-vec4 art(int k, vec2 uv, vec4 solid){ return k==0 ? texture(head,uv) : k==1 ? vec4(vec3(.64),texture(words,uv).a) : k==4 ? vec4(min(solid.rgb*1.5+.12,.95), texture(rate,uv).a) : solid; }
+vec4 art(int k, vec2 uv, vec4 solid){ return k==0 ? texture(head,uv) : k==1 ? vec4(vec3(.78),texture(words,uv).a) : k==4 ? vec4(min(solid.rgb*1.5+.12,.95), texture(rate,uv).a) : solid; }
 void main(){
   if (hole.w != 0.) {
     float d = length((gl_FragCoord.xy/res*2.-1.-hole.xy)*vec2(res.x/res.y,1.)) - hole.z;
@@ -91,6 +91,7 @@ void main(){
   a = mix(a, solid, max(loose, smoothstep(.02,.22,t))); b = mix(b, solid, smoothstep(.98,.8,t));
   vec4 c = mix(a,b,smoothstep(.45,.55,t));
   if (c.a < .06) discard;
+  if (kindA==2) c.rgb *= mix(net[int(clamp(vA.x*6.,0.,5.))], vec3(1.), smoothstep(0.,.6,t));   // each link wears its network's colour
   vec3 bg = vec3(.05);
   float far = length(eye-wp);
   c.rgb = mix(c.rgb, bg, clamp((far-fog)/(fog*1.5),0.,.94));
@@ -98,45 +99,39 @@ void main(){
 }`;
 const BGV = `#version 300 es
 void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(p*2.-1.,0.,1.); }`;
-// The arcade screen: the film is drawn small, reduced to five colours with a dot pattern, and shown as fat pixels.
+// The arcade screen: the film is drawn small, reduced to five shades with a dot pattern, and shown as fat pixels.
 const CRT = `#version 300 es
 precision highp float; uniform sampler2D film; uniform vec4 hole; uniform vec2 out_; uniform float px, coarse, tear, time, travel;
-uniform vec3 lo, mid, top, low_; out vec4 col;
+out vec4 col;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float bayer(vec2 p){ ivec2 i = ivec2(p) & 3; int m[16] = int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[i.y*4+i.x]) + .5) / 16.; }
-float light(vec2 uv, float lod){ return clamp((textureLod(film, uv, lod).g-.05)/.84, 0., 1.); }
+float light(vec2 uv, float lod){ vec3 s = textureLod(film, uv, lod).rgb; return clamp((max(s.r,max(s.g,s.b))-.05)/.84, 0., 1.); }
 vec3 paint(vec2 uv, vec2 cell){
-  float v = light(uv, 1. + log2(coarse)), g = floor(uv.y*14.)/14.;
+  float lod = 1. + log2(coarse), v = light(uv, lod), g = floor(uv.y*14.)/14.;
   int i = int(clamp(floor(pow(v,.8)*4. + bayer(cell)), 0., 4.));
-  vec3 hi = mix(low_, top, smoothstep(.25,.85,g));
-  return i==0 ? vec3(.027,.027,.05) : i==1 ? lo : i==2 ? mid : i==3 ? hi : vec3(1.,.99,.94);
+  // White, grey and black, unless the film itself carries a network's colour.
+  vec3 hue = max(textureLod(film, uv, lod).rgb-.05, 0.); hue /= max(max(hue.r,max(hue.g,hue.b)), .001);
+  return i==0 ? vec3(.031) : i==1 ? hue*.19 : i==2 ? hue*.42 : i==3 ? hue*mix(.66,.84,smoothstep(.25,.85,g)) : mix(hue, vec3(1.), .3);
 }
 void main(){
   float size = px*coarse; vec2 f = gl_FragCoord.xy, cell = floor(f/size), uv = (cell+.5)*size/out_;
   float band = floor(cell.y/5.), slip = step(.55, hash(vec2(band, floor(time*18.)))) * (hash(vec2(band+9., floor(time*18.)))-.5) * tear;
   uv.x += floor(slip*40.)/160.;
-  vec2 split = vec2(tear*.012, 0.);
-  vec3 c = vec3(paint(uv+split,cell).r, paint(uv,cell).g, paint(uv-split,cell).b);
+  vec3 c = paint(uv, cell);
   // A bright rim on the edge between the two worlds.
-  if (hole.w != 0.) { float d = length((uv*2.-1.-hole.xy)*vec2(out_.x/out_.y,1.)) - hole.z; if (abs(d) < .022) c = mix(top, vec3(1.), .5); }
+  if (hole.w != 0.) { float d = length((uv*2.-1.-hole.xy)*vec2(out_.x/out_.y,1.)) - hole.z; if (abs(d) < .022) c = vec3(1.); }
   // Stars, only where the film is empty.
   if (light(uv,1.) < .03) for (int n=0;n<3;n++) {
     float k = float(n+1); vec2 s = floor(f/px); s.y += floor(travel*k*46. + time*k*3.);
     vec2 q = floor(s/37.), o = floor(vec2(hash(q+k), hash(q+k+7.))*36.);
-    if (s-q*37. == o && hash(q+k*3.) > .45) c += mix(mid,vec3(1.),.4) * (.25+.25*k) * (.6+.4*step(.3,fract(time*.7+hash(q))));
+    if (s-q*37. == o && hash(q+k*3.) > .45) c += .75 * (.25+.25*k) * (.6+.4*step(.3,fract(time*.7+hash(q))));
   }
-  vec3 glow = (mix(low_,top,uv.y)) * (light(f/out_,4.5)*.16 + light(f/out_,6.)*.12);
+  vec3 glow = max(textureLod(film,f/out_,4.5).rgb-.05,0.)*.15 + max(textureLod(film,f/out_,6.).rgb-.05,0.)*.11;
   vec2 g = fract(f/px);
   c *= mix(1., .62, step(1.-1./px*max(1.,floor(px/3.)), g.y)); c *= 1. - .1*step(1.-1./px, g.x);
   vec2 e = f/out_*2.-1.; c = (c + glow) * (1. - .38*pow(dot(e,e)*.5, 2.));
   col = vec4(c,1.);
 }`;
-// One palette per scene: shadow, middle, and the two ends of the bright colour (top, bottom).
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-const COLOURS = [['#3a0f4a', '#d11f5b', '#ffd21f', '#ff5a1f'], ['#0d3a4a', '#0f8f7a', '#d9ff3d', '#19e08a'], ['#1b1f7a', '#2f5bff', '#4df0ff', '#4d8dff'],
-  ['#4a0f3a', '#c21f8a', '#ff9a3d', '#ff3d8a'], ['#102a6b', '#1f6fe0', '#5dffd9', '#2fb4ff'], ['#0f3d1e', '#1f9a3d', '#eaff4d', '#4dff5a'],
-  ['#5a1a0a', '#d1560f', '#fff04d', '#ff9a1f'], ['#3a0f4a', '#d11f5b', '#ffd21f', '#ff5a1f']].map(c => c.map(hex));
-
 function program(vs, fs) {
   const p = gl.createProgram();
   for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
@@ -208,6 +203,7 @@ function camera(keys, b, aspect, swayX, swayY, roll) {
 // ---- Captions: when each one arrives, rests and leaves
 const nets = [...document.querySelectorAll('[data-net]')];
 const names = nets.map(el => el.firstElementChild.textContent);
+const tints = nets.map(el => getComputedStyle(el).getPropertyValue('--net').trim());
 const flash = document.querySelector('.flash');
 const caps = [[-2, -1, .1, .5], [1.75, 2.35, 2.85, 3.2], [4.7, 5.25, 5.65, 5.95], [7.05, 7.5, 7.8, 8.05],
   [11.35, 11.85, 12.1, 12.4], [13.1, 13.65, 14, 14.35], [15.1, 15.65, 16, 16.3], [17.05, 17.5, 98, 99]]
@@ -229,38 +225,25 @@ const TALL = [[0, 0, 0], [-1.25, .75, -1.6], [1.25, .75, -1.6], [0, 1.45, -2.9],
   [0, 3.1, -5.8], [-2.6, 3.2, -6], [2.6, 3.2, -6], [-1.4, 4, -7], [1.4, 4, -7], [-3.4, 2.1, -5], [3.4, 2.1, -5]];
 const [crowdWide, crowdTall] = [WIDE, TALL].map(list => new Float32Array(list.flatMap(([x, y, z]) => [x, y, z, x > 0 ? -1 : 1])));
 
-// 8-bit sound, made on the spot from square waves. Off until the visitor asks for it.
+// The soundtrack (sound.js) loads only when the visitor asks for it.
 const sound = (() => {
-  let ctx, out, noise, on = false;
+  let ctx, synth, on = false;
   const button = document.querySelector('.sound');
-  const beep = (f, at, long, to = f, type = 'square', loud = .5) => {
-    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
-    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + long);
-    g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(.001, t + long); o.connect(g).connect(out); o.start(t); o.stop(t + long);
-  };
-  const crash = (at, long) => {
-    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + at;
-    s.buffer = noise; s.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(6000, t); f.frequency.exponentialRampToValueAtTime(200, t + long);
-    g.gain.setValueAtTime(.45, t); g.gain.exponentialRampToValueAtTime(.001, t + long); s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + long);
-  };
-  button.addEventListener('click', () => {
-    if (!ctx) {
-      ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = .12; out.connect(ctx.destination);
-      noise = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i += 6) d.fill(Math.random() * 2 - 1, i, i + 6);
-    }
-    on = !on; if (on) { ctx.resume(); beep(988, 0, .09); beep(1319, .09, .4); } else ctx.suspend();
-    button.textContent = on ? 'Sound on' : 'Sound off'; button.setAttribute('aria-pressed', on);
+  button.addEventListener('click', async () => {
+    on = !on; button.textContent = on ? 'Sound on' : 'Sound off'; button.setAttribute('aria-pressed', on);
+    ctx ||= new AudioContext(); // made inside the click, as phones require
+    if (on) ctx.resume();
+    try { synth ||= import('./sound.js' + V).then(m => m.play(ctx, () => me.level)); const s = await synth; s.out.gain.setTargetAtTime(on ? .6 : 0, ctx.currentTime, on ? .3 : .08); }
+    catch (e) { synth = null; on = false; button.textContent = 'Sound off'; button.setAttribute('aria-pressed', false); console.error(e); }
+    if (!on) setTimeout(() => on || ctx.suspend(), 500);
   });
-  return {
-    go(i, time) { // break apart, climb while flying, land on a chord a step higher each scene
-      if (!on) return;
-      const base = 131 * 2 ** ([0, 2, 4, 5, 7, 9, 11, 12][i] / 12), steps = Math.max(4, Math.round(time * 9));
-      crash(0, .35);
-      for (let n = 0; n < steps; n++) beep(base * [1, 1.5, 2, 2.5][n % 4] * (1 + (n >> 2 & 1)), n / 9, .1, undefined, 'square', .28);
-      [2, 2.5, 3, 4].forEach((m, n) => beep(base * m, time + n * .06, .35)); beep(base / 2, time, .5, base / 2, 'triangle', 1);
-    },
-    zap() { if (on) beep(1400, 0, .16, 180, 'square', .35); },
+  document.addEventListener('visibilitychange', () => { if (ctx && on) document.hidden ? ctx.suspend() : ctx.resume(); });
+  const me = {
+    level: 0, // the scene we are in: later scenes have more instruments
+    go(time) { if (on) synth?.then(s => s.go(ctx.currentTime, time)); },
+    touch() { if (on) synth?.then(s => s.touch(ctx.currentTime)); },
   };
+  return me;
 })();
 
 async function start() {
@@ -326,13 +309,13 @@ async function start() {
     // Time for the scenes crossed; a long jump fast-forwards.
     const time = SCENES.slice(Math.min(i, scene) + 1, Math.max(i, scene) + 1).reduce((a, s) => a + s[2], 0);
     const whole = Math.abs(SCENES[i][1] - SCENES[scene][1]), left = Math.abs(SCENES[i][1] - beat);
-    sound.go(i, clamp(time * Math.min(1.3, left / whole), .7, 4));
+    sound.go(clamp(time * Math.min(1.3, left / whole), .7, 4));
     scene = i; trip = { from: beat, to: SCENES[i][1], at: now, time: clamp(time * Math.min(1.3, left / whole), .7, 4) };
     history.replaceState(null, '', i ? '#' + SCENES[i][0] : location.pathname + location.search);
     mark();
   }
   const label = document.querySelector('.stage');
-  const mark = () => { label.textContent = `Stage ${scene + 1}/${SCENES.length}`; marks.forEach((b, i) => i === scene ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); };
+  const mark = () => { sound.level = scene; label.textContent = `Stage ${scene + 1}/${SCENES.length}`; marks.forEach((b, i) => i === scene ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); };
   document.querySelector('.play').addEventListener('click', () => go(1));
   const jump = () => { scene = Math.max(0, SCENES.findIndex(s => '#' + s[0] === location.hash)); beat = SCENES[scene][1]; trip = { from: beat, to: beat, at: 0, time: 1 }; mark(); };
   // A wheel notch or trackpad flick counts once: the glide after a flick fades, a new push does not.
@@ -373,7 +356,7 @@ async function start() {
     if (!mouse.want) { mouse.x = mouse.tx; mouse.y = mouse.ty; } mouse.want = 1;
   };
   addEventListener('pointermove', point, { passive: true });
-  addEventListener('pointerdown', e => { point(e); if (!e.target.closest('a, button')) sound.zap(); ring.x = mouse.tx; ring.y = mouse.ty; ring.at = performance.now() / 1000; }, { passive: true });
+  addEventListener('pointerdown', e => { point(e); if (!e.target.closest('a, button')) sound.touch(); ring.x = mouse.tx; ring.y = mouse.ty; ring.at = performance.now() / 1000; }, { passive: true });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerType !== 'mouse') mouse.want = 0; });
   root.addEventListener('pointerleave', () => mouse.want = 0);
   // Keyboard users tabbing to the last links are taken to the scene that holds them.
@@ -395,6 +378,7 @@ async function start() {
 
   gl.enable(gl.DEPTH_TEST); gl.clearColor(.05, .05, .05, 1);
   gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  gl.useProgram(main.p); gl.uniform3fv(main.u.net, tints.flatMap(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)));
 
   function draw(s, cam, now, hole) {
     const u = main.u, asp = W / H, age = now - ring.at;
@@ -455,7 +439,7 @@ async function start() {
                          : { A: RATE, B: HEAD, T: (b - 15.95) / 1.4 };
       s.front = -3 + ramp(b, 12.7, 13.9) * 34;
       const near = clamp(Math.round(cam.x / 1.56 + 2.5), 0, 5), name = b > 8.1 && b < 11.25 ? names[near] : '';
-      if (flash.textContent !== name) flash.textContent = name;
+      if (flash.textContent !== name) { flash.textContent = name; flash.style.color = tints[near]; }
       if (b < 7) { gl.clear(gl.DEPTH_BUFFER_BIT); draw(s, cam, now, hole); }
       else draw(s, cam, now, [0, 0, 0, 0]);
     }
@@ -466,16 +450,11 @@ async function start() {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, OW, OH);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, film); gl.generateMipmap(gl.TEXTURE_2D);
     gl.disable(gl.DEPTH_TEST); gl.useProgram(crt.p);
-    let at = 0; while (at < SCENES.length - 2 && b > SCENES[at + 1][1]) at++;
-    const mix = ramp(b, lerp(SCENES[at][1], SCENES[at + 1][1], .3), lerp(SCENES[at][1], SCENES[at + 1][1], .8));
-    const pal = COLOURS[at].map((c, i) => c.map((v, j) => lerp(v, COLOURS[at + 1][i][j], mix)));
     const rush = still ? 0 : clamp(Math.abs(speed) / 2.2 - .12); tear = lerp(tear, rush, k);
     const u = crt.u; gl.uniform1i(u.film, 3); gl.uniform4fv(u.hole, hole); gl.uniform2f(u.out_, OW, OH);
     gl.uniform1f(u.px, px); gl.uniform1f(u.coarse, 1 + Math.round(tear * 2)); gl.uniform1f(u.tear, tear > .08 ? tear : 0);
     gl.uniform1f(u.time, still ? 0 : now % 600); gl.uniform1f(u.travel, b);
-    ['lo', 'mid', 'top', 'low_'].forEach((n, i) => gl.uniform3fv(u[n], pal[i]));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    pal.forEach((c, i) => root.style.setProperty('--c' + i, `rgb(${c.map(v => Math.round(v * 255)).join(' ')})`));
 
     if (b <= 6.45 && flash.textContent) flash.textContent = '';
     captions(b);

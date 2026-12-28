@@ -50,10 +50,10 @@ Image.merge('LA',(Image.new('L',t.size,255),t)).convert('RGBA').save('../web/rat
 q=t.resize((512,215),Image.LANCZOS); wide=q.filter(ImageFilter.GaussianBlur(9)).point(lambda v:int(255*max(0,(v/255-.45)/.55)))
 open('rate.raw','wb').write(Image.merge('RGBA',(q.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(2)).point(lambda v:min(255,v*3)),q.filter(ImageFilter.MaxFilter(3)),wide,q.filter(ImageFilter.MaxFilter(3)))).tobytes())
 # The mark as a small sprite. share.jpg is a screenshot of the opening scene, so it is not made here.
-o=Image.new('RGB',(16,16),(7,7,13))
+o=Image.new('RGB',(16,16),(8,8,8))
 for y in range(16):
     for x in range(16):
         r=math.hypot(x-7.5,y-7.5)
-        if 3.9<r<5.6: o.putpixel((x,y),(255,154,31))
-        if x==y and 1<=x<=14: o.putpixel((x,y),(255,240,77))
+        if 3.9<r<5.6: o.putpixel((x,y),(150,150,150))
+        if x==y and 1<=x<=14: o.putpixel((x,y),(255,255,255))
 o.resize((256,256),Image.NEAREST).save('../web/favicon.png',optimize=True)

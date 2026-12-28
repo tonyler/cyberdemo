@@ -177,7 +177,7 @@ pub fn from_picture(m: Map4, pts: Vec<Pt>, unit: f64, depth: f64) -> Vec<Tri> {
     out
 }
 
-fn ring_point(turn: f64, around: f64, upright: bool, shift: f64) -> V {
+fn ring_point(turn: f64, around: f64, upright: bool, shift: f64, id: f64) -> V {
     let tau = 6.283185307179586
     let half = 0.46
     let bend = 0.5
@@ -215,7 +215,7 @@ fn ring_point(turn: f64, around: f64, upright: bool, shift: f64) -> V {
     let d = std.f64.sin(around * tau) * tube
     let px = x + nx * c
     let py = y + ny * c
-    if upright { V { x: px + shift, y: 0.0 - d, z: py } } else { V { x: px + shift, y: py, z: d } }
+    if upright { V { x: px + shift, y: 0.0 - d, z: py, u: id } } else { V { x: px + shift, y: py, z: d, u: id } }
 }
 
 /// Six interlocked links, one for each network.
@@ -224,16 +224,18 @@ pub fn chain() -> Vec<Tri> {
     for link in 0..6 {
         let shift = (link.to_f64() - 2.5) * 1.56
         let upright = link % 2 == 1
+        // The player reads the link's number from here, to give it its network's colour.
+        let id = (link.to_f64() + 0.5) / 6.0
         for i in 0..30 {
             for j in 0..10 {
                 let t0 = i.to_f64() / 30.0
                 let t1 = (i + 1).to_f64() / 30.0
                 let a0 = j.to_f64() / 10.0
                 let a1 = (j + 1).to_f64() / 10.0
-                let p = ring_point(t0, a0, upright, shift)
-                let q = ring_point(t1, a0, upright, shift)
-                let r = ring_point(t1, a1, upright, shift)
-                let s = ring_point(t0, a1, upright, shift)
+                let p = ring_point(t0, a0, upright, shift, id)
+                let q = ring_point(t1, a0, upright, shift, id)
+                let r = ring_point(t1, a1, upright, shift, id)
+                let s = ring_point(t0, a1, upright, shift, id)
                 out.push(Tri { a: p, b: q, c: r })
                 out.push(Tri { a: p, b: r, c: s })
             }
