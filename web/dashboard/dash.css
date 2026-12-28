@@ -3,16 +3,20 @@
 @font-face { font-family: Quicksand; src: url(quicksand.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
 :root {
   --screen: #080808; --veil: rgb(8 8 8 / .996); --fg: #f4f4f2; --dim: #a5a5a1; --line: #3a3a38; --pad: clamp(16px, 3.2vw, 52px);
-  --head: 72px; --keys: 92px; --net: var(--fg);
+  --head: 72px; --keys: 92px; --row: 62px; --net: var(--fg);
+  --sat: env(safe-area-inset-top, 0px); --sar: env(safe-area-inset-right, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px);   /* a phone's notch and home bar */
   color-scheme: dark;
 }
 [data-net=cosmos] { --net: #9d6bff; } [data-net=osmosis] { --net: #ff9a2e; } [data-net=juno] { --net: #ff7b7c; }
 [data-net=nolus] { --net: #ff6d1a; } [data-net=dymension] { --net: #a9acb0; } [data-net=chihuahua] { --net: #ffd92e; }
 *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
-html { background: var(--screen); scrollbar-gutter: stable; scrollbar-color: #555 #080808; -webkit-text-size-adjust: 100%; }
+html { background: var(--screen); overscroll-behavior: none; scrollbar-color: #555 #080808; -webkit-text-size-adjust: 100%; }
 body {
-  font: 500 17px/1.2 Quicksand, ui-rounded, system-ui, sans-serif; color: var(--fg); min-height: 100svh;
+  font: 500 17px/1.2 Quicksand, ui-rounded, system-ui, sans-serif; color: var(--fg);
+  /* The page is as tall as what is visible, and the charts and lists take the space left. Only when the smallest
+     sizes do not fit (a tiny window, very large text) does it grow and scroll, so nothing is ever out of reach. */
+  position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: var(--sat) var(--sar) 0 var(--sal);
   -webkit-font-smoothing: antialiased; overflow-x: clip;
 }
 button, input { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; border-radius: 0; }
@@ -24,10 +28,10 @@ ol, ul { list-style: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #say { top: 0; }
 
-#screen { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+#screen { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 
 header {
-  position: sticky; top: 0; z-index: 5; height: var(--head); padding: 0 var(--pad);
+  position: relative; z-index: 5; flex: none; min-height: var(--head); padding: 0 var(--pad);
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
 }
 .brand img { display: block; width: 232px; height: auto; filter: invert(1); }
@@ -41,8 +45,8 @@ nav a { padding: 9px 13px; font: 700 21px/1 Cybernetics, Quicksand, sans-serif; 
 nav a[aria-current], .seg button[aria-pressed=true], .filters button[aria-pressed=true] { background: var(--fg); color: #000; box-shadow: none; }
 
 /* The scene: everything drawn on the pixel screen, from the big number to the road. */
-main { position: relative; }
-.scene { height: calc(100svh - var(--head) - var(--keys)); min-height: 440px; display: flex; flex-direction: column; }
+main { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; }
+.scene { flex: 1 0 auto; min-width: 0; display: flex; flex-direction: column; }
 .controls { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding: 0 calc(var(--pad) - 11px); }
 .lead { padding: 14px var(--pad) 0; display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 0 24px; }
 .big { grid-column: 1 / -1; font: 400 clamp(76px, min(10vw, 18svh), 156px)/.86 Cybernetics, Quicksand, sans-serif; padding-top: .06em; white-space: nowrap; }
@@ -54,8 +58,8 @@ main { position: relative; }
 .legend i { width: 20px; height: 4px; background: var(--net); opacity: .35; }
 .legend i.dash { background: repeating-linear-gradient(90deg, var(--fg) 0 5px, transparent 5px 8px); }
 .legend [aria-pressed=true] i { opacity: 1; }
-#plot { position: relative; flex: 1; min-height: 120px; margin: 22px calc(var(--pad) + 62px) 0 0; outline-offset: -3px; touch-action: pan-y; }
-#ticks span { text-shadow: 0 0 5px var(--screen), 0 0 3px var(--screen); position: absolute; left: 100%; margin-left: 10px; transform: translateY(-52%); font-size: 15px; color: var(--dim); white-space: nowrap; }
+#plot { position: relative; flex: 1 0 0px; min-height: 64px; margin: 22px calc(var(--pad) + 62px) 0 0; outline-offset: -3px; touch-action: pan-y; }
+#ticks span { text-shadow: 0 0 5px var(--screen), 0 0 3px var(--screen); position: absolute; left: 100%; margin-left: 15px; transform: translateY(-52%); font-size: 15px; color: var(--dim); white-space: nowrap; }
 #tip {
   position: absolute; z-index: 2; background: var(--fg); color: #000; padding: 5px 10px 7px; font-size: 16px; line-height: 1.05;
   transform: translate(-50%, calc(-100% - 14px)); white-space: nowrap; pointer-events: none;
@@ -64,13 +68,14 @@ main { position: relative; }
 .dates { display: flex; justify-content: space-between; gap: 16px; padding: 8px calc(var(--pad) + 62px) 0 var(--pad); font-size: 15px; line-height: 24px; color: var(--dim); }
 .dates span { text-shadow: 0 0 5px var(--screen), 0 0 3px var(--screen); }
 #status { text-align: center; }
-#status button { text-decoration: underline; text-underline-offset: 3px; color: var(--fg); padding: 0 4px; }
+#status button::after { content: ""; position: absolute; inset: -11px -8px; }
+#status button { position: relative; text-decoration: underline; text-underline-offset: 3px; color: var(--fg); padding: 0 4px; }
 .road { height: 19svh; min-height: 84px; flex: none; }
 
 /* One key for each network, at the end of its lane. */
 .keys {
-  position: fixed; inset: auto 0 0; z-index: 4; height: var(--keys); display: grid; grid-template-columns: repeat(6, 1fr);
-  background: var(--veil); padding: 0 var(--pad) env(safe-area-inset-bottom); gap: 6px;
+  position: relative; z-index: 4; flex: none; min-height: calc(var(--keys) + var(--sab)); display: grid; grid-template-columns: repeat(6, 1fr);
+  background: var(--veil); padding: 0 var(--pad) var(--sab); gap: 6px;
 }
 .keys button {
   display: grid; grid-template-columns: 38px 1fr; grid-template-rows: 1fr 1fr; column-gap: 12px; align-items: center; text-align: left;
@@ -82,7 +87,7 @@ main { position: relative; }
 .keys b { align-self: start; font-weight: 600; font-size: 21px; line-height: 28px; white-space: nowrap; }
 .keys .k-token { display: none; }
 @media (hover: hover) { .keys button:hover { box-shadow: inset 0 0 0 2px var(--net); } }
-.keys button:active { transform: translateY(3px); }
+.keys button:active { box-shadow: inset 0 0 0 3px var(--net); }
 .keys button:focus-visible { outline-offset: -5px; }
 .keys [aria-pressed=true], .keys button[aria-pressed=true]:hover { background: var(--net); box-shadow: none; }
 .keys [aria-pressed=true] :is(b, span) { color: #000; }
@@ -90,13 +95,17 @@ main { position: relative; }
 body[data-any] .keys [aria-pressed=false]:not(:hover, :focus-visible) { opacity: .78; }
 
 /* Lists and the stake form stand beside the scene, or under it on a phone. */
-.panel { background: var(--veil); padding: 0 var(--pad) calc(var(--keys) + 32px) 0; min-width: 0; }
-.filters { display: flex; flex-wrap: wrap; margin: 0 -11px 14px; }
+.panel { background: var(--veil); padding: 0 var(--pad) 10px 0; min-width: 0; display: flex; flex-direction: column; }
+#list { flex: 1 0 auto; }
+.filters { display: flex; flex-wrap: wrap; margin: 0 -11px 8px; }
 .filters button { white-space: nowrap; padding-inline: 9px; font-size: 15px; }
 #day { background: var(--fg); color: #000; margin-right: 8px; }
+/* The rows that fit the window share its height; the pager under them brings the rest. */
+#rows { flex: 1 0 0px; min-height: calc(var(--row) * 1.5); display: grid; grid-template-rows: repeat(var(--n, 1), minmax(min-content, 1fr)); }
+#rows > li { display: grid; }
 #rows > li > * {
-  display: grid; grid-template-columns: 26px 1fr auto 58px; column-gap: 14px; align-items: center;
-  padding: 9px 11px 10px; margin: 0 -11px; min-height: 62px;
+  display: grid; grid-template-columns: 26px 1fr auto 3.6em; column-gap: 14px; align-items: center;
+  padding: 3px 11px; margin: 0 -11px;
 }
 #rows > li { border-top: 2px solid #1d1d1c; }
 #rows svg { width: 24px; height: 24px; fill: none; stroke: var(--net); stroke-width: 2; }
@@ -111,8 +120,13 @@ body[data-any] .keys [aria-pressed=false]:not(:hover, :focus-visible) { opacity:
 #rows a:focus-visible { outline-offset: -3px; }
 #empty { padding: 28px 0; font-size: 19px; color: var(--dim); }
 .solid { display: block; width: 100%; text-align: center; background: var(--fg); color: #000; font-size: 21px; line-height: 1; padding: 15px 16px 18px; margin-top: 18px; }
-#more { background: none; color: var(--fg); box-shadow: inset 0 0 0 2px var(--line); font-size: 17px; padding: 11px; }
-@media (hover: hover) { #more:hover { background: var(--fg); color: #000; } }
+.pager { flex: none; display: flex; align-items: center; justify-content: center; border-top: 2px solid #1d1d1c; padding-top: 4px; }
+.pager span { min-width: 190px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.pager button { width: 56px; height: 44px; display: grid; place-items: center; }
+.pager svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+.pager [aria-disabled=true] { color: #4a4a48; cursor: default; }
+@media (hover: hover) { .pager button:not([aria-disabled=true]):hover { background: var(--fg); color: #000; } }
+.pager button:focus-visible { outline-offset: -3px; }
 
 #form { max-width: 560px; padding-top: 8px; }
 #form label { font-size: 17px; color: var(--dim); }
@@ -137,52 +151,62 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
 [data-view=uptime] .road { height: 10px; min-height: 0; }
 
 /* Also on a phone held sideways. */
-@media (min-width: 900px), (min-width: 560px) and (max-height: 500px) {
+@media (min-width: 900px), (min-width: 641px) and (max-height: 560px), (min-width: 560px) and (max-height: 500px), (min-width: 641px) and (max-width: 899px) and (max-height: 720px) {
   /* The words stand beside the big number, so the ridge gets the height. */
   body:is([data-view=charts], [data-view=uptime]) .lead { grid-template: 1fr auto auto / auto 1fr; gap: 0 32px; }
   body:is([data-view=charts], [data-view=uptime]) .big { grid-area: 1 / 1 / 4 / 2; }
   body:is([data-view=charts], [data-view=uptime]) :is(.note, .legend) { grid-column: 2; margin-top: 0; }
   .note { grid-row: 2; } .legend { grid-row: 3; }
-  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) main { display: grid; grid-template-columns: 1.08fr 1fr; align-items: start; }
-  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .scene { position: sticky; top: var(--head); }
+  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) main { display: grid; grid-template-columns: 1.08fr 1fr; }
   body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .road { height: 16px; min-height: 0; }
   body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) header { background: var(--veil); }
   body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) #plot { margin-right: 84px; }
   body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .dates { padding-right: 84px; }
   body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .controls { padding-right: 84px; }
   body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .big { font-size: clamp(60px, min(6.6vw, 16svh), 112px); }
-  .panel { min-height: calc(100svh - var(--head)); padding-left: 24px; }
+  .panel { padding-left: 24px; }
+}
+@media (max-height: 800px) {                         /* a laptop: tighter rows, so more of them fit */
+  :root { --row: 50px; }
+  #rows b, #rows .sum { font-size: 17px; line-height: 22px; } #rows small { line-height: 18px; }
+}
+@media (max-height: 680px) {
+  .lead { padding-top: 6px; } #plot { margin-top: 14px; }
+  .amount { border-bottom-width: 3px; } .amount input { font-size: 50px; height: 62px; }
+  #facts { margin-top: 10px; } #facts div { padding: 5px 0 6px; } .solid { margin-top: 12px; padding: 13px 16px 15px; } #result { min-height: 22px; margin-top: 8px; }
 }
 
-@media (max-width: 899px) and (min-height: 501px), (max-width: 559px) {
+@media (max-width: 899px) and (min-height: 721px), (max-width: 640px) and (min-height: 501px), (max-width: 559px) {
   nav a { font-size: 17px; padding: 8px 9px; }
   .keys button { grid-template-columns: 28px 1fr; column-gap: 8px; padding: 8px; }
   .keys img { width: 28px; height: 28px; }
   .keys b { font-size: 19px; }
   .keys .k-name { display: none; } .keys .k-token { display: block; }
   .panel { padding-left: var(--pad); }
-  #screen { position: absolute; height: 100vh; height: 100lvh; }
   header { background: var(--veil); }
-  body:is([data-view=explorer], [data-view=inflows]) .scene { height: auto; min-height: 0; }
-  body:is([data-view=explorer], [data-view=inflows]) #plot { flex: none; height: 170px; }
+  body:is([data-view=explorer], [data-view=inflows]) .scene { flex: none; }
+  body:is([data-view=explorer], [data-view=inflows]) #plot { flex: none; height: clamp(72px, 16svh, 170px); }
   body:is([data-view=explorer], [data-view=inflows]) .road { height: 20px; min-height: 0; }
-  body[data-view=stake] main { display: flex; flex-direction: column; }
-  body[data-view=stake] .scene { height: auto; min-height: 0; }
-  body[data-view=stake] #plot { flex: none; height: 88px; min-height: 0; margin-top: 12px; }
+  body[data-view=stake] #plot { min-height: 48px; margin-top: 12px; }
   body[data-view=stake] .road { height: 14px; min-height: 0; }
 }
 
+@media (min-width: 768px) and (max-width: 820px) and (min-height: 721px) {   /* a narrow tablet: the logo stands above its number */
+  .keys button { grid-template: 26px 18px 24px / 1fr; justify-items: center; text-align: center; padding: 6px 0 8px; gap: 2px; }
+  .keys img { grid-row: 1; width: 26px; height: 26px; } .keys b { font-size: 18px; line-height: 24px; }
+}
+
 /* A phone: short items share a row, so each view fits the screen. Buttons are 44px to the finger, 36px to the eye. */
-@media (max-width: 640px) and (min-height: 501px), (max-width: 559px) {
+@media (max-width: 640px) and (min-height: 501px), (max-width: 559px), (max-width: 767px) and (min-height: 721px) {
   :root { --head: 80px; --keys: 84px; }
   body { font-size: 16px; }
   header { flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 0; }
   .brand { align-self: flex-start; padding: 12px 0 2px; }
   nav { margin: 0 calc(var(--pad) * -.5); gap: 0; }
   nav a { flex: 1 1 auto; text-align: center; padding: 10px 2px; height: 44px; border: solid transparent; border-width: 4px 0; background-clip: padding-box !important; font: 600 clamp(14px, 4.3vw, 18px)/1 Quicksand, sans-serif; }
-  .scene { display: grid; grid-template: "metric metric" auto "big big" auto "note days" auto "legend legend" auto "plot plot" minmax(64px, 1fr) "dates dates" auto "road road" auto / 1fr auto; min-height: 380px; }
+  .scene { display: grid; grid-template: "metric metric" auto "big big" auto "note days" auto "legend legend" auto "plot plot" minmax(48px, 1fr) "dates dates" auto "road road" auto / 1fr auto; }
   .controls, .lead { display: contents; }
-  #metric { grid-area: metric; margin: 0 calc(var(--pad) - 8px); } #days { grid-area: days; align-self: center; margin-right: calc(var(--pad) - 8px); }
+  #metric { grid-area: metric; flex-wrap: wrap; margin: 0 calc(var(--pad) - 8px); } #days { grid-area: days; align-self: center; margin-right: calc(var(--pad) - 8px); }
   .big { grid-area: big; margin-left: var(--pad); } .note { grid-area: note; margin-left: var(--pad); }
   .legend { grid-area: legend; margin-left: calc(var(--pad) - 10px); } #plot { grid-area: plot; } .dates { grid-area: dates; } .road { grid-area: road; }
   .seg { background: none; }
@@ -190,17 +214,17 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
   .legend button { height: 44px; }
   .big { font-size: clamp(52px, 18vw, 80px); } .big small { font-size: 15px; }
   .note { font-size: 17px; line-height: 20px; margin-top: 0; min-height: 0; align-self: center; }
-  #plot { margin: 12px calc(var(--pad) + 48px) 0 0; min-height: 0; }
-  #ticks span { margin-left: 7px; font-size: 13px; }
+  #plot { margin: 12px calc(var(--pad) + 48px) 0 0; min-height: 48px; }
+  #ticks span { margin-left: 11px; font-size: 13px; }
   .dates { padding-right: var(--pad); gap: 8px; font-size: 14px; }
 
   /* The number and its words, or the period, stand on one row. */
-  body:not([data-view=charts]) .scene { grid-template: "big note" auto "legend legend" auto "plot plot" minmax(64px, 1fr) "dates dates" auto "road road" auto / auto 1fr; }
+  body:not([data-view=charts]) .scene { grid-template: "big note" auto "legend legend" auto "plot plot" minmax(48px, 1fr) "dates dates" auto "road road" auto / auto 1fr; }
   body[data-view=inflows] .scene { grid-template: "big days" auto "legend legend" auto "plot plot" auto "dates dates" auto "road road" auto / 1fr auto; }
   body:not([data-view=charts]) .big { font-size: 46px; line-height: 44px; padding-top: 0; }
   body:not([data-view=charts]) .note { font-size: 14px; line-height: 17px; margin: 0 var(--pad) 0 14px; justify-content: flex-end; text-align: right; }
-  body:is([data-view=explorer], [data-view=inflows]) #plot { height: 12svh; min-height: 72px; margin-top: 8px; }
-  body[data-view=stake] #plot { height: clamp(64px, 100svh - 530px, 300px); margin-top: 8px; }
+  body:is([data-view=explorer], [data-view=inflows]) #plot { height: 12svh; min-height: 56px; margin-top: 8px; }
+  body[data-view=stake] #plot { margin-top: 8px; }
   body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .dates { padding-top: 2px; }
   body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .road { height: 6px; }
   body[data-view=stake] .dates:not(:has(#from:not(:empty))) { display: none; }
@@ -214,12 +238,11 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
 }
 
 /* A phone held sideways: a low header and low keys, the scene on the left and the list on the right. */
-@media (min-width: 560px) and (max-width: 1000px) and (max-height: 500px) {
+@media (min-width: 641px) and (max-height: 560px), (min-width: 560px) and (max-height: 500px), (min-width: 641px) and (max-width: 899px) and (max-height: 720px) {
   :root { --head: 48px; --keys: 48px; }
   body { font-size: 15px; }
   .brand { padding: 13px 0; } .brand img { width: clamp(140px, 21vw, 180px); }
   nav a { font-size: clamp(13px, 2vw, 17px); padding: 10px clamp(5px, 1.1vw, 9px); height: 44px; border: solid transparent; border-width: 4px 0; background-clip: padding-box !important; }
-  .scene { min-height: 0; }
   .controls { flex-wrap: nowrap; }
   .seg { background: none; }
   .seg button { padding: 6px 9px; min-height: 44px; border: solid transparent; border-width: 4px 0; background-clip: padding-box !important; font-size: 14px; white-space: nowrap; }
@@ -229,28 +252,34 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
   body:is([data-view=charts], [data-view=uptime]) .lead { display: flex; align-items: center; }
   #plot, [data-view=uptime] #plot { margin-top: 8px; min-height: 48px; }
   .legend button { height: 44px; }
-  #ticks span { font-size: 13px; margin-left: 7px; }
+  #ticks span { font-size: 13px; margin-left: 11px; }
   .dates { padding-top: 4px; font-size: 13px; line-height: 20px; }
   .road { height: 52px; min-height: 0; }
   body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .road { height: 6px; }
   body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .controls { justify-content: flex-start; }
   body[data-view] .panel { padding-left: 8px; }
+  .keys { padding-inline: 10px; }
   .keys button { grid-template: 15px 18px / 24px auto; justify-content: center; align-content: center; column-gap: 8px; padding: 2px 0 4px; }
   .keys img { width: 24px; height: 24px; }
   .keys span { font-size: 12px; line-height: 15px; } .keys b { font-size: 15px; line-height: 18px; }
   .keys .k-name { display: none; } .keys .k-token { display: block; }
 }
+@media (min-width: 560px) and (max-height: 340px) {
+  .road { height: 36px; } #plot, body[data-view] #plot { margin-top: 4px; min-height: 44px; } .dates { padding-top: 2px; line-height: 18px; }
+}
+@media (min-width: 900px) and (max-width: 1000px) { .keys .k-name { display: none; } .keys .k-token { display: block; } .keys b { font-size: 18px; } }
 
 /* Lists and the stake form, on a phone held either way. */
-@media (max-width: 640px), (max-width: 1000px) and (max-height: 500px) {
-  .panel { padding-bottom: calc(var(--keys) + 6px); min-height: 0 !important; }
+@media (max-width: 640px), (max-width: 767px) and (min-height: 721px), (min-width: 641px) and (max-height: 560px), (min-width: 560px) and (max-height: 500px), (min-width: 641px) and (max-width: 899px) and (max-height: 720px) {
+  :root { --row: 46px; }
+  .panel { padding-bottom: 4px; }
   .filters { margin: 0 0 4px; gap: 8px; flex-wrap: nowrap; }
   .filters select {
     flex: 1; min-width: 0; height: 44px; padding: 0 36px 0 12px; font: inherit; font-size: 16px; color: var(--fg); border: solid var(--screen); border-width: 3px 0; border-radius: 0; appearance: none;
     background: #1d1d1c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23f4f4f2' stroke-width='2'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") right 13px center no-repeat; background-clip: padding-box;
   }
   .filters button { min-height: 44px; padding: 6px 12px; font-size: 15px; } #day { margin: 0; border: solid var(--screen); border-width: 3px 0; }
-  #rows > li > * { grid-template-columns: 20px 1fr auto; column-gap: 10px; padding: 4px 11px; min-height: 45px; }
+  #rows > li > * { grid-template-columns: 20px 1fr auto; column-gap: 10px; min-height: 44px; }
   #rows > li { border-top-width: 1px; }
   #rows svg { width: 20px; height: 20px; }
   #rows time { display: none; }
@@ -258,19 +287,37 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
   #rows small { font-size: 12.5px; line-height: 16px; }
   #empty { padding: 14px 0; font-size: 16px; }
   .solid { font-size: 18px; padding: 13px 12px; margin-top: 10px; }
-  #more { font-size: 15px; padding: 0; height: 44px; margin-top: 4px; }
+  .pager { border-top-width: 1px; padding-top: 0; } .pager span { font-size: 15px; min-width: 150px; }
 
   #form { padding-top: 2px; }
   #form label { font-size: 14px; line-height: 18px; display: block; }
   .amount { font-size: 16px; border-bottom-width: 3px; } .amount input { font-size: 40px; height: 50px; }
-  .wallet { margin-top: 4px; font-size: 14px; gap: 0 12px; } #max { min-height: 44px; padding: 0 14px; border: solid var(--screen); border-width: 4px 0; }
+  .wallet { margin-top: 2px; font-size: 14px; line-height: 18px; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; } #max { grid-area: 1 / 2 / 3 / 3; min-height: 44px; padding: 0 14px; border: solid var(--screen); border-width: 4px 0; }
   #facts { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px; margin-top: 8px; }
   #facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1px; padding: 0; border: 0; font-size: 17px; line-height: 22px; }
   #facts dt { font-size: 12.5px; line-height: 15px; } #facts dd { text-align: left; }
-  #result { min-height: 0; margin-top: 6px; font-size: 15px; }
+  #result { min-height: 0; margin-top: 4px; font-size: 15px; }
+}
+
+/* A short phone: the logos on the keys go, and the label stands beside the amount. */
+@media (max-width: 640px) and (min-height: 501px) and (max-height: 600px), (max-width: 559px) and (max-height: 600px) {
+  :root { --head: 72px; --keys: 52px; }
+  .brand { padding: 7px 0 2px; } .brand img { width: 198px; }
+  .big { font-size: 48px; } body:not([data-view=charts]) .big { font-size: 42px; line-height: 40px; }
+  #plot { margin-top: 6px; } body[data-view] #plot { margin-top: 6px; }
+  .dates, body[data-view] .dates { padding-top: 2px; line-height: 20px; font-size: 13px; }
+  .road { height: 40px; min-height: 0; }
+  .keys button { grid-template: 17px 20px / 1fr; padding: 4px 0 5px; gap: 0; } .keys img { display: none; }
+  .solid { margin-top: 6px; }
+}
+@media (max-width: 640px) and (min-height: 501px) and (max-height: 600px), (max-width: 559px) and (max-height: 600px), (min-width: 641px) and (max-height: 560px), (min-width: 560px) and (max-height: 500px), (min-width: 641px) and (max-width: 899px) and (max-height: 720px) {
+  #form { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; } #form > * { grid-column: 1 / -1; }
+  #form > label { grid-column: 1; } #form > .amount { grid-column: 2; } .amount input { font-size: 34px; height: 44px; }
+  #facts { margin-top: 6px; }
 }
 
 @media (max-width: 360px) { .seg button { padding-inline: 5px; } .keys { padding-inline: 4px; gap: 2px; } .keys b { font-size: 12.5px; letter-spacing: -.03em; } .keys span { font-size: 12px; letter-spacing: -.04em; } }
+@media (max-width: 311px) { body { min-width: 312px; overflow-x: visible; } }   /* narrower than any phone: scrolls sideways instead of cutting */
 
 .plain { background: var(--screen); padding: 24px var(--pad) 120px; overflow-x: auto; }
 .plain svg { width: 100%; max-width: 600px; } .plain td, .plain th { text-align: left; font-weight: 400; padding: 8px 18px 8px 0; }
@@ -282,9 +329,8 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
   .brand img { view-transition-name: brand; }
 }
 .arrive :is(nav, .controls, .lead, #ticks, .dates) { animation: come .5s .15s ease-out backwards; }
-.arrive .keys button { animation: up .45s cubic-bezier(.2, .8, .3, 1) backwards; }
+.arrive .keys button { transform-origin: bottom; animation: up .45s cubic-bezier(.2, .8, .3, 1) backwards; }
 .arrive .keys button:nth-child(2) { animation-delay: .05s; } .arrive .keys button:nth-child(3) { animation-delay: .1s; } .arrive .keys button:nth-child(4) { animation-delay: .15s; }
 .arrive .keys button:nth-child(5) { animation-delay: .2s; } .arrive .keys button:nth-child(6) { animation-delay: .25s; }
 @keyframes come { from { opacity: 0; } }
-@keyframes up { from { transform: translateY(100%); } }
-@media (prefers-reduced-motion: reduce) { .keys button:active { transform: none; } }
+@keyframes up { from { transform: scaleY(0); } }   /* grows in place, so the page never gets taller */

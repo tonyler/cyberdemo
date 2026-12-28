@@ -12,7 +12,7 @@
 <link rel="preload" href="quicksand.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="screen.js?v=4">
 <link rel="preload" href="https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="dash.css?v=5">
+<link rel="stylesheet" href="dash.css?v=6">
 <script>try { if (Date.now() - sessionStorage.leap < 1e4) document.documentElement.className = "arrive"; delete sessionStorage.leap; } catch {}</script>
 </head>
 <body data-view="charts" data-built="{{date}}">
@@ -61,7 +61,13 @@
     <div class="filters" id="filters" role="group" aria-label="Kind of transaction"></div>
     <ol id="rows"></ol>
     <p id="empty" hidden></p>
-    <button type="button" class="solid" id="more" hidden>Show more</button>
+    <div class="pager" id="pager" role="group" aria-label="Pages" hidden>
+      <button type="button" data-go="first" aria-label="First page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5l-7 7 7 7"/></svg></button>
+      <button type="button" data-go="back" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span id="place" role="status"></span>
+      <button type="button" data-go="next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" data-go="last" aria-label="Last page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l7 7-7 7"/></svg></button>
+    </div>
   </section>
   <section class="panel" id="stake" aria-label="Stake" hidden>
     <form id="form">
@@ -90,6 +96,6 @@
 {{keys}}</div>
 <p class="sr" id="say" aria-live="polite"></p>
 <script src="wallet.js?v=4" defer></script>
-<script src="dash.js?v=5" type="module"></script>
+<script src="dash.js?v=6" type="module"></script>
 </body>
 </html>
