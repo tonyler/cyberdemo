@@ -21,7 +21,7 @@ layout(location=0) in vec3 pA; layout(location=1) in vec2 uvA; layout(location=2
 layout(location=3) in vec3 pB; layout(location=4) in vec2 uvB; layout(location=5) in float coreB;
 layout(location=6) in vec3 cA; layout(location=7) in vec3 cB; layout(location=8) in vec4 rnd;
 uniform mat4 vp; uniform float T, scat, time, crowd, aspect, hover, front, life;
-uniform int kindA, kindB; uniform vec2 mouse; uniform vec4 burst; uniform vec4 inst[15];
+uniform mat3 facing; uniform vec3 eye; uniform int kindA, kindB; uniform vec2 mouse; uniform vec4 burst; uniform vec3 inst[15];
 out vec2 vA, vB; out vec3 wp; out float t, lit; flat out float tint;
 vec3 spin(vec3 p, vec3 k, float a){ float c=cos(a), s=sin(a); return p*c + cross(k,p)*s + k*dot(k,p)*(1.-c); }
 vec2 wave(vec3 c){                    // how high a block stands, and whether it is signed yet
@@ -52,14 +52,19 @@ void main(){
   vec2 bd = (q.xy/q.w - burst.xy)*vec2(aspect,1.); float r = length(bd)-burst.z;
   push += exp(-r*r*45.)*burst.w;
   c += push*(rnd.xyz*.34 + vec3(0.,0.,.42)); o = spin(o, k, push*(1.2+2.6*rnd.w));
-  vec3 p = c + o;
+  vec3 p = c + o, at = vec3(0.);
   float core = mix(coreA, coreB, step(.5,t));
   if (gl_InstanceID > 0) {
-    vec4 g = inst[gl_InstanceID];
+    vec3 g = inst[gl_InstanceID];
     float near = clamp(crowd*1.7 - float(gl_InstanceID)*.045, 0., 1.); near = near*near*(3.-2.*near);
-    p.x *= g.w; p += vec3(g.xyz)*near;
+    at = g*near;
     if (core < .5 || crowd <= 0.) p = vec3(0.,0.,1e4);
   }
+  // The head is the logo: however the camera moves, it is always seen straight on, exactly as drawn.
+  float logo = (kindA==0 ? 1.-t : 0.) + (kindB==0 ? t : 0.);
+  vec3 from = (eye-at)*facing, h = p;
+  h.xy -= (h.xy-from.xy) * clamp(h.z,-.9,.9)/from.z * smoothstep(2.,3.5,from.z);   // no perspective either, until the dive into the eye
+  p = at + mix(p, facing*h, logo);
   wp = p; vA = uvA; vB = uvB; lit = w.y; tint = rnd.w;
   gl_Position = vp*vec4(p,1.);
 }`;
@@ -186,7 +191,7 @@ async function texture(url, unit) {
 const DAY = [
   [0, 0, -.42, .2, 1.28, 1.6, -.1, .05, { 2: -.3, 4: .98 }], [1.3, 0, 0, .2, 2, 1.7, .5, .1, { 4: 1.6 }],
   [2.7, 0, -.2, 0, 2.4, 2, -.12, .04, { 2: -.35, 4: 2.2 }], [3.7, 0, 0, 0, 1.6, 1.6, -.4, .06, { 4: 1.4 }],
-  [5.55, 0, -.85, -2, 3.9, 2.75, .12, .08, { 2: -.35, 4: 1.75 }], [6, 0, -.3, -1, 3, 2, .25, .06, { 4: 1.5 }], [7, -.021, .373, .5925, .016, .016, 0, 0],
+  [5.55, 0, -.85, -2, 3.9, 2.75, .12, .08, { 2: -.35, 4: 1.75 }], [6, 0, -.3, -1, 3, 2, 0, 0, { 4: 1.5 }], [7, -.021, .373, .5925, .016, .016, 0, 0],
 ];
 const NIGHT = [
   [6.2, -5.4, 0, 0, 3.4, 2.4, .95, .3], [7.6, -3.9, -.4, 0, 1.5, 1.25, .6, .25, { 4: 1.15 }], [11, 3.9, -.4, 0, 1.5, 1.25, -.6, .3, { 4: 1.15 }],
@@ -216,7 +221,7 @@ function camera(keys, b, aspect, swayX, swayY, roll, wide) {
   const vp = new Float32Array([
     r[0] * sx, u[0] * sy, f[0] * z, -f[0], r[1] * sx, u[1] * sy, f[1] * z, -f[1],
     r[2] * sx, u[2] * sy, f[2] * z, -f[2], dot(r) * sx, dot(u) * sy, dot(f) * z + zw, -dot(f)]);
-  return { vp, eye, d, x: n(1) };
+  return { vp, eye, d, x: n(1), facing: new Float32Array([...r, ...u, ...f]) };
 }
 
 // ---- Captions: when each one arrives, rests and leaves
@@ -242,7 +247,7 @@ const WIDE = [[0, 0, 0], [-2.05, .05, -1.7], [2.05, .05, -1.7], [-3.9, .2, -3.1]
   [-5.9, .4, -4.6], [5.9, .4, -4.6], [-4.1, 1.25, -5.6], [4.1, 1.25, -5.6], [0, 1.9, -6.4], [-2.2, 2, -7], [2.2, 2, -7]];
 const TALL = [[0, 0, 0], [-1.25, .75, -1.6], [1.25, .75, -1.6], [0, 1.45, -2.9], [-2.3, 1.6, -3.6], [2.3, 1.6, -3.6], [-1.2, 2.3, -4.6], [1.2, 2.3, -4.6],
   [0, 3.1, -5.8], [-2.6, 3.2, -6], [2.6, 3.2, -6], [-1.4, 4, -7], [1.4, 4, -7], [-3.4, 2.1, -5], [3.4, 2.1, -5]];
-const [crowdWide, crowdTall] = [WIDE, TALL].map(list => new Float32Array(list.flatMap(([x, y, z]) => [x, y, z, x > 0 ? -1 : 1])));
+const [crowdWide, crowdTall] = [WIDE, TALL].map(list => new Float32Array(list.flat()));
 
 // The soundtrack (sound.js) is on unless the visitor turned it off last time. Browsers keep a page silent until
 // the first click, tap or key press, so until then the button asks for one.
@@ -446,7 +451,7 @@ async function start() {
     gl.uniform1f(u.time, now % 1000); gl.uniform1f(u.life, still ? 0 : 1); gl.uniform1f(u.aspect, asp);
     gl.uniform1f(u.hover, still ? 0 : mouse.on); gl.uniform2f(u.mouse, mouse.x, mouse.y);
     gl.uniform4f(u.burst, ring.x, ring.y, age * 1.7, still || age > 2 ? 0 : (1 - age / 2) ** 2);
-    gl.uniform4fv(u.inst, asp < 1 ? crowdTall : crowdWide); gl.uniformMatrix4fv(u.vp, false, cam.vp); gl.uniform3fv(u.eye, cam.eye);
+    gl.uniformMatrix3fv(u.facing, false, cam.facing); gl.uniform3fv(u.inst, asp < 1 ? crowdTall : crowdWide); gl.uniformMatrix4fv(u.vp, false, cam.vp); gl.uniform3fv(u.eye, cam.eye);
     gl.uniform1f(u.fog, s.fog || cam.d * 1.25); gl.uniform4fv(u.hole, hole); gl.uniform2f(u.res, W, H);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, corners, s.crowd > 0 ? 15 : 1);
   }
