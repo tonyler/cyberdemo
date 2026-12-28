@@ -1,0 +1,47 @@
+{
+  "taken": "2026-12-28T03:15:33.180Z",
+  "networks": {
+    "cosmos": {
+      "name": "Cosmos Hub",
+      "token": "ATOM",
+      "staked": 1708291,
+      "missed": 0,
+      "window": 10000
+    },
+    "juno": {
+      "name": "Juno",
+      "token": "JUNO",
+      "staked": 8075385,
+      "missed": 30,
+      "window": 20000
+    },
+    "osmosis": {
+      "name": "Osmosis",
+      "token": "OSMO",
+      "staked": 8585296,
+      "missed": 2,
+      "window": 80000
+    },
+    "nolus": {
+      "name": "Nolus",
+      "token": "NLS",
+      "staked": 12281211,
+      "missed": 0,
+      "window": 10000
+    },
+    "chihuahua": {
+      "name": "Chihuahua",
+      "token": "HUAHUA",
+      "staked": 4219801070,
+      "missed": 0,
+      "window": 10000
+    },
+    "dymension": {
+      "name": "Dymension",
+      "token": "DYM",
+      "staked": 248920,
+      "missed": 70,
+      "window": 60000
+    }
+  }
+}

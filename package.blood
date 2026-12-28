@@ -1,0 +1,5 @@
+Package {
+    name: "cybernetics"
+    version: "0.1.0"
+    entry: "cybernetics.main"
+}

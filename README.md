@@ -1,0 +1,14 @@
+# The Cybernetics
+
+A scroll-driven film of the brand. Live at https://tonyler.github.io/cyberdemo/
+
+- `web/` is the finished site. It is what the `gh-pages` branch serves.
+- `main.blood` and `mesh.blood` build `web/index.html` and `web/film.bin` (the shard geometry).
+- `web/film.js` plays the film in the browser with WebGL2.
+- `prep/` prepares the artwork.
+
+Build: `blood build -o build-film && ./build-film`
+
+Preview: `python3 -m http.server -d web 8000`
+
+Publish: `git subtree push --prefix web origin gh-pages`

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Cybernetics: we build</title>
+<meta name="description" content="A group of no-nonsense professionals on a mission to discover future-appropriate, captivating ways to build in blockchain. Validators on six Cosmos networks.">
+<meta name="theme-color" content="#ededeb">
+<meta property="og:title" content="The Cybernetics: we build">
+<meta property="og:description" content="A group of investors and validators on six Cosmos networks.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/share.jpg">
+<link rel="icon" href="favicon.png">
+<link rel="preload" href="geologica.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="film.css">
+<script src="film.js" type="module"></script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header>
+  <a class="home" href="#top" aria-label="The Cybernetics, back to the start"><img src="wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav><a href="https://tonyler.github.io/cybernetics-dashboard/">Dashboard</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main id="top">
+  <section class="cap open" data-cap="open">
+    <h1><img src="wordmark.webp" width="1664" height="160" alt="The Cybernetics"></h1>
+    <p class="cue">Scroll to play</p>
+    <img class="still" src="head.webp" width="2048" height="1800" alt="A robot head in profile, built from black shards">
+  </section>
+  <section class="cap build" data-cap="build"><h2>We build</h2></section>
+  <section class="cap group" data-cap="group">
+    <h2 class="rise"><span>A group of investors</span></h2>
+    <p class="rise"><span>No-nonsense professionals on a mission to discover future-appropriate, captivating ways to build in blockchain.</span></p>
+  </section>
+  <section class="networks">
+    <h2 class="cap six" data-cap="six"><span class="rise"><span>Validators on six Cosmos networks</span></span></h2>
+    <ul>
+{{networks}}    </ul>
+  </section>
+  <section class="cap blocks" data-cap="blocks">
+    <h2 class="rise"><span data-signed>{{signed}}</span></h2>
+    <p class="rise"><span>of our last <span data-window>{{window}}</span> blocks signed, counted across all six networks.</span></p>
+  </section>
+  <section class="cap end" data-cap="end">
+    <h2><img src="wordmark.webp" width="1664" height="160" alt="The Cybernetics"></h2>
+    <p><a class="go" href="https://tonyler.github.io/cybernetics-dashboard/">See the validator live</a><a class="go" href="https://twitter.com/CyberneticsOrg">Follow on Twitter</a></p>
+  </section>
+</main>
+</body>
+</html>

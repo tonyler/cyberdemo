@@ -1,0 +1,315 @@
+// Cuts the artwork into shards and arranges the same shards into every scene.
+namespace cybernetics.mesh
+
+/// Every scene uses exactly this many triangles, so any shard can fly from one scene to the next.
+pub const SHARDS: u64 = 3600
+
+@derive(Copy)
+pub struct Pt { x: f64, y: f64 }
+
+@derive(Copy)
+pub struct V { x: f64, y: f64, z: f64, u: f64 = 0.0, v: f64 = 0.0, core: f64 = 1.0 }
+
+@derive(Copy)
+pub struct Tri { a: V, b: V, c: V }
+
+@derive(Copy)
+struct Face { a: u64, b: u64, c: u64, cx: f64, cy: f64, r2: f64 }
+
+@derive(Copy)
+struct Edge { a: u64, b: u64 }
+
+/// An image as raw RGBA bytes: r = detail, g = coverage, b = depth, a = inside the figure.
+pub struct Map4 { w: u64, h: u64, px: Vec<u8> }
+
+pub fn Map4.at(m: Map4, x: f64, y: f64, channel: u64) -> f64 {
+    let ix = std.num.clamp(x.to_i64(), 0, m.w.to_i64() - 1).to_u64()
+    let iy = std.num.clamp(y.to_i64(), 0, m.h.to_i64() - 1).to_u64()
+    m.px[(iy * m.w + ix) * 4 + channel].to_f64() / 255.0
+}
+
+/// Small repeatable random generator: the same build always makes the same shards.
+pub struct Rand { s: u64 }
+
+pub fn Rand.next(mut r: Rand) -> f64 {
+    r.s = (r.s * 48271) % 2147483647
+    r.s.to_f64() / 2147483647.0
+}
+
+/// Scatter points over the picture, dense where the drawing has detail.
+pub fn scatter(m: Map4, near: f64, far: f64, tries: u64, seed: u64) -> Vec<Pt> {
+    let r = Rand { s: seed }
+    let w = m.w.to_f64()
+    let h = m.h.to_f64()
+    let pts: Vec<Pt> = []
+    for i in 0..=16 {
+        let t = i.to_f64() / 16.0
+        pts.push(Pt { x: t * w, y: 0.0 - 1.0 })
+        pts.push(Pt { x: t * w, y: h + 1.0 })
+        if i > 0 && i < 16 {
+            pts.push(Pt { x: 0.0 - 1.0, y: t * h })
+            pts.push(Pt { x: w + 1.0, y: t * h })
+        }
+    }
+    for _ in 0..tries {
+        let x = r.next() * w
+        let y = r.next() * h
+        let gap = far + (near - far) * m.at(x, y, 0)
+        let free = true
+        for p in pts {
+            let dx = p.x - x
+            let dy = p.y - y
+            if dx * dx + dy * dy < gap * gap { 
+                free = false
+                break
+            }
+        }
+        if free { pts.push(Pt { x, y }) }
+    }
+    pts
+}
+
+fn face(pts: Vec<Pt>, a: u64, b: u64, c: u64) -> Face {
+    let p = pts[a]
+    let bx = pts[b].x - p.x
+    let by = pts[b].y - p.y
+    let cx = pts[c].x - p.x
+    let cy = pts[c].y - p.y
+    let d = 2.0 * (bx * cy - by * cx)
+    let b2 = bx * bx + by * by
+    let c2 = cx * cx + cy * cy
+    let ux = (cy * b2 - by * c2) / d
+    let uy = (bx * c2 - cx * b2) / d
+    Face { a, b, c, cx: p.x + ux, cy: p.y + uy, r2: ux * ux + uy * uy }
+}
+
+fn toggle(mut edges: Vec<Edge>, a: u64, b: u64) {
+    for i in 0..edges.len() {
+        let e = edges[i]
+        if e.a == b && e.b == a {
+            let last = edges[edges.len() - 1]
+            edges[i] = last
+            edges.truncate(edges.len() - 1)
+            return
+        }
+    }
+    edges.push(Edge { a, b })
+}
+
+/// Delaunay triangulation (Bowyer-Watson). Returns point indices, three per triangle.
+pub fn triangulate(points: Vec<Pt>) -> Vec<u64> {
+    let n = points.len()
+    let pts: Vec<Pt> = []
+    for p in points { pts.push(p) }
+    pts.push(Pt { x: 0.0 - 90000.0, y: 0.0 - 70000.0 })
+    pts.push(Pt { x: 91000.0, y: 0.0 - 71000.0 })
+    pts.push(Pt { x: 300.0, y: 95000.0 })
+    let faces: Vec<Face> = [face(pts, n, n + 1, n + 2)]
+    for i in 0..n {
+        let p = pts[i]
+        let keep: Vec<Face> = []
+        let edges: Vec<Edge> = []
+        for f in faces {
+            let dx = p.x - f.cx
+            let dy = p.y - f.cy
+            if dx * dx + dy * dy < f.r2 {
+                toggle(mut edges, f.a, f.b)
+                toggle(mut edges, f.b, f.c)
+                toggle(mut edges, f.c, f.a)
+            } else {
+                keep.push(f)
+            }
+        }
+        for e in edges { keep.push(face(pts, e.a, e.b, i)) }
+        faces = move keep
+    }
+    let out: Vec<u64> = []
+    for f in faces {
+        if f.a < n && f.b < n && f.c < n {
+            out.push(f.a)
+            out.push(f.b)
+            out.push(f.c)
+        }
+    }
+    out
+}
+
+/// Does this triangle contain any of the drawing?
+fn covered(m: Map4, a: Pt, b: Pt, c: Pt) -> bool {
+    for i in 0..=8 {
+        for j in 0..=(8 - i) {
+            let s = i.to_f64() / 8.0
+            let t = j.to_f64() / 8.0
+            let k = 1.0 - s - t
+            if m.at(a.x * s + b.x * t + c.x * k, a.y * s + b.y * t + c.y * k, 1) > 0.12 { return true }
+        }
+    }
+    false
+}
+
+/// Turn a picture into textured triangles. `unit` is how many pixels make one world unit.
+pub fn from_picture(m: Map4, pts: Vec<Pt>, unit: f64, depth: f64) -> Vec<Tri> {
+    let idx = triangulate(pts)
+    let out: Vec<Tri> = []
+    let w = m.w.to_f64()
+    let h = m.h.to_f64()
+    let vs: Vec<V> = []
+    for p in pts {
+        let inside = m.at(p.x, p.y, 3)
+        let float = std.f64.sin(p.x * 0.021 + 1.3) * std.f64.cos(p.y * 0.026) * 0.6 * m.at(p.x, p.y, 2)
+        let dome = std.f64.pow(m.at(p.x, p.y, 2), 0.62) * 0.6
+        let z = if inside > 0.5 { dome } else { float }
+        vs.push(V { x: (p.x - w / 2.0) / unit, y: (h / 2.0 - p.y) / unit, z: z * depth, u: p.x / w, v: p.y / h, core: inside })
+    }
+    let i: u64 = 0
+    while i < idx.len() {
+        let a = idx[i]
+        let b = idx[i + 1]
+        let c = idx[i + 2]
+        if covered(m, pts[a], pts[b], pts[c]) {
+            let t = Tri { a: vs[a], b: vs[b], c: vs[c] }
+            // A shard belongs to the figure when any corner is inside it.
+            let core = if t.a.core + t.b.core + t.c.core > 0.4 { 1.0 } else { 0.0 }
+            out.push(Tri { a: V { core, ..t.a }, b: V { core, ..t.b }, c: V { core, ..t.c } })
+        }
+        i += 3
+    }
+    out
+}
+
+fn ring_point(turn: f64, around: f64, upright: bool, shift: f64) -> V {
+    let tau = 6.283185307179586
+    let half = 0.46
+    let bend = 0.5
+    let tube = 0.165
+    // Centre line of a chain link: two straight bars joined by half circles.
+    let arc = 3.141592653589793 * bend
+    let total = 2.0 * arc + 4.0 * half
+    let s = turn * total
+    let x: f64 = 0.0
+    let y: f64 = 0.0
+    let nx: f64 = 0.0
+    let ny: f64 = 0.0
+    if s < arc {
+        let a = s / bend - tau / 4.0
+        nx = std.f64.cos(a)
+        ny = std.f64.sin(a)
+        x = half + bend * nx
+        y = bend * ny
+    } else if s < arc + 2.0 * half {
+        ny = 1.0
+        x = half - (s - arc)
+        y = bend
+    } else if s < 2.0 * arc + 2.0 * half {
+        let a = (s - arc - 2.0 * half) / bend + tau / 4.0
+        nx = std.f64.cos(a)
+        ny = std.f64.sin(a)
+        x = bend * nx - half
+        y = bend * ny
+    } else {
+        ny = 0.0 - 1.0
+        x = (s - 2.0 * arc - 2.0 * half) - half
+        y = 0.0 - bend
+    }
+    let c = std.f64.cos(around * tau) * tube
+    let d = std.f64.sin(around * tau) * tube
+    let px = x + nx * c
+    let py = y + ny * c
+    if upright { V { x: px + shift, y: 0.0 - d, z: py } } else { V { x: px + shift, y: py, z: d } }
+}
+
+/// Six interlocked links, one for each network.
+pub fn chain() -> Vec<Tri> {
+    let out: Vec<Tri> = []
+    for link in 0..6 {
+        let shift = (link.to_f64() - 2.5) * 1.56
+        let upright = link % 2 == 1
+        for i in 0..30 {
+            for j in 0..10 {
+                let t0 = i.to_f64() / 30.0
+                let t1 = (i + 1).to_f64() / 30.0
+                let a0 = j.to_f64() / 10.0
+                let a1 = (j + 1).to_f64() / 10.0
+                let p = ring_point(t0, a0, upright, shift)
+                let q = ring_point(t1, a0, upright, shift)
+                let r = ring_point(t1, a1, upright, shift)
+                let s = ring_point(t0, a1, upright, shift)
+                out.push(Tri { a: p, b: q, c: r })
+                out.push(Tri { a: p, b: r, c: s })
+            }
+        }
+    }
+    out
+}
+
+/// A field of 20 by 15 cubes: the blocks.
+pub fn blocks() -> Vec<Tri> {
+    let out: Vec<Tri> = []
+    let h = 0.21
+    for i in 0..20 {
+        for j in 0..15 {
+            let cx = (i.to_f64() - 9.5) * 0.5
+            let cz = (j.to_f64() - 7.0) * 0.5
+            for axis in 0..3 {
+                for side in 0..2 {
+                    let s = if side == 0 { 0.0 - h } else { h }
+                    let k: Vec<V> = []
+                    for c in 0..4 {
+                        let p = if c == 0 || c == 3 { 0.0 - h } else { h }
+                        let q = if c < 2 { 0.0 - h } else { h }
+                        k.push(if axis == 0 { V { x: cx + s, y: p, z: cz + q } }
+                            else if axis == 1 { V { x: cx + p, y: s, z: cz + q } }
+                            else { V { x: cx + p, y: q, z: cz + s } })
+                    }
+                    out.push(Tri { a: k[0], b: k[1], c: k[2] })
+                    out.push(Tri { a: k[0], b: k[2], c: k[3] })
+                }
+            }
+        }
+    }
+    out
+}
+
+fn put(mut b: std.bytes.Bytes, x: f64) {
+    b.push_u16_le(std.num.clamp(x, 0.0 - 32767.0, 32767.0).to_i64().to_u16())
+}
+
+fn put_vertex(mut b: std.bytes.Bytes, v: V) {
+    put(mut b, v.x * 4096.0)
+    put(mut b, v.y * 4096.0)
+    put(mut b, v.z * 4096.0)
+    put(mut b, v.u * 32767.0)
+    put(mut b, v.v * 32767.0)
+    put(mut b, v.core * 32767.0)
+}
+
+/// Append one scene, sorted left to right so shards stream instead of teleporting.
+pub fn put_scene(mut b: std.bytes.Bytes, move tris: Vec<Tri>, sort: bool) {
+    if sort {
+        tris.sort_by({ (p: Tri, q: Tri) -> Ordering => (p.a.x * 100000.0).to_i64().cmp((q.a.x * 100000.0).to_i64()) })
+    }
+    let n = tris.len()
+    for i in 0..SHARDS {
+        // Fewer pieces than shards: spread the spare shards evenly as doubles.
+        let t = tris[i * n / SHARDS]
+        put_vertex(mut b, t.a)
+        put_vertex(mut b, t.b)
+        put_vertex(mut b, t.c)
+    }
+}
+
+test "a square makes two triangles" {
+    let sq: Vec<Pt> = [Pt { x: 0.0, y: 0.0 }, Pt { x: 10.0, y: 0.0 }, Pt { x: 10.0, y: 9.0 }, Pt { x: 0.0, y: 10.0 }]
+    assert triangulate(sq).len() == 6
+}
+
+test "solid scenes use every shard" {
+    assert chain().len() == SHARDS
+    assert blocks().len() == SHARDS
+}
+
+test "a scene is always the same size on disk" {
+    let b = std.bytes.Bytes.new()
+    put_scene(mut b, chain(), true)
+    assert b.len() == SHARDS * 3 * 12
+}
