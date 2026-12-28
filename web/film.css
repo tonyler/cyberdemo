@@ -34,12 +34,13 @@ html:not(.film) .open h1, html:not(.film) .cue, html:not(.film) .flash, html:not
 html:not(.film) .still { filter: invert(1); width: min(100%, 860px); margin: auto; }
 html:not(.film) section { padding: 6vh var(--pad); }
 html:not(.film) p { max-width: 38em; margin-top: 1em; }
-html:not(.film) .staked ul { margin-top: 1.5rem; max-width: 34rem; }
+html:not(.film) :is(.staked, .group) ul { margin-top: 1.5rem; max-width: 34rem; }
 html:not(.film) .blocks div + div { margin-top: 2.5rem; }
 .go { display: inline-block; margin-right: 1.6em; padding: .5em 0; }
 
 .staked li { white-space: nowrap; display: flex; justify-content: space-between; gap: 1em; padding: .5em 0; border-top: 1px solid rgb(from currentColor r g b / .3); }
 .staked b { font-weight: 700; color: var(--net); font-variant-numeric: tabular-nums; }
+.group li { font: 700 1.3em/1.1 Cybernetics, Quicksand, sans-serif; text-transform: uppercase; white-space: nowrap; padding: .6em 0; border-top: 1px solid rgb(from currentColor r g b / .3); }
 .finger { display: none; }
 @media (hover: none) and (pointer: coarse) { .finger { display: inline; } .mouse { display: none; } }
 
@@ -76,6 +77,13 @@ html:not(.film) .blocks div + div { margin-top: 2.5rem; }
 @keyframes fall { to { transform: translateY(8px); } }
 .film .drawn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .film .staked ul { margin-top: 1.1em; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 3vw; }
+.film .group .lede { max-width: none; }
+.film .group ul { margin-top: 1.1em; display: grid; grid-template-columns: repeat(3, 1fr) auto; column-gap: 3vw; }
+/* The four crafts rise one after the other. */
+.film .group li { transform: translateY(calc(var(--y, 0) * var(--late, 0em))); }
+.film .group li:nth-child(2) { --late: 2em; }
+.film .group li:nth-child(3) { --late: 4em; }
+.film .group li:nth-child(4) { --late: 6em; }
 .film .blocks[data-on] { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 5vw; }
 .film .blocks .lede { max-width: 21em; }
 .film .staked h2 { font-size: 5vw; }
@@ -104,6 +112,8 @@ html:not(.film) .blocks div + div { margin-top: 2.5rem; }
   .film main::after { height: 64vh; background: linear-gradient(rgb(var(--bg) / 0), rgb(var(--bg) / .88) 42%); }
   .film .staked ul { grid-template-columns: 1fr; }
   .film .staked li { padding: .42em 0; }
+  .film .group ul { grid-template-columns: auto auto; }
+  .film .group li { font-size: clamp(.8rem, 4.1vw, 1.6rem); }
 }
 @media (max-aspect-ratio: 1) and (max-height: 640px) {
   .film main::after { height: 80vh; }
@@ -114,9 +124,10 @@ html:not(.film) .blocks div + div { margin-top: 2.5rem; }
 @media (min-aspect-ratio: 1) and (max-width: 900px) { .film .staked ul { grid-template-columns: repeat(2, 1fr); } }
 @media (max-height: 520px) {
   .film .open h1 img, .film .end h2 img { width: 280px; }
-  .film .cue, .film .end p, .film .staked ul { margin-top: .3em; }
+  .film .cue, .film .end p, .film :is(.staked, .group) ul { margin-top: .3em; }
   .film .cap { bottom: calc(var(--foot) + 24px); }
   h2 { font-size: 2.3rem; } .film .blocks h2 { font-size: min(4.5rem, 17vw); } .film .lede { margin-top: .3em; font-size: 1.05rem; } .film .staked li { font-size: .9rem; padding: .25em 0; }
+  .film .group li { font-size: clamp(.8rem, 2.2vw, 1.1rem); padding: .4em 0; }
 }
 /* Pages change with a short dissolve, and the logo keeps its place. */
 @media (prefers-reduced-motion: no-preference) {
