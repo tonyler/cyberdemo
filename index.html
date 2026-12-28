@@ -17,39 +17,52 @@
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
 <header>
-  <a class="home" href="#top" aria-label="The Cybernetics, back to the start"><img src="wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
-  <nav><a href="https://tonyler.github.io/cybernetics-dashboard/">Dashboard</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+  <a class="home" href="#open" aria-label="The Cybernetics, back to the start"><img src="wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="https://tonyler.github.io/cybernetics-dashboard/">Dashboard</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
 </header>
-<main id="top">
-  <section class="cap open" data-cap="open">
+<main>
+  <section class="cap open" id="open">
     <h1><img src="wordmark.webp" width="1664" height="160" alt="The Cybernetics"></h1>
-    <p class="cue">Scroll to play</p>
+    <p class="cue"><span class="mouse">Scroll to play</span><span class="finger">Swipe up to play</span></p>
     <img class="still" src="head.webp" width="2048" height="1800" alt="A robot head in profile, built from black shards">
   </section>
-  <section class="cap build" data-cap="build"><h2>We build</h2></section>
-  <section class="cap group" data-cap="group">
-    <h2 class="rise"><span>A group of investors</span></h2>
-    <p class="rise"><span>No-nonsense professionals on a mission to discover future-appropriate, captivating ways to build in blockchain.</span></p>
+  <section class="cap build" id="build">
+    <h2 class="drawn">We build</h2>
+    <p class="lede rise"><span>Future-appropriate, captivating ways to build in blockchain.</span></p>
   </section>
-  <section class="networks">
-    <h2 class="cap six" data-cap="six"><span class="rise"><span>Validators on six Cosmos networks</span></span></h2>
-    <ul>
-      <li class="cap net" data-net="cosmos" data-i="0"><h3 class="rise"><span>Cosmos Hub</span></h3><p class="rise"><span><b data-staked>1,708,291</b> ATOM staked with us</span></p></li>
-      <li class="cap net" data-net="osmosis" data-i="1"><h3 class="rise"><span>Osmosis</span></h3><p class="rise"><span><b data-staked>8,585,296</b> OSMO staked with us</span></p></li>
-      <li class="cap net" data-net="juno" data-i="2"><h3 class="rise"><span>Juno</span></h3><p class="rise"><span><b data-staked>8,075,385</b> JUNO staked with us</span></p></li>
-      <li class="cap net" data-net="nolus" data-i="3"><h3 class="rise"><span>Nolus</span></h3><p class="rise"><span><b data-staked>12,281,211</b> NLS staked with us</span></p></li>
-      <li class="cap net" data-net="dymension" data-i="4"><h3 class="rise"><span>Dymension</span></h3><p class="rise"><span><b data-staked>248,920</b> DYM staked with us</span></p></li>
-      <li class="cap net" data-net="chihuahua" data-i="5"><h3 class="rise"><span>Chihuahua</span></h3><p class="rise"><span><b data-staked>4,219,801,070</b> HUAHUA staked with us</span></p></li>
+  <section class="cap" id="investors">
+    <h2 class="rise"><span>A group of investors</span></h2>
+    <p class="lede rise"><span>No-nonsense professionals on a mission.</span></p>
+  </section>
+  <section class="cap" id="networks">
+    <h2 class="rise"><span>Validators on six Cosmos networks</span></h2>
+    <p class="lede rise"><span>We help keep every one of them running.</span></p>
+  </section>
+  <section class="cap staked" id="staked">
+    <h2 class="rise"><span>Staked with us</span></h2>
+    <ul class="rise">
+      <li data-net="cosmos"><span>Cosmos Hub</span> <span><b data-staked>1,708,291</b> ATOM</span></li>
+      <li data-net="osmosis"><span>Osmosis</span> <span><b data-staked>8,585,296</b> OSMO</span></li>
+      <li data-net="juno"><span>Juno</span> <span><b data-staked>8,075,385</b> JUNO</span></li>
+      <li data-net="nolus"><span>Nolus</span> <span><b data-staked>12,281,211</b> NLS</span></li>
+      <li data-net="dymension"><span>Dymension</span> <span><b data-staked>248,920</b> DYM</span></li>
+      <li data-net="chihuahua"><span>Chihuahua</span> <span><b data-staked>4,219,801,070</b> HUAHUA</span></li>
     </ul>
   </section>
-  <section class="cap blocks" data-cap="blocks">
+  <section class="cap blocks" id="blocks">
     <h2 class="rise"><span data-signed>189,898</span></h2>
-    <p class="rise"><span>of our last <span data-window>190,000</span> blocks signed, counted across all six networks.</span></p>
+    <p class="lede rise"><span>of our last <span data-window>190,000</span> blocks signed, across all six networks.</span></p>
   </section>
-  <section class="cap end" data-cap="end">
+  <section class="cap rewards" id="rewards">
+    <h2 class="drawn">95%</h2>
+    <p class="lede rise"><span>of the staking rewards stay with you. Our commission is 5%, and 10% on Osmosis.</span></p>
+  </section>
+  <section class="cap end" id="end">
     <h2><img src="wordmark.webp" width="1664" height="160" alt="The Cybernetics"></h2>
     <p><a class="go" href="https://tonyler.github.io/cybernetics-dashboard/">See the validator live</a><a class="go" href="https://twitter.com/CyberneticsOrg">Follow on Twitter</a></p>
   </section>
 </main>
+<p class="flash" aria-hidden="true"></p>
+<nav class="reel" aria-label="Scenes"></nav>
 </body>
 </html>
