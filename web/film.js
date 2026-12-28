@@ -249,15 +249,15 @@ const TALL = [[0, 0, 0], [-1.25, .75, -1.6], [1.25, .75, -1.6], [0, 1.45, -2.9],
   [0, 3.1, -5.8], [-2.6, 3.2, -6], [2.6, 3.2, -6], [-1.4, 4, -7], [1.4, 4, -7], [-3.4, 2.1, -5], [3.4, 2.1, -5]];
 const [crowdWide, crowdTall] = [WIDE, TALL].map(list => new Float32Array(list.flat()));
 
-// The soundtrack (sound.js) is on unless the visitor turned it off last time. Browsers keep a page silent until
-// the first click, tap or key press, so until then the button asks for one.
+// The soundtrack (sound.js) is on at every visit. Browsers may keep a page silent until the first click, tap or
+// key press; the music then starts with that one, wherever it is, without asking for it.
 const sound = (() => {
   let ctx, synth, on = false;
   const button = document.querySelector('.sound');
   const playing = () => on && ctx?.state === 'running';
   const show = () => {
-    button.textContent = !on ? 'Sound off' : playing() || document.hidden ? 'Sound on' : matchMedia('(hover: none) and (pointer: coarse)').matches ? 'Tap for sound' : 'Click for sound';
-    button.setAttribute('aria-pressed', !!playing());
+    button.textContent = on ? 'Sound on' : 'Sound off';
+    button.setAttribute('aria-pressed', on);
   };
   async function turn(to) {
     on = to; if (!ctx) { ctx = new AudioContext(); ctx.addEventListener('statechange', show); }
@@ -267,17 +267,14 @@ const sound = (() => {
     catch (e) { synth = null; on = false; show(); console.error(e); }
     if (!on) setTimeout(() => on || ctx.suspend(), 500);
   }
-  button.addEventListener('click', () => {
-    const to = !playing(); turn(to);
-    try { localStorage.sound = to ? 'on' : 'off'; } catch { /* then it is on again next time */ }
-  });
+  button.addEventListener('click', () => turn(!playing()));
   for (const n of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(n, e => {
     if (on && !playing() && !button.contains(e.target)) ctx.resume().catch(() => {});
   }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (ctx && on) document.hidden ? ctx.suspend() : ctx.resume(); });
   const me = {
     level: 0, // the scene we are in: later scenes have more instruments
-    begin() { let off; try { off = localStorage.sound === 'off'; } catch { /* no memory: on */ } if (!off) turn(true); },
+    begin() { turn(true); },
     stop() { if (on) turn(false); },
     go(time) { if (playing()) synth?.then(s => s.go(ctx.currentTime, time)); },
     hush(quiet) { if (on) synth?.then(s => s.out.gain.setTargetAtTime(quiet ? 0 : .6, ctx.currentTime, .25)); },
