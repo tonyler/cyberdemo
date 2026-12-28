@@ -4,12 +4,12 @@ import { createScreen, COLOURS } from './screen.js?v=4';
 
 const LIVE = 'https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json';
 const NETS = ['cosmos', 'osmosis', 'juno', 'nolus', 'dymension', 'chihuahua'];
-const DAYS = 90, KINDS = 9, DAY = 864e5, PAGE = 12, MORE = 20, BLOCKS = 50;
+const DAYS = 90, KINDS = 9, DAY = 864e5, BLOCKS = 50;
 const KIND = { staked: 0, flows: 2, stakerRewards: 4, operatorRewards: 6 }, RECORDED = 8;   // +1 = the same in tokens
 const $ = id => document.getElementById(id), body = document.body;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const phone = matchMedia('(max-width: 899px) and (min-height: 501px), (max-width: 559px)');   // the same limits as in dash.css
-const upright = matchMedia('(max-width: 640px) and (min-height: 501px), (max-width: 559px)'), small = matchMedia('(max-width: 640px), (max-width: 1000px) and (max-height: 500px)');
+const phone = matchMedia('(max-width: 899px) and (min-height: 721px), (max-width: 640px) and (min-height: 501px), (max-width: 559px)');   // the same limits as in dash.css
+const upright = matchMedia('(max-width: 640px) and (min-height: 501px), (max-width: 559px), (max-width: 767px) and (min-height: 721px)'), small = matchMedia('(max-width: 640px), (max-width: 767px) and (min-height: 721px), (min-width: 641px) and (max-height: 560px), (min-width: 560px) and (max-height: 500px), (min-width: 641px) and (max-width: 899px) and (max-height: 720px)');
 window.CYBERNETICS = { memo: 'Staked with The Cybernetics' };                              // read by wallet.js
 const wallet = window.CyberneticsWallet;
 const screen = createScreen($('screen'), { still });
@@ -34,7 +34,6 @@ const VALID = {
 };
 const state = { ...START };
 if (!location.hash && Object.keys(START).some(k => new URLSearchParams(location.search).has(k))) history.replaceState(null, '', location.pathname + '#' + location.search.slice(1));   // links written with ? work too
-let limit = PAGE;
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1)); Object.assign(state, START);
   for (const k in START) if (q.has(k)) {
@@ -46,7 +45,7 @@ const hashOf = s => { const q = new URLSearchParams(); for (const k in START) if
 function set(change) {
   const before = { ...state };
   if ('chain' in change || 'days' in change || 'view' in change) change = { day: '', ...change };
-  Object.assign(state, change); limit = PAGE;
+  Object.assign(state, change); from = 0;
   if (hashOf(before) === hashOf(state)) return;
   history[before.view === state.view ? 'replaceState' : 'pushState'](null, '', hashOf(state));
   render(before);
@@ -95,7 +94,7 @@ function status() {
   const t = Date.parse(data.generatedAt);
   if (stale) {
     const retry = el('button', { type: 'button', textContent: loading ? 'Trying…' : 'Try again', onclick: refresh });
-    box.append(`Live data did not load. Numbers from ${dayName(lastDay)} `, retry);
+    box.append(small.matches ? `Not live, ${dayName(lastDay)} ` : `Live data did not load. Numbers from ${dayName(lastDay)} `, retry);
   } else if (Date.now() - t > DAY) { const a = ago(t); box.append(/[mhd]$/.test(a) ? `Updated ${a} ago` : `Updated ${a}`); }   // silent while the numbers are fresh
 }
 setInterval(() => { if (data && !loading) status(); }, 6e4);
@@ -117,13 +116,14 @@ const say = text => { $('note').textContent = text; $('note').parentElement.hidd
 let shown = 0, rolling = 0;
 function fitBig(text) {                                                                // a long number gets smaller, never cut off
   const line = $('big').parentElement, lead = line.parentElement, css = getComputedStyle(lead); line.style.fontSize = ''; $('big').textContent = text;
-  const beside = upright.matches ? state.view === 'charts' ? 0 : state.view === 'inflows' ? $('days').offsetWidth : 110 : !phone.matches && ['charts', 'uptime'].includes(state.view) ? 260 : 0, unit = $('unit').offsetWidth;
+  const beside = upright.matches ? state.view === 'charts' ? 0 : state.view === 'inflows' ? $('days').offsetWidth : parseFloat(getComputedStyle($('note').parentElement).fontSize) * 9 : !phone.matches && ['charts', 'uptime'].includes(state.view) ? 260 : 0, unit = $('unit').offsetWidth;
   const room = lead.parentElement.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - beside - (unit && unit + 12), wide = $('big').offsetWidth;
   if (wide > room) line.style.fontSize = parseFloat(getComputedStyle(line).fontSize) * room / wide + 'px';
 }
 function big(value, write, unit = '') {
   cancelAnimationFrame(rolling); $('unit').textContent = unit;
   fitBig(known(value) ? write(value) : 'unavailable'); if (!known(value)) return;
+  if (!known(shown)) shown = value * .9;                                               // another view counts something else, so it rolls only the last stretch
   const from = shown, t0 = performance.now();
   const tick = t => {
     const p = Math.min(1, Math.max(0, (t - t0) / 520)), e = 1 - (1 - p) ** 4;
@@ -159,8 +159,8 @@ function place(road) {
   const wall = state.view === 'uptime';
   return {
     left: x, right: x + p.width, base, roof: top,
-    top: wall ? top : base + 1, bottom: wall ? base : (phone.matches ? k.top : innerHeight - k.height) - (phone.matches && c.top < 0 ? c.top : 0),
-    far: wall ? 1 : .42, road: road ? 1 : 0, half: (k.width - pad * 2 + 6) / 2, mid: k.left + k.width / 2
+    top: wall ? top : base + 1, bottom: wall ? base : k.top - c.top,
+    far: wall ? 1 : .42, road: road ? 1 : 0, half: (k.width - pad * 2 + 6) / 2, mid: k.left - c.left + k.width / 2
   };
 }
 const EMPTY = { y: [], ticks: [] };
@@ -224,7 +224,7 @@ function explorer() {
   points = per.map((n, i) => ({ x: (i + .5) / DAYS, y: null, date: dayName(lastDay - DAYS + 1 + i), lines: [`${n} ${n === 1 ? 'event' : 'events'}`] }));
   const max = Math.max(1, ...per);
   const ticks = axis(niceTicks(0, max, 2).filter(v => v > 0 && v % 1 === 0).map(v => [v / max * .96, v]), v => plain(v));
-  $('plot').setAttribute('aria-label', `Events for each of the last ${DAYS} days, ${max} at most. Use the arrow keys to read each day.`);
+  $('plot').setAttribute('aria-label', `Events for each of the last ${DAYS} days, ${max} at most. Use the arrow keys to read each day, and Enter to list it.`);
   return { bars: true, zero: 0, y: per.map(n => n / max * .96), ticks };
 }
 
@@ -241,7 +241,7 @@ function row(e) {
   const peer = e.type === 'redelegation' && e.peerName ? (e.dir === 'in' ? 'from ' : 'to ') + e.peerName : '';
   const back = e.type === 'undelegation' ? Date.parse(e.unbondsAt || '') || when + c.unbonding * DAY : 0;
   const time = el('time', { textContent: ago(when), title: new Date(when).toUTCString(), dateTime: e.date });
-  const under = [one() ? null : el('em', { textContent: c.name }), (phone.matches || small.matches) && ago(when), peer].filter(Boolean).flatMap((x, i) => i ? [' · ', x] : [x]);
+  const under = [one() ? null : el('em', { textContent: c.name }), small.matches && ago(when), peer].filter(Boolean).flatMap((x, i) => i ? [' · ', x] : [x]);
   box.append(
     el('span', {}, el('b', { textContent: e.text }), under.length ? el('small', {}, ...under) : null),
     el('span', { className: 'sum' }, e.detail.replace('−', '-'), back > Date.now() ? el('small', { textContent: 'unbonds ' + dayName(back / DAY) }) : null), time);
@@ -251,26 +251,37 @@ function picker(key) {                               // on a phone the kinds are
   const s = el('select', { ariaLabel: 'Kind of transaction', onchange: () => set({ [key]: s.value }) }, ...VALID[key].map(t => el('option', { value: t, textContent: t === 'all' ? 'All transactions' : NAMES[t], selected: state[key] === t })));
   s.dataset.type = 'menu'; return s;
 }
-function fitRows() {                                 // a phone first gets the rows that fit its screen; Show more brings the rest
-  if (!small.matches || limit !== PAGE || $('list').hidden || !$('rows').children.length) return;
-  const rows = [...$('rows').children], floor = innerHeight - $('keys').offsetHeight - 6, off = scrollY, ends = rows.map(r => r.getBoundingClientRect().bottom + off);
-  if ($('more').hidden && ends.at(-1) <= floor) return;
-  const n = Math.max(3, ends.filter(y => y <= floor - 48).length); if (n >= rows.length) return;
-  rows.slice(n).forEach(r => r.remove()); $('more').hidden = false;
+/* The list: pages of as many rows as the window has room for. `from` is the first record shown, so a new size keeps the place. */
+let found = [], from = 0, until = 0, top = null;
+const same = (a, b) => a.hash === b.hash && a.date === b.date && a.type === b.type && a.chain === b.chain && a.detail === b.detail;
+function show(at, back = false) {                     // back: the page that ends just before `at`
+  const box = $('rows'), n = found.length; box.style.minHeight = ''; $('pager').hidden = !n;
+  const fits = Math.max(1, Math.floor(box.clientHeight / parseFloat(getComputedStyle(box).getPropertyValue('--row')) + .02));
+  if (back && at <= fits) { back = false; at = 0; }
+  from = back ? at - fits : at; until = back ? at : Math.min(n, at + fits);
+  box.style.setProperty('--n', fits); box.replaceChildren(...found.slice(from, until).map(row));
+  while (box.children.length > 1 && box.scrollHeight > box.clientHeight + 1) {        // a long name takes two lines: one row moves to the next page
+    if (back) { box.firstChild.remove(); from++; } else { box.lastChild.remove(); until--; }
+    box.style.setProperty('--n', box.children.length);
+  }
+  if (box.scrollHeight > box.clientHeight + 1) box.style.minHeight = box.scrollHeight + 'px';   // a tiny window: the last row left is never cut
+  top = found[from]; $('place').textContent = `${plain(from + 1)}${until > from + 1 ? '-' + plain(until) : ''} of ${plain(n)}`;
+  $('pager').querySelectorAll('button').forEach(b => b.setAttribute('aria-disabled', String(b.dataset.go === 'first' || b.dataset.go === 'back' ? !from : until >= n)));
 }
+const turn = { first: () => from && show(0), back: () => from && show(from, true), next: () => until < found.length && show(until), last: () => until < found.length && show(found.length, true) };
+$('pager').addEventListener('click', e => { const b = e.target.closest('button'); if (b) turn[b.dataset.go](); });
+document.addEventListener('keydown', e => { const k = { PageUp: 'back', PageDown: 'next' }[e.key]; if (k && data && !$('list').hidden && !e.target.closest?.('select')) { e.preventDefault(); turn[k](); } });
 function list() {
-  const view = state.view, key = view === 'explorer' ? 'type' : 'flowType', from = lastDay - state.days + 1;
-  const pool = data.events.filter(e => here(e) && (view === 'explorer' || FLOWS.includes(e.type) && dayOf(e.date) >= from && (!state.day || e.date.slice(0, 10) === state.day)));
-  const found = pool.filter(e => wanted[view](e)), held = document.activeElement?.dataset?.type;
+  const view = state.view, key = view === 'explorer' ? 'type' : 'flowType', oldest = lastDay - state.days + 1;
+  const pool = data.events.filter(e => here(e) && (view === 'explorer' || FLOWS.includes(e.type) && dayOf(e.date) >= oldest && (!state.day || e.date.slice(0, 10) === state.day)));
+  found = pool.filter(e => wanted[view](e)); const held = document.activeElement?.dataset?.type;
   $('filters').replaceChildren(
     ...(state.day && view === 'inflows' ? [el('button', { type: 'button', id: 'day', textContent: dayName(dayOf(state.day)) + ' ×', ariaLabel: `Show all days, not only ${dayName(dayOf(state.day))}`, onclick: () => { set({ day: '' }); $('plot').focus({ preventScroll: true }); } })] : []),
     ...small.matches ? [picker(key)] : VALID[key].map(t => { const b = el('button', { type: 'button', textContent: NAMES[t], ariaPressed: String(state[key] === t), onclick: () => set({ [key]: t }) }); b.dataset.type = t; return b; }));
   if (held) $('filters').querySelector(small.matches ? 'select' : `[data-type=${held}]`)?.focus({ preventScroll: true });
-  $('rows').replaceChildren(...found.slice(0, limit === PAGE && small.matches ? MORE : limit).map(row));
   $('empty').hidden = found.length > 0; $('empty').textContent = 'No transactions here';
-  $('more').hidden = found.length <= $('rows').children.length;
+  show(from && top ? Math.max(0, found.findIndex(e => same(e, top))) : 0);             // new records on top do not move the page being read
 }
-$('more').onclick = () => { const n = $('rows').children.length; limit = n + MORE; list(); $('rows').children[n]?.firstChild.focus({ preventScroll: true }); };
 
 /* Uptime */
 function putBlocks() {                              // row 0 is the oldest and nearest; 50 blocks for each network
@@ -367,6 +378,12 @@ function keyValue(id) {
   if (state.view === 'uptime') { const u = data.uptime?.[id]; return c.jailed ? 'Jailed' : !c.active ? 'Inactive' : u ? (u.uptime * 100).toFixed(2) + '%' : 'unknown'; }
   return c.apr == null ? 'unknown' : c.apr.toFixed(1) + '%';
 }
+function fitKeys() {                                  // a long value, or enlarged text, gets smaller instead of running into the next key
+  for (const s of $('keys').querySelectorAll('b, span')) {
+    s.style.fontSize = ''; const r = s.getBoundingClientRect(), k = s.parentElement.getBoundingClientRect(), over = Math.max(r.right - k.right, k.left - r.left);
+    if (r.width && over > .5) s.style.fontSize = Math.floor(parseFloat(getComputedStyle(s).fontSize) * (r.width - over * 2 - 2) / r.width * 10) / 10 + 'px';
+  }
+}
 function draw({ sweep = false, lane = null }) {
   const c = one(), view = state.view, shape = VIEW[view]();
   shape.colour = c ? COLOURS[NETS.indexOf(c.id)] : undefined;
@@ -381,20 +398,19 @@ function render(before = null, first = false) {
   document.querySelectorAll('nav a').forEach(a => a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   for (const id of ['metric', 'days']) $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === String(state[id]))));
   $('list').hidden = !['explorer', 'inflows'].includes(view); $('stake').hidden = view !== 'stake';
-  if (moved && before) scrollTo(0, 0);
+  if (moved && before) { scrollTo(0, 0); shown = NaN; }
   if (!data) return;
   const c = one(); if (state.chain !== 'all' && !c) { state.chain = 'all'; return render(before, first); }
   body.toggleAttribute('data-any', !!c); c ? document.querySelector('.scene').dataset.net = c.id : delete document.querySelector('.scene').dataset.net; $('stake').dataset.net = c?.id || '';
   const two = c && (view === 'charts' || view === 'inflows'); $('legend').hidden = !two;
   $('legend').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(state.lines !== (b.dataset.line === 'value' ? 'tokens' : 'value'))));
-  $('keys').querySelectorAll('button').forEach(b => { const id = b.dataset.net; b.hidden = !data.chains[id]; if (b.hidden) return; b.setAttribute('aria-pressed', String(id === state.chain)); b.querySelector('b').textContent = keyValue(id); });
+  $('keys').querySelectorAll('button').forEach(b => { const id = b.dataset.net; b.hidden = !data.chains[id]; if (b.hidden) return; b.setAttribute('aria-pressed', String(id === state.chain)); b.querySelector('b').textContent = keyValue(id); }); fitKeys();
   const days = view === 'explorer' ? DAYS : state.days, plan = view === 'stake', wall = view === 'uptime';
   $('from').textContent = plan ? c ? 'Today' : '' : wall ? 'Last 50 blocks' + (NETS.some(id => Object.values(data.uptimeBlocks?.[id]?.blocks || {}).includes(false)) ? ', outlined = missed' : '') : dayName(lastDay - days + 1); $('to').textContent = plan ? c ? '1 year' : '' : wall ? '' : dayName(lastDay);
   if (moved || !before || before.chain !== state.chain) $('result').textContent = '';
   if (!$('list').hidden) list();
   const changed = before && before.chain !== state.chain, lane = changed && c && !moved ? NETS.indexOf(c.id) : null;
   draw({ sweep: moved || changed, lane: first && arrive ? 2.5 : lane });        // from the film, the ridge rises outwards from the middle
-  fitRows();
   if (before && hashOf(before) !== hashOf(state)) $('say').textContent = `${c ? c.name : 'All networks'}. ${$('plot').getAttribute('aria-label')}`;
 }
 
@@ -421,7 +437,7 @@ const plot = $('plot');
 const spot = e => {
   const b = plot.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
   if (state.view === 'uptime') {
-    const pad = parseFloat(getComputedStyle($('keys')).paddingLeft), u = (e.clientX - pad + 3) / ($('keys').offsetWidth - pad * 2 + 6) * 6, lane = Math.floor(u);
+    const pad = parseFloat(getComputedStyle($('keys')).paddingLeft), u = (e.clientX - $('keys').getBoundingClientRect().left - pad + 3) / ($('keys').offsetWidth - pad * 2 + 6) * 6, lane = Math.floor(u);
     if (lane >= 0 && lane < 6) look(lane, Math.max(0, Math.min(9, 9 - Math.floor(y * 10))) * 5 + Math.max(0, Math.min(4, Math.floor((u - lane - .05) / .18))));
     return null;
   }
@@ -433,11 +449,13 @@ plot.addEventListener('pointerdown', e => { if (data) { const i = spot(e); if (i
 plot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') leave(); });
 document.addEventListener('pointerdown', e => { if (!plot.contains(e.target)) leave(); });
 plot.addEventListener('blur', leave);
-plot.addEventListener('click', e => { if (data && state.view === 'inflows') { const p = points[Math.max(0, Math.min(points.length - 1, spot(e)))]; pickDay(p.day); } });
+plot.addEventListener('click', e => { if (!data) return; const i = Math.max(0, Math.min(points.length - 1, spot(e))); if (state.view === 'inflows') pickDay(points[i].day); if (state.view === 'explorer') openDay(i); });
+function openDay(i) { const d = lastDay - DAYS + 1 + i, n = found.findIndex(e => dayOf(e.date) <= d); if (n >= 0) show(n); }   // the list opens at that day
 function pickDay(d, keep) { const s = new Date(d * DAY).toISOString().slice(0, 10); set({ day: state.day === s && !keep ? '' : s }); inspect(points.findIndex(p => p.day === d)); }
 plot.addEventListener('keydown', e => {
   const move = { ArrowLeft: -1, ArrowRight: 1, Home: -1e9, End: 1e9, ArrowUp: 5, ArrowDown: -5 }[e.key]; if (!data) return;
   if (e.key === 'Escape') { leave(); if (state.day) set({ day: '' }); return; }
+  if (e.key === 'Enter' && state.view === 'explorer' && cursor != null) return openDay(cursor);
   if (!move) return;
   if (state.view === 'uptime') {
     e.preventDefault(); const [l, i] = block || [0, 44], n = l * 50 + i;
@@ -464,12 +482,20 @@ $('legend').addEventListener('click', e => {
   if (!on.value && !on.tokens) on[k === 'value' ? 'tokens' : 'value'] = true;         // one line always stays
   set({ lines: on.value && on.tokens ? 'both' : on.value ? 'value' : 'tokens' });
 });
-const travel = () => { const before = { ...state }; readHash(); limit = PAGE; if (hashOf(before) !== hashOf(state)) render(before); };
+const travel = () => { const before = { ...state }; readHash(); from = 0; if (hashOf(before) !== hashOf(state)) render(before); };
 addEventListener('popstate', travel); addEventListener('hashchange', travel);
-let wait = 0, wide = innerWidth;
-const relist = () => { if (!$('list').hidden) list(); };
-addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { if (!data) return; if (innerWidth !== wide) { wide = innerWidth; relist(); } draw({}); fitRows(); }, 80); });
-document.fonts?.ready.then(() => { if (data) { relist(); draw({}); fitRows(); } });
+// Any new size, of the window or of one part (a message, larger text), is fitted again; the view, network and place in the list stay.
+let wait = 0, sized = '', kind = small.matches;
+const sizes = () => [innerWidth, innerHeight, ...['plot', 'rows', 'keys'].flatMap(id => { const b = $(id).getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round); })].join();
+function refit(force) {
+  if (!data || !force && sizes() === sized) return;
+  if (!$('list').hidden) { if (kind !== small.matches) list(); else { show(from); if (from && until === found.length) show(until, true); } }
+  if (kind !== small.matches) status(); kind = small.matches; fitKeys(); draw({}); sized = sizes();
+}
+const later = () => { clearTimeout(wait); wait = setTimeout(refit, 60); };
+addEventListener('resize', later);
+if (window.ResizeObserver) { const o = new ResizeObserver(later); for (const id of ['plot', 'rows', 'keys']) o.observe($(id)); }
+document.fonts?.ready.then(() => refit(true));
 
 // Coming from the film, the floor it ran along is already here; the rest arrives on top of it.
 const arrive = !still && document.documentElement.classList.contains('arrive');
