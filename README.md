@@ -7,7 +7,7 @@ A film of the brand in eight scenes, shown as a retro synthwave tech demo in whi
 - `web/film.js` plays the film in the browser with WebGL2.
 - `web/sound.js` plays the synthwave soundtrack live. It is off until the visitor turns it on.
 - `prep/` prepares the artwork. `web/share.jpg` is a screenshot of the opening scene.
-- The pixel font of the film is Jersey 10 (`web/jersey10-OFL.txt`).
+- The film uses the dashboard's fonts: Cybernetics, drawn from the logo by `dashboard/font/make.py`, and Quicksand (`web/dashboard/quicksand-OFL.txt`). `prep/art.py` draws "WE BUILD" and "95%" with a heavier cut of the same lettering.
 - `dashboard/` is the Blood source of the validator dashboard. Its finished files are in `web/dashboard/`, live at https://tonyler.github.io/cyberdemo/dashboard/. See `dashboard/README.md`.
 
 Build: `blood build -o build-film && ./build-film`

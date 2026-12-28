@@ -1,7 +1,9 @@
 # Prepares the Cybernetics artwork: crisp 4x logo, wordmark and lettering for the page,
 # plus small raw maps that film.blood reads to cut the shards.
 from PIL import Image, ImageFilter, ImageDraw, ImageFont, ImageChops
-import math
+import math, sys
+sys.path.insert(0,'../dashboard/font'); sys.dont_write_bytecode=True
+import make
 R='../../research/'
 im=Image.open(R+'mark.webp').convert('RGBA'); W,H=im.size; s=4
 bg=Image.new('RGBA',im.size,(255,)*4); bg.alpha_composite(im)
@@ -29,22 +31,19 @@ open('head.raw','wb').write(Image.merge('RGBA',(edge,c,dome,m)).tobytes()); prin
 w=Image.open(R+'word.png').convert('RGBA').getchannel('A')
 w=up(w,2.2).point([max(0,min(255,int((v-128)*4+128))) for v in range(256)])
 Image.merge('LA',(Image.new('L',w.size,17),w)).convert('RGBA').save('../web/wordmark.webp',lossless=True); print('word',w.size)
-Image.merge('LA',(Image.new('L',(208,20),17),w.resize((208,20),Image.BOX).point(lambda v:255*(v>70)))).convert('RGBA').save('../web/wordmark-pixel.webp',lossless=True)
-f=ImageFont.truetype('Jersey10.ttf',900)
+# The big lettering in the logo's own style, with heavier lines so it can be cut into shards.
+make.build(17,900,'Heavy','/tmp/cybernetics-heavy.ttf')
+f=ImageFont.truetype('/tmp/cybernetics-heavy.ttf',900)
 t=Image.new('L',(2048,1040),0); d=ImageDraw.Draw(t)
 def line(txt,y,h,x=20):
     b=f.getbbox(txt); q=Image.new('L',(b[2]-b[0],b[3]-b[1]),0); ImageDraw.Draw(q).text((-b[0],-b[1]),txt,font=f,fill=255)
     q=q.resize((int(q.width*h/q.height),h),Image.LANCZOS) if q.width*h/q.height<=2008 else q.resize((2008,h),Image.LANCZOS)
     t.paste(q,(x,y)); print(txt,q.size)
-line('WE',20,480,220); line('BUILD',540,480,220)
+line('WE',20,470,32); line('BUILD',550,470,32)
 Image.merge('LA',(Image.new('L',t.size,0),t)).convert('RGBA').save('../web/words.webp',lossless=True)
 q=t.resize((512,260),Image.LANCZOS); open('words.raw','wb').write(Image.merge('RGBA',(q.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(2)).point(lambda v:min(255,v*3)),q.filter(ImageFilter.MaxFilter(3)),Image.new('L',q.size,0),Image.new('L',q.size,0))).tobytes())
-t.save('words.png')
 # The 95% figure: lettering with a cut-gem depth map.
-t=Image.new('L',(2048,860),0); d=ImageDraw.Draw(t); line('95',50,750)
-# The font's own percent sign is too thin to cut into shards, so this one is drawn on the same square grid.
-x0,c=t.getbbox()[2]+90,75
-for x,y,w in [(0,0,3),(5,7,3)]+[(6-1.5*i,2*i,2) for i in range(5)]: d.rectangle([x0+x*c,50+y*c,x0+(x+w)*c-1,50+(y+w)*c-1],fill=255)
+t=Image.new('L',(2048,860),0); line('95%',110,640)
 q=t.crop((0,0,t.getbbox()[2]+20,860)); t=Image.new('L',(2048,860),0); t.paste(q,((2048-q.width)//2,0))
 Image.merge('LA',(Image.new('L',t.size,255),t)).convert('RGBA').save('../web/rate.webp',lossless=True)
 q=t.resize((512,215),Image.LANCZOS); wide=q.filter(ImageFilter.GaussianBlur(9)).point(lambda v:int(255*max(0,(v/255-.45)/.55)))

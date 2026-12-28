@@ -1,4 +1,4 @@
-# Draws the dashboard's display font from The Cybernetics' logo lettering.
+# Draws the display font of the dashboard and the film from The Cybernetics' logo lettering.
 # T H E C Y B R N I S follow the logo; every other sign is drawn in the same style.
 # Needs: pip install fonttools brotli shapely. Run: python make.py <output folder>
 import math, sys
@@ -58,8 +58,8 @@ G = {
  'P': [O([(0, 0, 6), (96, 0, half-.1), (96, U, half-.1), (0, U, 6)], 6), P([(0, H), (0, L), (66, L)], 6)],
  'Q': [arc(57.5, 57.5, 57.5, 0, 360), [(70, 72), (112, H)]],
  'U': [P([(0, 0), (0, H, 44), (94, H, 44), (94, 0)])],
- 'V': [P([(0, 0), (50, H, 5), (100, 0)])],
- 'W': [P([(0, 0), (34, H, 5), (67, 24, 5), (100, H, 5), (134, 0)])],
+ 'V': [P([(0, 0), (50, H+7, 5), (100, 0)])],
+ 'W': [P([(0, 0), (34, H+11, 5), (67, 24, 5), (100, H+11, 5), (134, 0)])],
  'X': [[(0, 0), (92, H)], [(92, 0), (0, H)]],
  'Z': [P([(0, 0), (88, 0), (0, H), (88, H)], 4)],
  '0': [box(0, 0, 82, H, 40.9)],
@@ -101,7 +101,8 @@ def build(stroke, weight, name, out):
     fb.setupHorizontalMetrics(metrics); fb.setupHorizontalHeader(ascent=830, descent=-170)
     fb.setupNameTable({'familyName': 'Cybernetics Display', 'styleName': name})
     fb.setupOS2(sTypoAscender=830, sTypoDescender=-170, sTypoLineGap=0, usWinAscent=830, usWinDescent=170, usWeightClass=weight, sCapHeight=700); fb.setupPost()
-    fb.font.flavor = 'woff2'; fb.save(out)
-folder = sys.argv[1]
-build(9.5, 400, 'Regular', f'{folder}/cybernetics.woff2')
-build(13, 700, 'Bold', f'{folder}/cybernetics-bold.woff2')
+    fb.font.flavor = 'woff2' if out.endswith('woff2') else None; fb.save(out)
+if __name__ == '__main__':
+    folder = sys.argv[1]
+    build(9.5, 400, 'Regular', f'{folder}/cybernetics.woff2')
+    build(13, 700, 'Bold', f'{folder}/cybernetics-bold.woff2')
