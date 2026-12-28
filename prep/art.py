@@ -38,5 +38,11 @@ def line(txt,y,h):
 line('WE',20,480); line('BUILD',540,480)
 Image.merge('LA',(Image.new('L',t.size,0),t)).convert('RGBA').save('../web/words.webp',lossless=True)
 q=t.resize((512,260),Image.LANCZOS); open('words.raw','wb').write(Image.merge('RGBA',(q.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(2)).point(lambda v:min(255,v*3)),q.filter(ImageFilter.MaxFilter(3)),Image.new('L',q.size,0),Image.new('L',q.size,0))).tobytes())
-t.save('words.png'); fav=Image.open(R+'mark.webp').convert('RGBA')
+t.save('words.png')
+# The 95% figure: lettering with a cut-gem depth map.
+t=Image.new('L',(2048,860),0); d=ImageDraw.Draw(t); line('95%',20,820)
+Image.merge('LA',(Image.new('L',t.size,255),t)).convert('RGBA').save('../web/rate.webp',lossless=True)
+q=t.resize((512,215),Image.LANCZOS); wide=q.filter(ImageFilter.GaussianBlur(9)).point(lambda v:int(255*max(0,(v/255-.45)/.55)))
+open('rate.raw','wb').write(Image.merge('RGBA',(q.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(2)).point(lambda v:min(255,v*3)),q.filter(ImageFilter.MaxFilter(3)),wide,q.filter(ImageFilter.MaxFilter(3)))).tobytes())
+fav=Image.open(R+'mark.webp').convert('RGBA')
 o=Image.new('RGBA',(1200,630),(237,237,235,255)); h2=head.convert('RGBA').resize((640,563)); o.alpha_composite(h2,(280,10)); ww=Image.open('../web/wordmark.webp').resize((416,40)); o.alpha_composite(ww,(392,576)); o.convert('RGB').save('../web/share.jpg',quality=88)

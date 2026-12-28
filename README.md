@@ -1,6 +1,6 @@
 # The Cybernetics
 
-A scroll-driven film of the brand. Live at https://tonyler.github.io/cyberdemo/
+A film of the brand in eight scenes. One small scroll, swipe or arrow key plays one whole scene. Live at https://tonyler.github.io/cyberdemo/
 
 - `web/` is the finished site. It is what the `gh-pages` branch serves.
 - `main.blood` and `mesh.blood` build `web/index.html` and `web/film.bin` (the shard geometry).
