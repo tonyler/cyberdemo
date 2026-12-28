@@ -102,7 +102,7 @@ void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec
 // The monitor: the film is drawn small, reduced to five shades with a dot pattern, and shown as fat pixels.
 const CRT = `#version 300 es
 #define HORIZON .36
-precision highp float; uniform sampler2D film; uniform vec4 hole; uniform vec2 out_; uniform float px, coarse, tear, time, travel, leap; uniform vec4 land; uniform vec3 net[6];   // leap: 0 to 1 on the way to the dashboard; land: where its floor lies
+precision highp float; uniform sampler2D film; uniform vec4 hole; uniform vec2 out_; uniform float px, coarse, tear, time, travel, leap, easy; uniform vec4 land; uniform vec3 net[6];   // leap: 0 to 1 on the way to the dashboard; land: where its floor lies
 out vec4 col;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float bayer(vec2 p){ ivec2 i = ivec2(p) & 3; int m[16] = int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[i.y*4+i.x]) + .5) / 16.; }
@@ -148,7 +148,8 @@ void main(){
   }
   vec3 glow = max(textureLod(film,f/out_,4.5).rgb-.05,0.)*.15 + max(textureLod(film,f/out_,6.).rgb-.05,0.)*.11; glow *= dim();
   vec2 g = fract(f/px);
-  c *= mix(1., .62, step(1.-1./px*max(1.,floor(px/3.)), g.y)); c *= 1. - .1*step(1.-1./px, g.x);
+  c *= mix(1., mix(.62,.84,easy), step(1.-1./px*max(1.,floor(px/3.)), g.y)); c *= 1. - .1*step(1.-1./px, g.x);
+  c *= 1. - .16*easy*smoothstep(.45,1.,min(c.r,min(c.g,c.b)));   // big screens: whites a little softer, colours untouched
   vec2 e = f/out_*2.-1.; c = (c + glow) * (1. - .38*(1.-leap)*pow(dot(e,e)*.5, 2.));
   col = vec4(c,1.);
 }`;
@@ -193,12 +194,12 @@ const NIGHT = [
   [13.9, 0, -2.1, 0, 3.9, 3.3, .5, .42, { 2: -1.1, 4: 2.3, 7: .5 }],
   [15.2, 0, -.42, .2, 1.28, 1.6, .3, .05, { 2: -.3, 4: 1 }], [15.9, 0, -.42, .2, 1.28, 1.6, -.1, .05, { 2: -.3, 4: .98 }],
 ];
-function camera(keys, b, aspect, swayX, swayY, roll) {
+function camera(keys, b, aspect, swayX, swayY, roll, wide) {
   let i = 0; while (i < keys.length - 2 && b > keys[i + 1][0]) i++;
   const fit = k => aspect < 1 ? k.map((v, n) => k[8]?.[n] ?? v) : k;
   const A = fit(keys[i]), B = fit(keys[i + 1]), t = ease(ramp(b, A[0], B[0]));
   const m = n => lerp(A[n], B[n], t);
-  const size = k => Math.max(k[5], k[4] / aspect);
+  const size = k => Math.max(k[5], k[4] / aspect) * (k[5] > .1 ? wide : 1); // the dive into the eye keeps its aim
   // Zoom is even to the eye when the distance changes by ratio; aim follows the zoom.
   const sa = size(A), sb = size(B), s = Math.exp(lerp(Math.log(sa), Math.log(sb), t));
   const aim = sa / sb > 20 ? (sa - s) / (sa - sb) : t, n = j => lerp(A[j], B[j], aim);
@@ -314,7 +315,7 @@ async function start() {
 
   bind(HEAD, 0, 6); bind(WORDS, 3, 7);
   root.classList.add('film');
-  let W = 0, H = 0, OW = 0, OH = 0, px = 3, tear = 0, beat = 0, scene = 0, trip = { from: 0, to: 0, at: 0, time: 0 }, seen = -1, last = 0, born = 0, intro = still ? 1 : 0, speed = 0, dirty = true;
+  let W = 0, H = 0, OW = 0, OH = 0, px = 3, easy = false, tear = 0, beat = 0, scene = 0, trip = { from: 0, to: 0, at: 0, time: 0 }, seen = -1, last = 0, born = 0, intro = still ? 1 : 0, speed = 0, dirty = true;
   const mouse = { x: 9, y: 9, tx: 9, ty: 9, sx: 0, sy: 0, on: 0, want: 0 }, ring = { x: 0, y: 0, at: -9 };
   // ---- One gesture, one scene. The film never rests between scenes.
   const reel = document.querySelector('.reel');
@@ -368,8 +369,10 @@ async function start() {
     const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
     if (w === OW && h === OH) return;
     canvas.width = OW = w; canvas.height = OH = h; dirty = true;
-    // About 240 fat pixels on the short side, like the old machines.
-    px = Math.max(2, Math.round(Math.min(w, h) / 240)); W = Math.ceil(w / px) * 2; H = Math.ceil(h / px) * 2; screen(W, H);
+    // About 240 fat pixels on the short side, like the old machines. A big screen fills more of
+    // the view, so it gets finer pixels, a wider shot, fainter scan lines and less drift.
+    easy = canvas.clientWidth > 1000 && w > h;
+    px = Math.max(2, Math.round(Math.min(w, h) / (easy ? 320 : 240))); W = Math.ceil(w / px) * 2; H = Math.ceil(h / px) * 2; screen(W, H);
   };
   addEventListener('resize', size); size(); jump();
   const point = e => {
@@ -452,7 +455,7 @@ async function start() {
     const k = 1 - Math.exp(-dt * 7), slow = 1 - Math.exp(-dt * 2.6);
     mouse.x = lerp(mouse.x, mouse.tx, k); mouse.y = lerp(mouse.y, mouse.ty, k); mouse.on = lerp(mouse.on, mouse.want, k);
     mouse.sx = lerp(mouse.sx, mouse.want ? mouse.tx : 0, slow); mouse.sy = lerp(mouse.sy, mouse.want ? mouse.ty : 0, slow);
-    const b = beat, asp = W / H, calm = 1 - ramp(b, 6, 6.8) + ramp(b, 7, 7.6);
+    const b = beat, asp = W / H, calm = (1 - ramp(b, 6, 6.8) + ramp(b, 7, 7.6)) * (easy ? .6 : 1);
     const swayX = still ? 0 : (mouse.sx * .22 + Math.sin(now * .45) * .05) * calm, swayY = still ? 0 : (-mouse.sy * .12 + Math.sin(now * .37) * .02) * calm;
     const run = ramp(b, 7.5, 11.2);
     const roll = clamp(speed * .02, -.09, .09) * calm + Math.sin(run * Math.PI * 2) * .28;
@@ -469,7 +472,7 @@ async function start() {
     const apart = ramp(q, 0, .75) ** 2 * 1.4;   // the picture's shards fly off
     const outside = [hole[0], hole[1], hole[2], hole[3] ? -1 : 0];
     if (b < 7) {
-      const cam = camera(DAY, b, asp, swayX, swayY, roll);
+      const cam = camera(DAY, b, asp, swayX, swayY, roll, easy ? 1.22 : 1);
       const s = b < 2.7 ? { A: HEAD, B: WORDS, T: (b - .08) / 2, scat: (1 - intro) ** 3 }
                         : { A: WORDS, B: HEAD, T: (b - 2.72) / 1.4, crowd: ramp(b, 3.85, 5.4), fog: cam.d + 3 };
       s.scat = Math.max(s.scat || 0, apart);
@@ -477,7 +480,7 @@ async function start() {
       draw(s, cam, now, outside);
     }
     if (b > 6.45) {
-      const cam = camera(NIGHT, b, asp, swayX, swayY, roll);
+      const cam = camera(NIGHT, b, asp, swayX, swayY, roll, easy ? 1.22 : 1);
       const s = b < 13.4 ? { A: CHAIN, B: BLOCKS, T: (b - 12.05) / 1.3, scat: (1 - ramp(b, 6.3, 7.6)) ** 2 }
                          : { A: BLOCKS, B: HEAD, T: (b - 13.95) / 1.5 };
       s.scat = Math.max(s.scat || 0, apart);
@@ -496,7 +499,7 @@ async function start() {
     gl.disable(gl.DEPTH_TEST); gl.useProgram(crt.p);
     const rush = still ? 0 : clamp(Math.abs(speed) / 2.2 - .12); tear = lerp(tear, rush, k);
     const u = crt.u; gl.uniform1i(u.film, 3); gl.uniform4fv(u.hole, hole); gl.uniform2f(u.out_, OW, OH);
-    gl.uniform1f(u.px, px); gl.uniform1f(u.coarse, 1 + Math.round(tear * 2)); gl.uniform1f(u.tear, Math.max(tear > .08 ? tear : 0, Math.sin(Math.PI * q) * .5));
+    gl.uniform1f(u.px, px); gl.uniform1f(u.easy, easy ? 1 : 0); gl.uniform1f(u.coarse, 1 + Math.round(tear * (easy ? 1 : 2))); gl.uniform1f(u.tear, Math.max(tear > .08 ? tear * (easy ? .5 : 1) : 0, Math.sin(Math.PI * q) * .5));
     gl.uniform1f(u.time, still ? 0 : now % 600); gl.uniform1f(u.travel, b + q * q * 2);
     const d = OW / canvas.clientWidth, w = canvas.clientWidth, h = canvas.clientHeight, low = w >= 560 && w <= 1000 && h <= 500, tall = !low && w <= 640, keys = low ? 48 : tall ? 84 : 92, side = tall ? 6 : clamp(w * .032, 16, 52);   // as in dash.css
     gl.uniform1f(u.leap, q); gl.uniform4f(u.land, (keys + (low ? 72.5 : Math.max(84, h * .19) + 28.5)) / h, keys * d, (w - side * 2 + 6) / 2 * d, OW / 2);
