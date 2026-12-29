@@ -1,6 +1,7 @@
 // The dashboard's controls and numbers. The daily series are worked out by crunch.wasm, which is
 // written in Blood; this file asks for live data, puts numbers on the page and steers the pixel screen.
 import { createScreen, COLOURS } from './screen.js?v=4';
+import { createBlog } from './blog.js?v=1';
 
 const LIVE = 'https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json';
 const NETS = ['cosmos', 'osmosis', 'juno', 'nolus', 'dymension', 'chihuahua'];
@@ -27,9 +28,9 @@ const known = v => v === v;
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null)); return n; };
 
 /* The address keeps the state, with the same names as the first dashboard, so old links still work. */
-const START = { view: 'charts', chain: 'all', metric: 'staked', days: 30, type: 'all', flowType: 'all', day: '', lines: 'value' };
+const START = { view: 'charts', chain: 'all', metric: 'staked', days: 30, type: 'all', flowType: 'all', day: '', lines: 'value', topic: 'all' };
 const VALID = {
-  view: ['charts', 'explorer', 'inflows', 'uptime', 'stake'], chain: ['all', ...NETS], metric: ['staked', 'stakerRewards', 'operatorRewards'], days: [7, 30, 90],
+  view: ['charts', 'explorer', 'inflows', 'uptime', 'stake', 'blog'], chain: ['all', ...NETS], metric: ['staked', 'stakerRewards', 'operatorRewards'], days: [7, 30, 90],
   type: ['all', 'delegation', 'redelegation', 'undelegation', 'vote', 'unbonded'], flowType: ['all', 'delegation', 'redelegation', 'undelegation', 'unbonded'], lines: ['value', 'both', 'tokens']
 };
 const state = { ...START };
@@ -38,7 +39,7 @@ function readHash() {
   const q = new URLSearchParams(location.hash.slice(1)); Object.assign(state, START);
   for (const k in START) if (q.has(k)) {
     const v = k === 'days' ? +q.get(k) : q.get(k);
-    if (k === 'day' ? /^\d{4}-\d\d-\d\d$/.test(v) : VALID[k].includes(v)) state[k] = v;
+    if (k === 'day' ? /^\d{4}-\d\d-\d\d$/.test(v) : k === 'topic' ? v.length < 60 : VALID[k].includes(v)) state[k] = v;
   }
 }
 const hashOf = s => { const q = new URLSearchParams(); for (const k in START) if (s[k] !== START[k]) q.set(k, s[k]); return '#' + q; };
@@ -369,6 +370,7 @@ $('go').addEventListener('click', async e => {
 });
 
 /* Drawing it all */
+const blog = createBlog({ small, choose: topic => set({ topic }) });
 const VIEW = { charts, inflows, explorer, uptime, stake };
 function keyValue(id) {
   const n = NETS.indexOf(id), c = data.chains[id];
@@ -399,6 +401,8 @@ function render(before = null, first = false) {
   for (const id of ['metric', 'days']) $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === String(state[id]))));
   $('list').hidden = !['explorer', 'inflows'].includes(view); $('stake').hidden = view !== 'stake';
   if (moved && before) { scrollTo(0, 0); shown = NaN; }
+  $('blog').hidden = view !== 'blog';
+  if (view === 'blog') { blog.open(state.topic, moved && !!before); if (moved) $('say').textContent = 'Posts from the Cosmos blog.'; return; }   // needs none of the numbers
   if (!data) return;
   const c = one(); if (state.chain !== 'all' && !c) { state.chain = 'all'; return render(before, first); }
   body.toggleAttribute('data-any', !!c); c ? document.querySelector('.scene').dataset.net = c.id : delete document.querySelector('.scene').dataset.net; $('stake').dataset.net = c?.id || '';
@@ -488,7 +492,7 @@ addEventListener('popstate', travel); addEventListener('hashchange', travel);
 let wait = 0, sized = '', kind = small.matches;
 const sizes = () => [innerWidth, innerHeight, ...['plot', 'rows', 'keys'].flatMap(id => { const b = $(id).getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round); })].join();
 function refit(force) {
-  if (!data || !force && sizes() === sized) return;
+  if (!data || state.view === 'blog' || !force && sizes() === sized) return;
   if (!$('list').hidden) { if (kind !== small.matches) list(); else { show(from); if (from && until === found.length) show(until, true); } }
   if (kind !== small.matches) status(); kind = small.matches; fitKeys(); draw({}); sized = sizes();
 }
