@@ -14,7 +14,7 @@ vec4 seen(vec3 p){ float z = dist - p.z; return vec4(p.x/${FOV.toFixed(5)}/aspec
 void main(){
   float order = mix(rnd.w, clamp(mA.x*.45+.5,0.,1.), .5); t = smoothstep(0.,1.,clamp(T*1.8 - order*.8,0.,1.)); float fly = sin(t*3.14159265);
   vec3 k = normalize(rnd.xyz + vec3(.01,.02,.03)), c = turn*mix(mA,mB,t), o = turn*mix(pA-mA, pB-mB, t);
-  c += fly*(rnd.xyz*vec3(.75,.6,.7) + vec3(0.,.12,.35)); c.xy = mix(c.xy, spin(vec3(c.xy,0.), vec3(0.,0.,1.), .8).xy, fly*.6);
+  c += fly*(rnd.xyz*vec3(.75,.6,.7) + vec3(0.,.12,.35));
   float s = scat*(.4+rnd.w); c += (rnd.xyz*vec3(3.,2.,2.) + vec3(0.,.2,.6))*s; o = spin(o, k, fly*(3.+5.*rnd.w) + s*7.);
   float free = step(0., mix(toneA,toneB,step(.5,t)));   // 0 for a logo: its thin layers bend as one, or they would mix
   vec4 q = seen(c + o*(1.-free)); vec2 d = (q.xy/q.w - mouse)*vec2(aspect,1.); float push = exp(-dot(d,d)*26.)*hover;
@@ -88,8 +88,8 @@ export function createEmblem(canvas, stage, make, hues, first, still) {
 
   const film = gl.createTexture(), soft = gl.createFramebuffer(), flat = gl.createFramebuffer(), ink = gl.createRenderbuffer(), depth = gl.createRenderbuffer(), samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
   const GROUND = -1.2;                                 // the emblem floats a little above the floor
-  let W = 0, H = 0, OW = 0, OH = 0, px = 2, easy = false, at = { dist: 5, x: 0, y: 0, horizon: .3 }, a = first, b = first, T = 1, intro = still ? 1 : 0, last = 0, dirty = true, lost = false, whirl = 0, boom = -9;
-  const mouse = { x: 9, y: 9, tx: 9, ty: 9, sx: 0, on: 0, want: 0 }, ring = { x: 0, y: 0, at: -9, force: 1 };
+  let W = 0, H = 0, OW = 0, OH = 0, px = 2, easy = false, at = { dist: 5, x: 0, y: 0, horizon: .3 }, a = first, b = first, T = 1, intro = still ? 1 : 0, last = 0, dirty = true, lost = false, boom = -9;
+  const mouse = { x: 9, y: 9, tx: 9, ty: 9, on: 0, want: 0 }, ring = { x: 0, y: 0, at: -9, force: 1 };
   bind(a, 0); bind(b, 3);
 
   function size() {
@@ -118,9 +118,9 @@ export function createEmblem(canvas, stage, make, hues, first, still) {
   function frame(ms) {
     if (lost) return; requestAnimationFrame(frame); if (still && !dirty) return; dirty = false;
     const now = ms / 1000, dt = Math.min(.25, now - last || .016); last = now; intro = Math.min(1, intro + dt / 1.5); T = still ? 1 : Math.min(1, T + dt / 1.5);
-    const k = 1 - Math.exp(-dt * 7), slow = 1 - Math.exp(-dt * 2.6);
-    mouse.x = lerp(mouse.x, mouse.tx, k); mouse.y = lerp(mouse.y, mouse.ty, k); mouse.on = lerp(mouse.on, mouse.want, k); mouse.sx = lerp(mouse.sx, mouse.want ? mouse.tx - at.x : 0, slow); whirl = lerp(whirl, 0, slow * .7);
-    const yaw = still ? .35 : Math.sin(now * .5) * .42 + mouse.sx * .3 + whirl, pit = still ? .06 : .06 + Math.sin(now * .37) * .05;
+    const k = 1 - Math.exp(-dt * 7);
+    mouse.x = lerp(mouse.x, mouse.tx, k); mouse.y = lerp(mouse.y, mouse.ty, k); mouse.on = lerp(mouse.on, mouse.want, k);
+    const yaw = .18, pit = .06;   // the emblem stands still, turned just enough to show its depth
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit), since = (now - boom) / 2.2;
     gl.bindFramebuffer(gl.FRAMEBUFFER, soft); gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.useProgram(solid.p); let u = solid.u;
     gl.uniformMatrix3fv(u.turn, false, [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]);
@@ -133,7 +133,7 @@ export function createEmblem(canvas, stage, make, hues, first, still) {
   }
   requestAnimationFrame(frame);
   return {
-    show(n) { if (n === b) return; a = b; b = n; T = 0; whirl = 1.6; bind(a, 0); bind(b, 3); dirty = true; },
+    show(n) { if (n === b) return; a = b; b = n; T = 0; bind(a, 0); bind(b, 3); dirty = true; },
     touch() { Object.assign(ring, { x: at.x, y: at.y, at: performance.now() / 1000, force: .45 }); },   // a small ripple, for a new amount
     cheer() { boom = performance.now() / 1000; },                                                       // staked: apart and together again
   };

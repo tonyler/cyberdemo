@@ -1,5 +1,5 @@
 // The stake page: an amount, a network, one button. The emblems come from stake.wasm, written in Blood.
-import { createEmblem, BYTES, SHARDS } from './emblem.js?v=4';
+import { createEmblem, BYTES, SHARDS } from './emblem.js?v=5';
 
 const LIVE = 'https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json';
 const NETS = ['cosmos', 'osmosis', 'juno', 'nolus', 'dymension', 'chihuahua'];
