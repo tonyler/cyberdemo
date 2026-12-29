@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cosmos vs. Hyperledger Besu</title>
+<meta name="description" content="A technical comparison of Cosmos and Hyperledger Besu for CBDC, tokenization, payments, and cross-ledger settlement use cases in enterprise contexts.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cosmos vs. Hyperledger Besu">
+<meta property="og:description" content="A technical comparison of Cosmos and Hyperledger Besu for CBDC, tokenization, payments, and cross-ledger settlement use cases in enterprise contexts.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/c1d2e39e456dd1be.webp">
+<link rel="canonical" href="https://cosmos.network/blog/cosmos-vs-hyperledger-besu">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#cosmos-vs-hyperledger-besu" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="c1d2e39e456dd1be.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/c1d2e39e456dd1be.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2026-05-22">22 May 2026</time></p>
+      <h1>Cosmos vs. Hyperledger Besu</h1>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p>Selecting the right digital ledger technology platform is a key decision point in institutional DLT projects because the chosen infrastructure has to satisfy engineering, operational, and regulatory requirements at the same time. Two popular choices are Hyperledger Besu and Cosmos. Hyperledger Besu is an Ethereum client built to run as a public Ethereum node or as a permissioned enterprise network. Cosmos provides a customizable stack for building independent digital ledgers that interoperate natively across networks.</p>
+<p>This article compares the two across architecture, performance, compliance posture, and production history to help you assess which platform aligns with your use case.</p>
+<h2>Cosmos and Hyperledger Besu at a glance</h2>
+<p><a href="https://besu.hyperledger.org/" target="_blank" rel="noopener noreferrer">Hyperledger Besu</a> and <a href="https://cosmos.network/" target="_blank" rel="noopener noreferrer">Cosmos</a> are enterprise blockchain platforms with distinct design principles.</p>
+<p>Hyperledger Besu is an Ethereum client written in Java, designed to support both public Ethereum networks and permissioned enterprise deployments. It implements the Ethereum specification and runs Solidity smart contracts, with several consensus algorithms available for permissioned use. Because Besu inherits Ethereum&#x27;s account model, EVM execution layer, and gas-based fee structure, it integrates cleanly with the wider Ethereum tooling ecosystem.</p>
+<p>Cosmos, on the other hand, is a full-stack technology framework for building sovereign digital ledgers. It lets teams design every layer of their ledger, from consensus to fee models to security, around their own requirements. Networks built on it can communicate and interoperate with a vast ecosystem of ledgers, including other Cosmos chains, EVM-compatible chains, Hyperledger Besu, and Solana, through the Inter-Blockchain Communication (IBC) protocol, which ships natively with the stack, and they can be deployed in private, consortium, public, or public-permissioned configurations, depending on what the business requires.</p>
+<p>The two frameworks also differ on their level of customizability and their approach to interoperability. Besu is based on the Ethereum specification, which gives it immediate compatibility with established Ethereum tooling and the EVM execution model, an account-based ledger structure, and a gas-based fee system with it. To interoperate beyond its own network, a Besu deployment generally relies on third-party bridges or external services. Cosmos provides built-in interoperability, allowing connections to any blockchain or external system that supports signing, and the Cosmos SDK delivers a high level of flexibility. It allows teams to define their network structure, consensus parameters, fee models, features, and governance policies. It also allows you to run a full EVM to access the Ethereum blockchain, tooling, and applications.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/70c91a668a2594164da90dfc4d3d57e0f886cd3d-1920x1080.png" target="_blank" rel="noopener noreferrer"><img src="../pics/70c91a668a259416.webp" width="1920" height="1080" alt="cosmos-besu-1" loading="lazy" decoding="async"></a></figure>
+<h2><br>What is Hyperledger Besu</h2>
+<p>Hyperledger Besu is an Ethereum client hosted by <a href="https://www.lfdecentralizedtrust.org/projects/besu" target="_blank" rel="noopener noreferrer">LF Decentralized Trust</a>, the umbrella organization that now houses what was formerly the Hyperledger project family. Originally developed by Consensys and donated to Hyperledger in 2019, Besu is written in Java and implements the full Ethereum specification, which means it can run as a node on public Ethereum networks or be deployed as a permissioned enterprise network where every participant is a known entity.</p>
+<h3>Ethereum compatibility and EVM-based architecture</h3>
+<p>Besu&#x27;s most defining property is its tight alignment with the Ethereum ecosystem. It runs the Ethereum Virtual Machine, supports <a href="https://soliditylang.org/" target="_blank" rel="noopener noreferrer">Solidity</a> smart contracts, and exposes the standard JSON-RPC interface, which gives enterprise teams direct access to the same tooling, wallets, and developer libraries the wider Ethereum community uses. Existing Ethereum applications can typically be redeployed onto a Besu network with some modification.</p>
+<h3>Consensus options for permissioned networks</h3>
+<p>Besu ships with <a href="https://besu.hyperledger.org/private-networks/how-to/configure/consensus" target="_blank" rel="noopener noreferrer">several consensus algorithms</a> intended for permissioned use. The most common are IBFT 2.0 and QBFT, both Byzantine fault-tolerant protocols designed for known validator sets, and Clique, a proof-of-authority algorithm for simpler deployments where a small set of authorized signers takes turns producing blocks. Each option offers a different balance of finality guarantees, throughput, and operational complexity, and the choice has direct implications for how the network handles validator faults and recovery.</p>
+<h3>Privacy and permissioning</h3>
+<p>Hyperledger Besu&#x27;s approach to privacy is execution-layer focused: rather than embedding privacy logic natively into the node, Besu exposes its EVM implementation as a reusable runtime that higher-level privacy frameworks can consume. <a href="https://www.lfdecentralizedtrust.org/blog/paladin-a-unified-programmable-privacy-framework-for-evm-becomes-newest-lf-decentralized-trust-project" target="_blank" rel="noopener noreferrer">Paladin</a>, an application-layer privacy framework that handles off-chain coordination, including proof generation, endorsement workflows, and private state management, uses Besu&#x27;s EVM as the execution engine for its Pente privacy group component. Besu handles deterministic EVM execution while Paladin owns the privacy coordination layer above it. Besu therefore functions as a stateless, embeddable execution engine within a broader privacy stack, rather than as a self-contained privacy solution.</p>
+<h2>What is Cosmos</h2>
+<p>Cosmos is a technology stack for building digital ledger solutions with native interoperability. It&#x27;s a strong fit for organizations that need their infrastructure to interoperate with other systems and connect to a wider set of ledgers and blockchains, while keeping a high degree of operational and regulatory control over the network itself. The stack supports both public deployments and private enterprise configurations, covering consortia, multi-party public and private networks, and setups operated by a small set of administrators.</p>
+<h3>Modular architecture and flexible SDK</h3>
+<p>The Cosmos SDK is a modular framework that enables teams to build custom blockchains tailored to a specific business use case. Each network operates independently and defines its own security guarantees, operator structure, privacy parameters, and interoperability scope. That independence is what makes the stack practical for institutions that need a ledger configured specifically to their own compliance and security requirements.</p>
+<h3>Consensus mechanism: CometBFT consensus engine</h3>
+<p>The Cosmos stack uses <a href="https://docs.cosmos.network/cometbft" target="_blank" rel="noopener noreferrer">CometBFT</a>, a Byzantine fault-tolerant consensus engine that delivers immediate finality. Once a block is committed by the validator set, it is final, and no reorganization or rollback occurs under normal operating conditions. This matters for settlement workflows, where downstream processes can begin as soon as the block is final. CometBFT-based ledgers reliably reach 2,000+ transactions per second in production conditions, and have been optimized to clear 10,000+ TPS under load, as demonstrated by <a href="https://blog.cosmos.network/blockstm-and-memiavl-boosting-cronos-chain-e6baa779c679" target="_blank" rel="noopener noreferrer">Crypto.com&#x27;s Cronos chain</a>.</p>
+<h3>Interoperability: Inter-Blockchain Communication Protocol</h3>
+<p>IBC is the interoperability framework that lets digital ledgers connect directly to exchange messages and assets through peer-to-peer connections. The protocol currently connects more than 200 production ledgers.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/38363891664b8ff4d5f69c2296b31abd57feba14-1920x1080.png" target="_blank" rel="noopener noreferrer"><img src="../pics/38363891664b8ff4.webp" width="1920" height="1080" alt="cosmos-besu-3" loading="lazy" decoding="async"></a></figure>
+<h2>Differences in modularity and consensus between Hyperledger Besu and Cosmos</h2>
+<p>The underlying architectural question is how each platform handles transaction processing, smart contract execution, and finality. The answers shape everything from settlement guarantees to how the network is integrated with existing systems.</p>
+<h3>Modularity and customization approaches</h3>
+<p>Both platforms expose customization surfaces to the teams that deploy them, but the surfaces work differently:</p>
+<ul><li><strong>Besu</strong>: A plugin API lets developers extend node behavior with custom data exporters, telemetry, and transaction validation logic, and the network operator can choose between consensus algorithms (IBFT 2.0, QBFT, Clique) at network creation. The underlying architecture itself is fixed to the Ethereum specification.</li>
+<li><strong>Cosmos</strong>: The <a href="https://docs.cosmos.network/sdk/latest/learn" target="_blank" rel="noopener noreferrer">Cosmos SDK</a> ships with a set of base modules for common digital ledger functions, including token issuance, and teams can add plug-and-play modules to fit a specific use case. Consensus parameters, fee models, account models, and module composition are all configurable from the ground up.</li>
+</ul>
+<h3>Smart contract execution</h3>
+<p>Besu runs the Ethereum Virtual Machine natively and executes Solidity and Vyper smart contracts in-process. This gives Besu deployments direct compatibility with the Ethereum tooling ecosystem, including wallets, libraries, developer frameworks, and the JSON-RPC interface. The execution model is the one defined by the Ethereum specification, which means smart contracts inherit Ethereum&#x27;s account model and gas-based fee mechanics.</p>
+<p>Cosmos takes a different starting point. Cosmos SDK modules are written in Go and compile directly into the chain binary, which gives teams native module-level control over transaction handling, state, and business logic. For teams that need Ethereum compatibility specifically, Cosmos EVM provides a full EVM implementation on top of the SDK, enabling Solidity support and allowing the same chain to run both Cosmos-native modules and Ethereum-compatible smart contracts in the same network. This full EVM integration includes support for custom precompiled contracts (precompiles) that expose module-specific functionality, allowing for custom configurable logic and seamless interaction between EVM contracts and native Cosmos modules.</p>
+<h2>Hyperledger Besu versus Cosmos performance comparison</h2>
+<p>Performance numbers for both Cosmos and Besu vary significantly based on consensus algorithm, network topology, and transaction complexity. The following sections compare throughput, finality, and cost structure under representative production configurations.</p>
+<h3><br>Throughput under production conditions</h3>
+<p>Cosmos-based digital ledgers demonstrate stable 2,000+ transactions per second (TPS) in standard configurations. Ledgers that optimize their configurations can achieve <a href="https://blog.cosmos.network/blockstm-and-memiavl-boosting-cronos-chain-e6baa779c679" target="_blank" rel="noopener noreferrer">10,000+ TPS in production</a>, as demonstrated on Crypto.com&#x27;s Cronos chain.</p>
+<p>Besu&#x27;s throughput depends on which consensus algorithm is in use. Permissioned deployments running QBFT or IBFT 2.0 typically operate in the high hundreds to low thousands of TPS range in optimized configurations, with public benchmarks varying widely by hardware and network setup. Operators running Besu in permissioned mode generally have to balance finality time, validator count, and block size to land on the throughput they need.</p>
+<h4><strong>Cosmos Performance Metrics</strong></h4>
+<p><strong>Cosmos stack release family R2026.1</strong></p>
+<ul><li><strong>Year: </strong>2026</li>
+<li><strong>TPS: </strong>2,000 (sustained)</li>
+<li><strong>Conditions: </strong>5-validator, 32-CPU network using <a href="../cosmos-ledger-20261/">Cosmos ledger release family 2026.1</a></li>
+</ul>
+<p><strong>Cronos <a href="https://explorer.cronos.org/block/29227348" target="_blank" rel="noopener noreferrer">Proof of Stake</a></strong></p>
+<ul><li><strong>Year: </strong>2025</li>
+<li><strong>TPS: </strong>10,000 (peak, not sustained)</li>
+<li><strong>Conditions: </strong><a href="https://cronos-pos.org/explorer/validators?page=1&amp;pageSize=100" target="_blank" rel="noopener noreferrer">100 validator network</a></li>
+</ul>
+<h4><strong>Hyperledger Besu Performance Metrics</strong></h4>
+<p><a href="https://github.com/pacslab/besu" target="_blank" rel="noopener noreferrer"><strong>LF Decentralized Trust QBFT wiki</strong></a></p>
+<ul><li><strong>Year: </strong>2024</li>
+<li><strong>TPS: </strong>645–1,200</li>
+<li><strong>Conditions: </strong>Up to 2 validators, Caliper &quot;open&quot; test</li>
+</ul>
+<p><a href="https://blog.web3labs.com/blockchain-benchmarking-hyperledger-besu-with-hyperledger-caliper/" target="_blank" rel="noopener noreferrer"><strong>ConsenSys Besu benchmark suite</strong></a></p>
+<ul><li><strong>Year: </strong>2024</li>
+<li><strong>TPS: </strong>200–800</li>
+<li><strong>Conditions: </strong>QBFT, contract-complexity dependent; 2–4s latency</li>
+</ul>
+<p><em>Note: This chart presents performance after the Ethereum merge in September 2022.</em></p>
+<h3>Transaction finality time and settlement speed</h3>
+<p>CometBFT&#x27;s immediate finality means Cosmos chains confirm transactions in under a second. Settlement workflows that depend on certainty at the moment of execution can proceed immediately.</p>
+<p>Besu&#x27;s finality model depends on the consensus algorithm chosen. QBFT and IBFT 2.0 deliver single-block finality similar to Cosmos, while Clique (proof-of-authority) requires confirmation depth and offers probabilistic finality. In practice, this means a Besu deployment&#x27;s finality characteristics are set at network creation and locked in for the life of the network unless the operator migrates to a different consensus algorithm.</p>
+<h3>Transaction cost structures</h3>
+<p>Neither platform charges protocol-level transaction fees the way public Ethereum does, but the fee-model architecture differs in ways that matter operationally. Cosmos chains can be configured with a wide range of fee models, including zero fees, custom fee tokens, sponsored transactions, and revenue-generating fee structures for payment networks. Besu inherits Ethereum&#x27;s gas-based fee mechanics, and while gas prices can be set to zero in a permissioned deployment, gas accounting itself stays in place and block gas limits still apply. Custom fee tokens and non-gas-based fee structures require working around the EVM&#x27;s gas accounting, which adds engineering effort and operational complexity.</p>
+<h2>Interoperability and cross-chain connectivity</h2>
+<p>Enterprise blockchain deployments connect to other ledgers, existing financial systems, or external networks at some point in their lifecycle. Cosmos and Besu take different approaches to that requirement, with implications for time-to-integration, vendor footprint, and operational dependencies.</p>
+<h3>Hyperledger Besu and cross-network patterns</h3>
+<p>Besu does provide a native interoperability framework. A Besu network can communicate with other networks through third-party interoperability protocols such as Chainlink CCIP, LayerZero, or Wormhole. Each of these introduces additional counterparty risk, vendor dependencies, and trust assumptions. For institutions evaluating cross-network requirements at procurement time, this is a material difference between the platforms.</p>
+<h3>IBC Protocol for multi-ledger communication</h3>
+<p>The Inter-Blockchain Communication Protocol is the native interoperability framework for Cosmos-based ledgers. It allows networks to communicate point-to-point through self-hosted infrastructure. The protocol supports arbitrary message passing in addition to standard asset transfers, which makes it possible to build cross-ledger contract calls, coordinated workflows, and conditional settlement patterns across independent networks, allowing for the creation of complex cross-system and cross-ledger workflows. Ledgers that use IBC retain their cybersecurity profiles. IBC allows ledgers to connect to other ledgers, external systems that support signing, such as servers, and external rails, such as payment rails.</p>
+<h3>Integration with existing financial infrastructure</h3>
+<p>Cosmos&#x27;s IBC has been extended to connect with Ethereum, Ethereum Layer 2s, Solana, and other blockchains, and can also be used to connect to any non-blockchain system that supports signing. Besu integrations with existing financial infrastructure typically rely on the Ethereum tooling ecosystem (Web3 libraries, standard JSON-RPC interfaces, custom middleware) along with the services described above for any cross-network connectivity needs.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/a2f9657aae22a24f0255faccff9b6c31c14c58f7-1920x1080.png" target="_blank" rel="noopener noreferrer"><img src="../pics/a2f9657aae22a24f.webp" width="1920" height="1080" alt="cosmos-besu-4" loading="lazy" decoding="async"></a></figure>
+<h2>Compliance and access control for permissioned deployments</h2>
+<p>Compliance is often the primary gating factor for institutional blockchain adoption. Both Cosmos and Besu support permissioned configurations, with different mechanisms for managing identity, access, and data privacy.</p>
+<h3>Participant permissioning and identity management</h3>
+<ul><li><strong>Besu</strong>: Permissioning can be configured at both the node and account level, with rules expressed either through local configuration files or through on-chain smart contracts. The choice between these approaches affects how dynamic the permission set is and where the source of truth for participant identity lives. Besu does not ship a dedicated identity management layer of its own, so identity controls typically integrate with external systems the institution already runs.</li>
+<li><strong>Cosmos</strong>: Administrative permissioning controls allow system operators to select network validators and participants, with the rules expressed through SDK modules that the operator configures. The model is customizable to the institution&#x27;s specific compliance, security, and operational requirements, and can be extended to integrate with existing KYC and identity providers.</li>
+</ul>
+<h3>Data privacy and residency controls</h3>
+<p>Hyperledger Besu&#x27;s approach to data residency and enterprise privacy controls has shifted to an app-layer model, with privacy logic handled by frameworks like Paladin rather than natively within the node. For enterprise access controls, Besu retains node-level and account-level permissioning. Cosmos handles privacy primarily at the application layer through encrypted payloads (store ciphertext on-chain with off-chain key management) and zero-knowledge proof integrations that allow verification of state changes without revealing underlying data.</p>
+<h3>Regulatory alignment considerations</h3>
+<p>KYC, AML, sanctions screening, and other regulatory controls require deliberate setup on both platforms. Both have been deployed in regulated environments, and the implementation work for compliance integration is driven primarily by the institution&#x27;s existing systems and the regulator&#x27;s specific requirements, with the platform choice being a smaller factor.</p>
+<h2>Production track record and institutional adoption</h2>
+<p>Both frameworks have substantive production footprints, with different ecosystem profiles.</p>
+<h3>Hyperledger Besu enterprise implementations</h3>
+<p>Besu has been deployed in production across CBDC programs and capital markets initiatives. <a href="https://www.linuxfoundation.org/hubfs/Hyperledger_CBDC%20ebook_V2.pdf?hsLang=en" target="_blank" rel="noopener noreferrer">Nigeria&#x27;s eNaira</a>, the first African CBDC, launched on Besu in October 2021 and continues to process retail payments. The mBridge cross-border CBDC project, which connects central banks in Hong Kong, Thailand, China, and the UAE, is built on Besu. Bank Indonesia has tested Besu as one of the underlying platforms for its Digital Rupiah program.</p>
+<p>The Hyperledger Besu Financial Services Working Group, <a href="https://www.lfdecentralizedtrust.org/announcements/2024/03/19/hyperledger-foundation-adds-citi-and-brazilian-development-bank-as-new-members-launches-financial-services-working-group" target="_blank" rel="noopener noreferrer">launched in March 2024</a>, brings together institutional members including DTCC (which chairs the group), Citi, Banco Central do Brasil, Santander, Visa, Mastercard, Japan Securities Clearing Corporation, Accenture, and ConsenSys to coordinate Besu adoption across financial services use cases.</p>
+<h3>Cosmos ecosystem deployments</h3>
+<p>The Cosmos stack powers more than 200 production blockchains, including networks handling significant transaction volumes and asset values. Financial services implementations include cross-border payment infrastructure, stablecoin platforms, and tokenization networks. Named adopters include <a href="http://progmat.co.jp/" target="_blank" rel="noopener noreferrer">Progmat</a>/Datachain for cross-border payments, <a href="http://ondo.finance/" target="_blank" rel="noopener noreferrer">Ondo Chain</a> for tokenization, and <a href="http://figure.com/" target="_blank" rel="noopener noreferrer">Figure</a> for HELOC lending.</p>
+<h2>Support ecosystem and developer resources</h2>
+<p>Building and maintaining production systems takes more than the core platform itself. Tooling, talent availability, and support options matter for long-term viability.</p>
+<p>Both platforms maintain comprehensive documentation. Besu&#x27;s documentation is hosted by LF Decentralized Trust at <a href="https://besu.hyperledger.org/" target="_blank" rel="noopener noreferrer">besu.hyperledger.org</a>, and smart contract teams can draw on the wider Ethereum tooling ecosystem (Solidity, Hardhat, Foundry, Web3 libraries, MetaMask, and standard wallets) for application development. Cosmos publishes <a href="https://docs.cosmos.network/" target="_blank" rel="noopener noreferrer">detailed</a> documentation, with continuous development and maintenance from the primary development team, Cosmos Labs, and supported by active community contributions and an open-source tooling ecosystem.</p>
+<p>For enterprise support, Cosmos provides professional services including implementation support, custom development, and ongoing maintenance. Besu enterprise support is available through several vendors, including Consensys (the team that originally developed Besu) and Kaleido, which offers managed Besu networks as a service.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/51bfcf2ea696727c4f09e7491c0b29d4c040b9be-1920x1080.png" target="_blank" rel="noopener noreferrer"><img src="../pics/51bfcf2ea696727c.webp" width="1920" height="1080" alt="cosmos-besu-5" loading="lazy" decoding="async"></a></figure>
+<h2>Institutional use cases for Hyperledger Besu versus Cosmos</h2>
+<p>The right platform depends on the specific requirements, constraints, and existing technology investments of the institution.</p>
+<p>For payments and cross-border settlements, Cosmos&#x27;s fast transaction processing, native interoperability, and configurable security model make it well-suited for multi-ledger payment networks spanning organizations or jurisdictions. For asset tokenization, IBC allows tokenized assets to move across ledgers natively, important for assets that move across multiple venues. Cosmos has demonstrated 10,000+ TPS in optimized production environments, which gives high-throughput regulated use cases such as <a href="https://www.figure.com/" target="_blank" rel="noopener noreferrer">Figure</a>&#x27;s HELOC lending platform substantial transaction headroom.</p>
+<p>Stablecoin infrastructure benefits from high throughput, configurable compliance controls, and the ability to design reserve attestation mechanisms into the chain itself. Production <a href="../tokenized-deposits-on-cosmos/">stablecoin platforms</a> run on Cosmos-based chains today. Capital markets applications prioritize settlement speed, auditability, and integration with established market infrastructure, and both Cosmos and Besu have relevant implementations in this space.</p>
+<p>Besu&#x27;s strongest fit is in use cases where teams want to build on the Ethereum specification and inherit its tooling ecosystem. This includes CBDC programs, tokenized securities issuance, and permissioned consortium networks that benefit from Solidity-based smart contracts and standard Ethereum developer workflows. Cross-network interoperability beyond the Besu deployment itself generally requires an additional service, which can limit the applicability of Besu in situations where interoperability is a going concern.</p>
+<h2>Getting started with enterprise blockchain on Cosmos</h2>
+<p>For institutions evaluating Cosmos for an enterprise deployment, we provide professional services to shorten the path from evaluation to production. Engagements draw on a stack that has been production-proven since 2019 across more than 200 independent networks, with scoping, design, and implementation work led by Cosmos Labs, the development and growth team behind Cosmos and the Cosmos stack, which provides blockchain advisory services to institutions and governments.</p>
+<p><a href="https://cosmos.network/contact" target="_blank" rel="noopener noreferrer">Get started with Cosmos</a></p>
+<h2>Frequently Asked Questions</h2>
+<h4>Is Hyperledger Besu still relevant for enterprise blockchain projects?</h4>
+<p>Yes. Besu has substantive enterprise adoption, particularly in CBDC programs (Nigeria&#x27;s eNaira, mBridge, and the Bank Indonesia Digital Rupiah testing) and tokenized securities. Active development continues under <a href="https://www.lfdecentralizedtrust.org/projects/besu" target="_blank" rel="noopener noreferrer">LF Decentralized Trust</a>, and the project&#x27;s Financial Services Working Group includes DTCC, Citi, Banco Central do Brasil, Santander, Visa, and Mastercard among its institutional members. Enterprise support is available through vendors including ConsenSys and Kaleido.</p>
+<h4>Can Cosmos be used for private or permissioned enterprise blockchains?</h4>
+<p>Yes. Cosmos supports configurable validator sets, account-level permissioning, and application-layer access controls, which can be combined to build fully permissioned enterprise or consortium networks.</p>
+<h4>How do Cosmos and Hyperledger Besu compare to Hyperledger Fabric?</h4>
+<p>All platforms serve enterprise blockchain use cases with different design priorities. <a href="../comparing-cosmos-and-hyperledger-fabric-for-enterprise-blockchain/">Hyperledger Fabric</a> provides permissioned consortium networks with channels for private data. Cosmos offers a customizable stack for building independent networks with native interoperability via IBC. Besu emphasizes direct compatibility with the Ethereum specification and tooling ecosystem for both public and permissioned deployments.</p>
+<h4>What programming languages does each platform support?</h4>
+<p>Besu is written in Java, and applications running on a Besu network use Solidity or Vyper for smart contracts, along with the standard Ethereum tooling stack (Hardhat, Foundry, Web3 libraries) for development. The Cosmos SDK is written in Go, which is also the primary language for building custom modules. For teams with existing Ethereum codebases or Solidity expertise, Cosmos EVM provides Solidity support on top of the SDK, letting the same chain run Go-based modules and Solidity contracts together.</p>
+<h4>How long does it typically take to deploy a production network on Cosmos or Hyperledger Besu?</h4>
+<p>Timelines vary significantly depending on use-case complexity, compliance requirements, and integration scope. The bulk of any production timeline is spent on integration with existing systems, compliance testing, regulatory approval, and stakeholder alignment. These institution-side factors set the schedule, regardless of which platform is chosen.</p>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../cosmos-ledger-20261/"><img src="../art/eb61693332f27ad0.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>2,000+ TPS, Better Stability, and Clearer Upgrades in…</b></span></a>
+    <a class="back" href="../#cosmos-vs-hyperledger-besu">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/cosmos-vs-hyperledger-besu" target="_blank" rel="noopener noreferrer">cosmos.network/blog/cosmos-vs-hyperledger-besu</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

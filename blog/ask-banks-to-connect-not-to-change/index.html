@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Don't ask banks to change. Ask them to connect</title>
+<meta name="description" content="Cosmos Software Engineer, Amogh Chaubey, argues that payment networks fail when they demand technology adoption as the price of entry. The networks that win are the ones financial institutions can join on their existing infrastructure.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Don't ask banks to change. Ask them to connect">
+<meta property="og:description" content="Cosmos Software Engineer, Amogh Chaubey, argues that payment networks fail when they demand technology adoption as the price of entry. The networks that win are the ones financial institutions can join on their existing infrastructure.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/78c4aea43ad0b38b.webp">
+<link rel="canonical" href="https://cosmos.network/blog/ask-banks-to-connect-not-to-change">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#ask-banks-to-connect-not-to-change" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="78c4aea43ad0b38b.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/78c4aea43ad0b38b.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2026-06-26">26 Jun 2026</time></p>
+      <h1>Don't ask banks to change. Ask them to connect</h1>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p>The best financial innovations are the ones you can explain at a dinner table. Tokenized deposits pass that test. When a family member asked me to explain them, I reached for poker chips (figuratively) to illustrate the point. You hand cash to the dealer, you receive the chips, and those chips move instantly across every table in the room. Each chip represents a varying amount of cash sitting in the vault.</p>
+<p>What changes is that you can now sit down at any table in the room and play immediately, with the chips already in your hand. You don&#x27;t open a new account at each table. You don&#x27;t learn each dealer&#x27;s system. You don’t need to “adapt” to a new set of rules. You&#x27;re just in.</p>
+<p>Not having to learn a “new game” is what the infrastructure my team builds at Cosmos is designed for: infrastructure that fits the existing systems and helps financial institutions and governments move assets in a faster and secure way, reducing settlement time and operational cost.</p>
+<p>When an exciting new technology emerges, the providers rush to figure out how and where they can “modernize” and “upgrade” potential customers. Having good technology is only a small part of the battle. The other part is friction, specifically, how little a participant has to change about the way they already work to start using it. A payment network grows in value with every participant that joins, which means the task is simple: make it easy for a participant to join.</p>
+<p>Building the onboarding path for the <a href="https://cosmos.network/tokenized-deposits" target="_blank" rel="noopener noreferrer">Cosmos Tokenization Suite</a> has taught me that “adopting new technology” is not a simple request for large financial institutions. Every time you ask a participant to take on new systems, you set off a vendor audit, pull in their core engineering team, and ask a senior executive to put their reputation on the line. That gets you a string of isolated pilots, not a working network. Asking a bank, especially those banks still running on mainframe cores, to replace parts of that core just to join is a multi-year conversation, not a one-quarter one.</p>
+<p><a href="https://www.mckinsey.com/industries/financial-services/our-insights/beyond-stablecoins-the-emerging-architecture-of-on-chain-money" target="_blank" rel="noopener noreferrer">McKinsey recently outlined</a> a great example of this: <a href="https://cosmos.network/ibc-interoperability" target="_blank" rel="noopener noreferrer">interoperability</a> is one of the primary constraints on tokenized-deposit growth, and not because the technology is immature. The hard part is coordination. Before tokens from different banks can work together, the banks have to agree on a shared rulebook: who can redeem a token and when, how compliance and settlement finality are handled, how disputes get resolved. The institutions writing those rules together are also competing with each other. McKinsey&#x27;s own read is that interoperability will be decided less by the technical protocol and more by whose rulebook collects enough signatures.</p>
+<p>Beyond the coordination of rules, there is a second hurdle that compounds the first. A payment network loses its momentum the moment membership requires a technology overhaul. The industry often tries to solve fragmentation by demanding everyone migrate to a single platform, which is a strategy that will never scale.</p>
+<p>So, we at Cosmos built the opposite of a rip-and-replace, and we expect payment networks to follow. The Tokenization Suite meets each participant where they already are: a modern bank may hand us a REST API; a legacy bank may simply send us a nightly file of transactions in whatever format they already use. The instinct may be to build for the most capable bank in the room. But the reality is the opposite. A network&#x27;s reach is defined by who can join it, not who leads it. So you build for the participant with the most constraints because their limitations define how wide the network can grow</p>
+<p>In the Suite, each enrolled account gets a live on-chain twin kept in sync with the bank&#x27;s existing core, plugged into the settlement rails and compliance checks it already runs. A bank joins on what it already has. It connects once, then settles with any counterparty on any network as they come online. The cost falls out of that naturally: no migration to fund, no per-counterparty integration to staff, fewer intermediaries taking a slice of the pie.</p>
+<p>That&#x27;s why &quot;you&#x27;ll be faster&quot; was never the pitch that moves an institution. The one that does is &quot;you can join without changing what you run, and reach the whole system once you have&quot;. Ask a participant to adopt new technology to get in, and you&#x27;ve rebuilt the very barrier you were supposed to remove.</p>
+<p>None of this is new. Visa grew because banks could license into something that already worked instead of each building their own. The networks that win are the ones existing participants can join without re-tooling. That&#x27;s the bet at Cosmos: interoperable infrastructure that runs on what an institution already has. Onboard people on their own terms, and the network grows. Make them adopt something new first, and it won&#x27;t. Choose carefully!</p>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../cosmos-labs-mintscan-and-team/"><img src="../art/3b16789972893eb1.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>Cosmos Labs Acquires Mintscan and Team to Expand Ecosystem Development</b></span></a>
+    <a class="back" href="../#ask-banks-to-connect-not-to-change">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/ask-banks-to-connect-not-to-change" target="_blank" rel="noopener noreferrer">cosmos.network/blog/ask-banks-to-connect-not-to-change</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

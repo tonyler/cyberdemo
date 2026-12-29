@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Before You Stock the Shelf: Where Controls Belong in Tokenized Banking</title>
+<meta name="description" content="Coinbax Founder and CEO Peter Glyman explains why tokenized banking needs controls at the transaction level and what banks should consider as they adopt stablecoins and tokenized deposits.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Before You Stock the Shelf: Where Controls Belong in Tokenized Banking">
+<meta property="og:description" content="Coinbax Founder and CEO Peter Glyman explains why tokenized banking needs controls at the transaction level and what banks should consider as they adopt stablecoins and tokenized deposits.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/c19be9a3d24e4659.webp">
+<link rel="canonical" href="https://cosmos.network/blog/where-controls-belong-in-tokenized-banking">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#where-controls-belong-in-tokenized-banking" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="c19be9a3d24e4659.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/c19be9a3d24e4659.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2026-09-30">30 Sep 2026</time></p>
+      <h1>Before You Stock the Shelf</h1>
+      <p class="more">Where Controls Belong in Tokenized Banking</p>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p>Tokenized money is leaving the pilot stage. Stablecoins are settling real commercial payments, funds are moving on-chain, and banks are standing up tokenized deposits. According to Fireblocks analysis highlighted in a <a href="../cosmos-partner-network-accelerates-digital-asset-initiatives/">recent Cosmos article</a> only 3.4% of the world&#x27;s 290 largest banks had live tokenized deposit capabilities as of mid-2026, a share expected to reach about 21% a year later.</p>
+<p>I&#x27;ve been making the case to bankers that this is a product opportunity. The bank that builds the rail is building a shelf, and the shelf fills up with things banks can&#x27;t offer today. A treasury account that sweeps into a tokenized fund intraday. A CD a commercial client can post as collateral in minutes.</p>
+<p>There&#x27;s a question that comes before any of that, and it&#x27;s the one bank risk teams ask me most. What happens when a payment goes wrong?</p>
+<p>Every rail banks use today has an answer. ACH has returns. A wire can be recalled. FedNow has a request for return. On-chain money moves around the clock and settles in seconds, and on most networks there&#x27;s no way back. Before a bank stocks the shelf, it needs to know where the controls live.</p>
+<h2>Stablecoins need controls inside the transaction</h2>
+<p>Stablecoins are where most banks will start, and they can run on both permissioned and permissionless chains. In permissionless environments, anyone can hold a wallet and anyone can receive a payment. That openness is why stablecoins move so easily between exchanges, fintechs, and businesses. It&#x27;s also why the risk looks different from anything a bank runs today.</p>
+<p>On a permissionless chain, the bank often doesn&#x27;t know who&#x27;s on the other end, and once a transfer settles, it&#x27;s final. A mistyped address, a spoofed invoice, or a payment to a sanctioned wallet can&#x27;t be pulled back. An issuer can freeze tokens in some cases, but a freeze is a blunt tool. It&#x27;s centralized, it&#x27;s slow, and it won&#x27;t help a bank resolve an ordinary dispute with its own customer.</p>
+<p>The instinct is to fix this at the chain. Permission the network, add allowlists, and let the protocol decide who can transact. I think that&#x27;s the wrong answer. It sacrifices the openness that makes stablecoins useful and asks the base layer to make compliance decisions it was never built to make.</p>
+<p>Controls belong at the point of regulated contact. That means, within the transaction, it&#x27;s enforced by the bank or fintech that&#x27;s accountable for it. Reversibility is the clearest example. With a time-delay escrow, funds sit in a smart contract for a short window before they can be released. If something is wrong, the payment can be recalled before it settles. The chain stays open, and the bank gets the same recall path it already has on every other rail.</p>
+<h2>What building it taught us</h2>
+<p>We&#x27;ve had these controls in the market since July, and a few lessons surprised us.</p>
+<p>Verification comes first. Most bad payments are wrong before they&#x27;re sent, so the cheapest control is confirming the receiver. Screening has to happen before release, because after settlement there&#x27;s nothing left to stop. Release conditions need to be explicit and programmable, whether that&#x27;s a time window, a second approval, or a confirmation from the receiving party. Multi-party confirmation mattered more than we expected. Businesses want two people to sign off on a large payment, the same way they do with wires today.</p>
+<p>The biggest lesson was about who decides. When an inbound payment is flagged, the bank chooses whether to hold it for review or return it to the sender, under its own procedures. Coinbax’s job is to make both paths possible and auditable. The regulated party stays in charge of the outcome.</p>
+<p>I&#x27;ve spent two decades selling to banks and credit unions and partnering with the companies that serve them. That experience is how our team at Coinbax knows how banks buy. They adopt something new when the controls they already expect come with it. Treat the regulated party as your primary user and the adoption conversation gets a lot shorter.</p>
+<h2>Tokenized deposits change the job</h2>
+<p>Tokenized deposits work differently, and the difference matters for how banks plan.</p>
+<p>A tokenized deposit is a bank liability recorded on a programmable ledger. It usually runs on a network where every participant is known. The bank onboarded the customer, and the counterparties are other members of the network. The issuing bank keeps authority over its own ledger and can correct errors under the account agreements it already has.</p>
+<p>That means the network absorbs some of the risk that controls have to carry on a permissionless chain. Not all of it. Authorized push payment fraud still happens when the customer is real, and the instruction is real. Money still has to cross into stablecoins and public chains when customers want it there, and those edges need the same controls. Inside the network, though, the job of the controls layer changes. It moves from protecting the payment to programming it.</p>
+<p>This is where the shelf fills up. A treasury account that sweeps into a tokenized fund in the morning and back before close. A CD a commercial client posts as collateral in minutes. A real estate closing where funds release when the title company confirms. A supplier payment that settles when the goods are received. Each one is a product, and each one earns fee income banks don&#x27;t earn today.</p>
+<p>The same engine that screens and holds a stablecoin payment runs these conditions. A bank shouldn&#x27;t need one system for risk on public chains and another for products on its own network.</p>
+<h2>Why the foundation matters</h2>
+<p>None of this works if the ledger underneath forces a bank to choose between openness and control.</p>
+<p>Cosmos is built on the idea that a network can set its own rules and still connect to everyone else. A bank, or a group of banks, can run a network with known participants and its own governance, then connect outward when money needs to move. The ledger stays neutral, and the rules live with the institution that&#x27;s accountable for them.</p>
+<p>That&#x27;s the same principle we built our controls on. Keep the base layer neutral and put accountability in the transaction. It&#x27;s why we joined the <a href="https://www.prnewswire.com/news-releases/cosmos-launches-partner-network-to-help-financial-institutions-accelerate-tokenization-and-digital-assets-initiatives-302873087.html" target="_blank" rel="noopener noreferrer">Cosmos Partner Network</a> when it launched in September, alongside the custody, compliance, and infrastructure providers banks need to accelerate their tokenized deposits and digital asset initiatives. The Cosmos Tokenization Suite gives banks the ledger and issuance technology. Our role in the network is the controls layer that lets a bank put real products on it.</p>
+<h2>Stablecoins now, tokenized deposits next</h2>
+<p>Bankers ask me whether they should start with stablecoins or tokenized deposits. The answer is both, in that order.</p>
+<p>Start with stablecoins now. Customers already hold them, and a bank that can&#x27;t accept them is losing deposits it will never see leave. Put reversibility and screening inside the transaction from day one, because on a permissionless chain that&#x27;s where the risk lives.</p>
+<p>Then build toward tokenized deposits knowing the job changes. The network carries more of the risk, and the controls do more of the work of building products.</p>
+<p>When banks ask me when they need to start, I point them to the regulatory calendar. The GENIUS Act takes effect in January 2027, and bank implementations take six to nine months. The architecture decisions are being made now.</p>
+<p>The tools to build something new are available today. The ledger is ready, the partners are ready, and the controls that make it safe are already in the market. The banks that move first will decide what these rails become. Build the shelf, put the controls underneath it, and stock it with something your customers have never been able to get from a bank.</p>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../high-yield-corporate-checking-through-tokenization/"><img src="../art/e8ea33b6fe2709ec.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>How Offering High-Yield Corporate Checking Through…</b></span></a>
+    <a class="back" href="../#where-controls-belong-in-tokenized-banking">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/where-controls-belong-in-tokenized-banking" target="_blank" rel="noopener noreferrer">cosmos.network/blog/where-controls-belong-in-tokenized-banking</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

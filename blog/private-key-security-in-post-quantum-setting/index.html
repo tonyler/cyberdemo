@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Private key security for digital asset custody in a post-quantum setting</title>
+<meta name="description" content="Explore how quantum computing threatens private key security in digital asset custody and what financial institutions need to prepare for post-quantum risks.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Private key security for digital asset custody in a post-quantum setting">
+<meta property="og:description" content="Explore how quantum computing threatens private key security in digital asset custody and what financial institutions need to prepare for post-quantum risks.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/e12d6b5db977f5a3.webp">
+<link rel="canonical" href="https://cosmos.network/blog/private-key-security-in-post-quantum-setting">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#private-key-security-in-post-quantum-setting" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="e12d6b5db977f5a3.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/e12d6b5db977f5a3.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2026-11-12">12 Nov 2026</time></p>
+      <h1>Private key security for digital asset custody in a post-quantum setting</h1>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p>Transactions on digital ledgers are authorized through digital signatures, making private key security a critical component of digital asset custody. For banks and financial institutions building custody, tokenization and settlement services, the cryptography protecting these keys faces a threat it was never designed to withstand.</p>
+<h2>The state of affairs today</h2>
+<p>The timeline for post-quantum readiness shifted significantly in 2026. In March, <a href="https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf" target="_blank" rel="noopener noreferrer">Google Quantum AI estimated</a> that the cryptography securing Bitcoin and Ethereum could be broken with roughly twenty times fewer qubits than previously thought. <a href="https://home.treasury.gov/system/files/136/G7-CEG-Quantum-Roadmap.pdf" target="_blank" rel="noopener noreferrer">In January, the G7 Cyber Expert Group outlined a roadmap</a> for financial institutions to transition to post-quantum cryptography by 2035, with critical systems potentially moving as early as 2030.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/b5019247090477c54a5d0c43ce5baab5e11b559c-1292x824.png" target="_blank" rel="noopener noreferrer"><img src="../pics/b5019247090477c5.webp" width="1292" height="824" alt="Private key security in post quantum setting" loading="lazy" decoding="async"></a></figure>
+<p>Regulatory guidance is also establishing timelines for this transition. <a href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank" rel="noopener noreferrer">NIST</a> will deprecate today&#x27;s elliptic-curve cryptography in 2030 and disallow it in 2035. Switzerland&#x27;s <a href="https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20260709-finma-aufsichtsmitteilung-05-2026.pdf?sc_lang=en&amp;hash=0C6FDB12F5427E073560E67D88CCEB96" target="_blank" rel="noopener noreferrer">FINMA</a> expects every institution it supervises to have a board-approved post-quantum roadmap by mid-2027. With these timelines approaching, continued reliance on vulnerable cryptographic systems presents long-term security and compliance concerns.</p>
+<p>Large institutions can take ten to fifteen years to retire a cryptographic dependency. That means custody infrastructure deployed today may still be running when a capable quantum computer arrives.</p>
+<h2>The problem</h2>
+<p>Quantum risk is often summed up as &quot;harvest now, decrypt later&quot;, where data recorded today could be decrypted once sufficiently powerful quantum computers become available. However, for digital asset custody, another critical risk is signature forgery. A future quantum computer could potentially derive private keys from exposed public keys, allowing attackers to authorize transactions without breaching the custody system or gaining insider access.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/a2b63eba9b68998a9736ed2518a906fa1f84e513-2048x927.png" target="_blank" rel="noopener noreferrer"><img src="../pics/a2b63eba9b68998a.webp" width="2048" height="927" alt="Private key security in post quantum setting" loading="lazy" decoding="async"></a></figure>
+<p>Because the same signing infrastructure increasingly serves custody, tokenized deposits, treasury and collateral, one weakness quickly becomes a shared one with ever increasing value of assets depending on it for security.</p>
+<p>The lack of industry consensus on the path toward post-quantum security adds further complexity, as different digital ledgers and settlement systems may adopt different cryptographic approaches.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/c55712b98a2af2ea6359b1b1d5fdfc9aa9e3d365-2048x953.png" target="_blank" rel="noopener noreferrer"><img src="../pics/c55712b98a2af2ea.webp" width="2048" height="953" alt="Private key security in post quantum setting" loading="lazy" decoding="async"></a></figure>
+<p>For institutions building custody infrastructure, the challenge is to address three requirements simultaneously: ensuring signatures remain secure against quantum attacks, preventing any single person or device from moving funds and continuing to support every ecosystem with which their customers wish to transact.</p>
+<h2>The solution</h2>
+<p>As cryptographic standards evolve, banks and financial institutions need infrastructure that can adapt to new security requirements. <strong>Cryptographic Agility</strong> allows financial institutions to update their security mechanisms as new standards and threats emerge. This need to adapt quickly is further amplified by <a href="https://www.crowdstrike.com/en-us/cybersecurity-101/cyberattacks/ai-powered-cyberattacks/" target="_blank" rel="noopener noreferrer">the AI-orchestrated attacks</a> that expose vulnerabilities in existing systems.</p>
+<p>Silence Laboratories has demonstrated cryptographic agility in key management across three areas: Post-Quantum (PQ) Signature schemes, flexible configurations, and modularity.</p>
+<p>Silence is at the forefront of scalable and future proof custody infrastructure, supporting current ECDSA and EdDSA keys. Additionally, we have also demonstrated<a href="https://silencelaboratories.com/blog/pq-signatures-mpc-friendliness-and-necessary-endeavors" target="_blank" rel="noopener noreferrer"> PQ signing in production with BitGo</a> using our ML-DSA libraries.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/e21059951b97784ea071f26b2efb803bb573aad3-2048x486.png" target="_blank" rel="noopener noreferrer"><img src="../pics/e21059951b97784e.webp" width="2048" height="486" alt="Private key security in post quantum setting" loading="lazy" decoding="async"></a></figure>
+<p>Solutions supporting other NIST-approved PQ signature schemes, solutions are already in the testing phase and will be launched in planned production releases. This positions Silence to continue developing and optimizing post-quantum custody infrastructure as cryptographic standards evolve.</p>
+<p>Banks can choose configurations based on their operational and security requirements, from multi-HSM solutions protecting key high value accounts to fully embedded cloud-based Trusted Execution Environment (TEE) key management for fast performance applications such as payments and high frequency trading.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/a419cd419fa775f917e940238e178dc8a538823b-2048x609.png" target="_blank" rel="noopener noreferrer"><img src="../pics/a419cd419fa775f9.webp" width="2048" height="609" alt="Private key security in post quantum setting" loading="lazy" decoding="async"></a></figure>
+<p>Lastly, the modularity of the Silence stack enables banks to choose to use their own governance, reporting, compliance and/or risk engines. With each block acting as its own lego piece.</p>
+<p>Silence Laboratories is part of the <a href="https://cosmos.network/partners" target="_blank" rel="noopener noreferrer">Cosmos Partner Network</a>, which brings together specialized firms to help financial institutions accelerate their tokenization and digital asset initiatives. For institutions prioritizing security, Cosmos provides production-proven digital ledger infrastructure, with 10 years of production resilience, supporting more than 200 digital ledgers globally.</p>
+<p>Building on this foundation, the recent <a href="../post-quantum-ledger-security-20261/">Cosmos Ledger Security 2026.1</a> release introduced the first native post-quantum secure key option to the Cosmos stack. The release supports ML-DSA signatures for both user accounts and consensus signing, alongside remote signing through hardware security modules (HSMs) and key management services (KMS).</p>
+<p>These capabilities allow institutions to build new digital ledgers with post-quantum security in mind or progressively migrate existing networks. Silence Laboratories complements this infrastructure with its cryptographically agile custody stack, providing institutions with flexible key management configurations and controls.</p>
+<p>Together, Cosmos and Silence Laboratories bring complementary capabilities to institutional digital asset infrastructure: digital ledger technology with native post-quantum signature support, adaptable custody that keeps up with changing demands and flexibility to use current governance and risk management systems. This allows financial institutions to strengthen their security architecture while preparing for evolving cryptographic standards.</p>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../open-letter-to-the-financial-industry/"><img src="../art/1192030cdca7915d.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>An Open Letter to the Financial Industry on the Future of…</b></span></a>
+    <a class="back" href="../#private-key-security-in-post-quantum-setting">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/private-key-security-in-post-quantum-setting" target="_blank" rel="noopener noreferrer">cosmos.network/blog/private-key-security-in-post-quantum-setting</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

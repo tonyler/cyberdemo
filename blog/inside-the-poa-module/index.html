@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inside the PoA Module: Permissioned Consensus Without Token Overhead</title>
+<meta name="description" content="Inside Cosmos PoA: permissioned, token-free consensus for regulated, enterprise, and consortium chains needing configurable, auditable validator control.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Inside the PoA Module: Permissioned Consensus Without Token Overhead">
+<meta property="og:description" content="Inside Cosmos PoA: permissioned, token-free consensus for regulated, enterprise, and consortium chains needing configurable, auditable validator control.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/bbdf8f7888ac2326.webp">
+<link rel="canonical" href="https://cosmos.network/blog/inside-the-poa-module">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#inside-the-poa-module" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="bbdf8f7888ac2326.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/bbdf8f7888ac2326.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2026-02-27">27 Feb 2026</time></p>
+      <h1>Inside the PoA Module</h1>
+      <p class="more">Permissioned Consensus Without Token Overhead</p>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p>Most Cosmos ledgers start with Proof-of-stake (PoS) consensus, and that’s still the right choice for many networks. But if you’re running a regulated environment, a consortia, or an enterprise network with known operators, PoS can create unnecessary overhead.</p>
+<p>That’s why we built the Proof-of-authority (PoA) module: a first-class, native governance option written and maintained by the team behind the Cosmos stack. While PoS systems use staked tokens to secure the network, a PoA ledger relies on a set of permissioned validators.</p>
+<p>This design comes with some unique advantages:</p>
+<ul><li>Network configurability: A configurable admin authority lets your selected administrator define operators and governance participants to satisfy security, compliance, and operational requirements.</li>
+<li>Token-free operation: Launch and govern a production network without the legal or operational complexity of creating or managing a native staking token.</li>
+<li>Future-proofed design: Move to other security models later to adapt to changing business needs, including to standard proof-of-stake with a token. Cosmos Labs can provide support when you are ready.</li>
+</ul>
+<p>In practice, PoA also improves operational control and auditability. Every validator-power change, key rotation, and governance action is executed through explicit, administrator-controlled on-chain messages, creating a clear history for internal security reviews and external compliance audits.</p>
+<h2>How it Works</h2>
+<p>Watch a demo on Youtube: <a href="https://youtu.be/XCvFOk79w1Q" target="_blank" rel="noopener noreferrer">https://youtu.be/XCvFOk79w1Q</a></p>
+<p>Before diving into PoA behavior, it helps to zoom out and look at how a Cosmos ledger is put together. The Cosmos SDK is basically a set of plug-in modules: one for accounts, one for balances, one for governance, and so on, all coordinated by the app runtime. The PoA module is a direct replacement for x/staking, which is used for PoS systems.</p>
+<p>In PoA, validators are managed by an administrator account. This could be any address, including the governance address, a multisignature wallet or even a smart contract.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/ff850d26b16757f13450c0597bc8e3cd0ee60ede-1295x1195.png" target="_blank" rel="noopener noreferrer"><img src="../pics/ff850d26b16757f1.webp" width="1295" height="1195" alt="Proof of Authority diagram" loading="lazy" decoding="async"></a></figure>
+<h2>Flow</h2>
+<p>At a high level, PoA runs with three deterministic flows: validator management, authority-weighted governance, and fee distribution.</p>
+<h3>1) Validator Management</h3>
+<p>Any account can register as a validator candidate, but candidates <a href="https://github.com/cosmos/cosmos-sdk/blob/a76f7279b4abe57fc13b9f8f2db8126666670bfe/enterprise/poa/x/poa/keeper/msg_server.go#L77-L115" target="_blank" rel="noopener noreferrer">start at power 0</a> and do not participate in consensus. An authorized admin updates the active set using <a href="https://github.com/cosmos/cosmos-sdk/blob/a76f7279b4abe57fc13b9f8f2db8126666670bfe/enterprise/poa/proto/cosmos/poa/v1/tx.proto#L53-L58" target="_blank" rel="noopener noreferrer">MsgUpdateValidators</a>, which can add, remove, replace, reweight, or rotate validator keys in a single transaction.</p>
+<p>At EndBlock, the module commits the updated validator set to <a href="https://github.com/cometbft/cometbft" target="_blank" rel="noopener noreferrer">CometBFT</a>. This makes set transitions atomic and predictable at block boundaries.</p>
+<ul><li>Set power &gt; 0: validator becomes active</li>
+<li>Set power = 0: validator is removed from consensus but remains on record for future reactivation</li>
+</ul>
+<h3>2) Governance by Validator Power</h3>
+<p>PoA governance is authority-weighted, not token-weighted. Only active validators (power &gt; 0) can submit proposals, deposit, and vote. <a href="https://github.com/cosmos/cosmos-sdk/blob/b8816f2ebf094a5d7ff141ba0a392e4d2eef75b1/enterprise/poa/x/poa/keeper/governance.go#L31" target="_blank" rel="noopener noreferrer">Tallying</a> weight directly to validator power, including weighted vote splits. This keeps governance aligned with the same authority model that secures consensus.</p>
+<h3>3) Fee Distribution via Checkpoints</h3>
+<p>Fees accumulate in <a href="https://github.com/cosmos/cosmos-sdk/blob/a76f7279b4abe57fc13b9f8f2db8126666670bfe/enterprise/poa/x/poa/keeper/distribution.go#L84-L103" target="_blank" rel="noopener noreferrer">fee_collector</a> and are allocated using <a href="https://github.com/cosmos/cosmos-sdk/blob/a76f7279b4abe57fc13b9f8f2db8126666670bfe/enterprise/poa/x/poa/keeper/distribution.go#L28-L31" target="_blank" rel="noopener noreferrer">checkpoint-based</a> accounting.</p>
+<p>Checkpoints are triggered when:</p>
+<ul><li>validator power changes, or</li>
+<li>a validator withdraws rewards</li>
+</ul>
+<p>This design avoids per-block distribution overhead while preserving fair rewards across validator set transitions.</p>
+<h2>Why it Matters</h2>
+<p>PoA gives teams explicit on-chain authority, fast validator-set updates, and predictable economics without requiring a staking token at launch. This reduces early operational risk by making validator and governance changes deterministic, auditable, and easy to map to compliance processes.</p>
+<p>And if business needs change, the PoA module keeps a clean upgrade path to PoS later, so networks can decentralize further without rewriting core application logic.</p>
+<h2>Get Started with Proof-of-Authority</h2>
+<p>Contact <a href="mailto:sales@cosmoslabs.io">sales@cosmoslabs.io</a> to learn more about how you can use the PoA module for your ledger.</p>
+<p>Further resources:</p>
+<ul><li>Technical docs: <a href="https://docs.cosmos.network/enterprise/components/poa/" target="_blank" rel="noopener noreferrer">PoA Documentation</a></li>
+<li>Source code: <a href="https://github.com/cosmos/cosmos-sdk/tree/main/enterprise/poa" target="_blank" rel="noopener noreferrer">Cosmos SDK PoA Module Source Code</a></li>
+</ul>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../connecting-modern-payments-networks-to-blockchain-with-cosmos/"><img src="../art/7195ed9bd2c74d62.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>Connecting Modern Payments Networks to Blockchain with Cosmos</b></span></a>
+    <a class="back" href="../#inside-the-poa-module">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/inside-the-poa-module" target="_blank" rel="noopener noreferrer">cosmos.network/blog/inside-the-poa-module</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

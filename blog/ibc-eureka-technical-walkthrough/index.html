@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IBC Eureka Technical Walkthrough</title>
+<meta name="description" content="A technical walkthrough of IBC Eureka, the interoperability solution that gives fast, affordable transfers between Ethereum and Cosmos">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="IBC Eureka Technical Walkthrough">
+<meta property="og:description" content="A technical walkthrough of IBC Eureka, the interoperability solution that gives fast, affordable transfers between Ethereum and Cosmos">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/bcaea5e657ff7ded.webp">
+<link rel="canonical" href="https://cosmos.network/blog/ibc-eureka-technical-walkthrough">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#ibc-eureka-technical-walkthrough" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="bcaea5e657ff7ded.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/bcaea5e657ff7ded.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2025-04-15">15 Apr 2025</time></p>
+      <h1>IBC Eureka Technical Walkthrough</h1>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p>Interoperability between blockchains is vital for user onboarding. This blog post covers how <a href="https://cosmos.network/ibc-eureka" target="_blank" rel="noopener noreferrer">IBC Eureka</a> works, the new onboarding solution for Cosmos chains that provides a fast and cheap solution to connect to Ethereum with more rollups and domains to be added in the future.</p>
+<p>TL;DR:</p>
+<ul><li><strong>IBC Eureka simplifies cross-chain communication between Cosmos and Ethereum</strong> by reducing infrastructure overhead, improving usability, and enabling seamless token transfers and onboarding.</li>
+<li><strong>Built on IBC v2, Skip:Go, and the Cosmos Hub</strong>, Eureka leverages secure light clients, efficient relaying, and smart contracts to deliver fast and affordable bridging, with support for one-click routes between Cosmos and Ethereum.</li>
+<li><strong>The Cosmos Hub acts as a powerful entry point</strong> into the interchain ecosystem. It offers benefits like reduced maintenance, lower costs via batching, and compatibility with existing IBC infrastructure, though it is not mandatory for integration.</li>
+</ul>
+<h2>Why IBC Eureka?</h2>
+<p>Cosmos stands for sovereignty and flexibility. If you can imagine the application, you can build it: it is not a case of if, but how. These values lead to projects carving out a niche, especially application-specific blockchains. These chains come with ‘out of the box’ interoperability that only requires trust between the chains that want to communicate: tokens, data, and information can move freely. However, IBC Classic has limited extensibility and has a large infrastructure overhead. The pace of expansion of the IBC network could not meet the demands of its users, and third-party bridge integrations were required to reach these domains.</p>
+<p>IBC Eureka provides Cosmos blockchains with an onboarding and interoperability solution that removes the limitations of the pre-Eureka era. It reduces infrastructure overhead and the complex usability of knowing which channel takes you to which chain or dropped packets. Instead, chains can focus on their own niche and realise their ambitions as application-specific blockchains. The first connection is to Ethereum; more chains and L2s will be added in the near future.</p>
+<h2>How IBC Eureka Works: A Technical Explanation of the Product</h2>
+<p>IBC Eureka is composed of 3 elements: IBC v2, Skip Go, and the Cosmos Hub. This combination plays to the strength of each component to offer a secure, fast and affordable onboarding experience between Cosmos and Ethereum.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/1fdeda0081398e98ca55b8d411e3f309b0105b26-720x405.webp" target="_blank" rel="noopener noreferrer"><img src="../pics/1fdeda0081398e98.webp" width="720" height="405" alt="How IBC Eureka Works" loading="lazy" decoding="async"></a><figcaption>Overview of transaction lifecycle with IBC Eureka</figcaption>
+</figure>
+<h3>IBC v2</h3>
+<p><a href="https://ibcprotocol.dev/how-ibc-works" target="_blank" rel="noopener noreferrer">IBC v2</a> is the iteration of the IBC protocol that removes the shortcomings of IBC Classic. It builds upon light client security, extensibility, and application composability whilst removing complexity. The Go and Solidity deployments provide the means to bridge tokens between Cosmos and Ethereum through the implementation of token transfer (ICS20) in each domain.</p>
+<p>The connection is underpinned by light clients, the gold standard in cross-chain communication, which enables communication through trusting the underlying blockchains. An Ethereum light client as a CosmWasm contract is deployed on the Cosmos Hub using the <a href="https://ibc.cosmos.network/main/ibc/light-clients/wasm/overview/" target="_blank" rel="noopener noreferrer">08-wasm client</a>, and <a href="https://www.succinct.xyz/" target="_blank" rel="noopener noreferrer">Succinct’s</a> SP1 zkVM is used to run a tendermint-rs light client of the Cosmos Hub with proofs posted to Ethereum, which enables cost-effective light client verification.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/b1a94d2bd5a863384051890ecd9dbd0d7f9b54c2-720x405.webp" target="_blank" rel="noopener noreferrer"><img src="../pics/b1a94d2bd5a86338.webp" width="720" height="405" alt="SP1 Proof Flow" loading="lazy" decoding="async"></a><figcaption>The lifecycle of a proof with SP1 for verifying the consensus of a Cosmos Chain on Ethereum.</figcaption>
+</figure>
+<p>To learn more about IBC v2, check out this <a href="https://ibcprotocol.dev/blog/ibc-v2-announcement" target="_blank" rel="noopener noreferrer">introductory blog post</a>, or for a deeper understanding, read <a href="https://github.com/cosmos/ibc/tree/main/spec/IBC_V2" target="_blank" rel="noopener noreferrer">the protocol specification</a>.</p>
+<h3>Skip:Go</h3>
+<p><a href="https://docs.skip.build/go/general/getting-started" target="_blank" rel="noopener noreferrer">Skip:Go</a> combines an API, on-chain smart contracts, smart relay, and Go Fast, the solver network, to handle transaction generation and execution for users. It is the interface that users will interact with to use IBC Eureka.</p>
+<p>The smart relay, which has been used for CTTP relaying, has been adapted to work with IBC v2. As gas is significantly more expensive on Ethereum than Cosmos chains, it would be untenable to use the existing relayer approach, where off-chain agreements are made with specific operators. Instead, end users pay a relay fee to cover the gas costs on the destination chain.</p>
+<p>The Skip:Go contracts handle relay fees. On Ethereum, there is a specific IBC Eureka handler contract that wraps the IBC v2 contracts and calls into token transfer once relay payment has been made. On the Cosmos Hub, the <a href="https://ibc.cosmos.network/main/middleware/callbacks/overview/" target="_blank" rel="noopener noreferrer">callbacks middleware</a> is used to create a new IBC packet on receiving a packet from Ethereum, to send on to the final destination using the existing IBC Classic network. The reverse direction mirrors the flow. Fee payments are taken in the token being transferred. For example, if ATOM is being sent from the Hub to Ethereum, ATOM is deposited into the Cosmos Hub Eureka contract to cover the gas fees on Ethereum paid by the smart relayer.</p>
+<p>The API provides endpoints to generate the transaction format needed to use Eureka and the ability to track the status of the transaction through its lifecycle. For example, a user may want to bridge SolvBTC from Ethereum to Babylon, which would require an IBC v2 transaction combined with an IBC classic transaction. Using the Skip:Go contracts, this route is possible with a single signature for the user.</p>
+<p>Ethereum finality takes between 15–20 minutes. For users that do not want to wait this long, they can benefit from the <a href="https://x.com/SkipProtocol/status/1861459063223251155" target="_blank" rel="noopener noreferrer">Go Fast solver network</a>. As long as there is liquidity for the asset to swap into within the Cosmos ecosystem in an integrated DEX, users can receive their assets in 30 seconds or less.</p>
+<p><strong>Cosmos Hub</strong></p>
+<p>Cosmos Hub was the first chain in Cosmos, and today, it has over <a href="https://mapofzones.com/zones/cosmoshub-4/peers?columnKey=ibcVolume&amp;period=24h" target="_blank" rel="noopener noreferrer">74 connected chains</a>, <a href="https://www.coingecko.com/en/coins/cosmos-hub" target="_blank" rel="noopener noreferrer">hundreds of centralised exchange integrations</a>, and it is validated by the top infrastructure providers. It provides an entry point to access Ethereum initially, with many more networks added in the future.</p>
+<p>There are many benefits to routing through the Hub, these include:</p>
+<ul><li>An integrator needs to maintain a single IBC connection to the Cosmos Hub for all of their onboarding needs to be met.</li>
+<li>There is no overhead of maintaining multiple relayers.</li>
+<li>It avoids having to deal with client expiry for less active connections as all traffic is aggregated.</li>
+<li>There is a cost-benefit to end users, as packet batching reduces the cost of going into Ethereum.</li>
+<li>Chains do not have to perform a chain upgrade to access IBC Eureka, as IBC Classic is backward compatible with every version of ibc-go.</li>
+</ul>
+<p>Note that there is no requirement to route through the Cosmos Hub, but as more bridges are onboarded, particularly with chains that do not have light client support, it is only possible to access attestation services through the Hub. This means future access to rollups, such as Base or Arbitrum.</p>
+<h2>How to benefit from IBC Eureka and Integrate It</h2>
+<p>If you are interested in using IBC Eureka, take a look <a href="https://docs.skip.build/go/eureka/eureka-overview" target="_blank" rel="noopener noreferrer">at our documentation</a> and <a href="https://cosmos.network/interest-form" target="_blank" rel="noopener noreferrer">get in touch with us via this interest form</a>. Try out asset transfers between Ethereum and Cosmos chains, such as Babylon or Seda at <a href="https://go.cosmos.network/" target="_blank" rel="noopener noreferrer">go.cosmos.network</a>.</p>
+<hr>
+<p><strong>About Interchain Labs:</strong></p>
+<p>Interchain Labs is the development and growth team for Cosmos, a decentralized network of independent, scalable, sustainable, and interoperable blockchains. Cosmos is one of the largest blockchain ecosystems, with over 250 apps and services and over $41 billion USD market cap. Interchain Labs leads development for the Cosmos Hub, Cosmos ecosystem, and Interchain Stack — a software suite for building blockchains. Interchain Labs strives to build a more free and fair internet with the Cosmos platform at the core. For further information, visit <a href="https://interchain.io/" target="_blank" rel="noopener noreferrer">https://interchain.io/.</a></p>
+<p>(A version of this post originally appeared on the Cosmos Community Blog on Medium.)</p>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../q1-2025-roadmap-update-for-the-cosmos-stack/"><img src="../art/14f2c3d0eb9f026d.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>Q1 2025 Roadmap Update for the Cosmos Stack</b></span></a>
+    <a class="back" href="../#ibc-eureka-technical-walkthrough">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/ibc-eureka-technical-walkthrough" target="_blank" rel="noopener noreferrer">cosmos.network/blog/ibc-eureka-technical-walkthrough</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

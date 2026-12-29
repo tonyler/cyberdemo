@@ -6,7 +6,6 @@
       "slug": "cosmos-2026-year-in-review",
       "title": "Cosmos 2026 Year in Review: Milestones in Bank Tokenization, Interoperability and Digital Ledger Infrastructure",
       "date": "2026-12-23",
-      "topic": "Company News",
       "text": "A year of building, growing, and collaborating. Discover the people, partnerships and technological achievements that shaped Cosmos in 2026.",
       "image": "64c7a8cc687385bd00260d00df31f268143df083-2800x1500.jpg"
     },
@@ -14,7 +13,6 @@
       "slug": "preparing-cosmos-stack-for-post-quantum-keys",
       "title": "Preparing the Cosmos Stack for Post-Quantum Keys",
       "date": "2026-12-21",
-      "topic": "Technical",
       "text": "Cosmos Labs will support one set of Cosmos stack versions at a time, starting with our post-quantum release in Q1 2027.",
       "image": "dda4e090b323a3c30430f3321be89c3221375bd3-2800x1500.jpg"
     },
@@ -22,7 +20,6 @@
       "slug": "digital-asset-custody-institutional-tokenization",
       "title": "Digital Asset Custody and the Road to Institutional Tokenization",
       "date": "2026-12-17",
-      "topic": "Thought Leadership",
       "text": "Cosmos and Balance discuss institutional digital asset custody, cybersecurity, tokenization, and digital asset adoption across the US and Canadian markets.",
       "image": "40e831bfda4b580f67e29072cf96254fed53ebd6-1920x1080.png"
     },
@@ -30,7 +27,6 @@
       "slug": "banks-can-navigate-ai-induced-cryptography-panic",
       "title": "How Banks Can Navigate the AI-Induced Cryptography Panic",
       "date": "2026-12-16",
-      "topic": "Technical",
       "text": "Barry Plunkett, Co-CEO of Cosmos, shares how banks can respond to AI-driven cryptographic threats and prepare for the transition to post-quantum cryptography.",
       "image": "f86562555404f9bb2d494ecdbbb816bdd008d8f8-2800x1500.jpg"
     },
@@ -38,7 +34,6 @@
       "slug": "post-quantum-readiness-cosmos-stack",
       "title": "Post-quantum readiness for the Cosmos Stack",
       "date": "2026-12-11",
-      "topic": "Technical",
       "text": "The Cosmos team has been preparing the Cosmos stack for post-quantum cryptography in response to the needs of financial institutions.",
       "image": "3318bc96d8fb0152473c9321329e25b9a9009a2e-1920x1080.png"
     },
@@ -46,7 +41,6 @@
       "slug": "value-of-tokenized-deposits-matera-podcast",
       "title": "Exploring the Business Value of Tokenized Deposits on Matera’s Blockchain for Bankers Podcast",
       "date": "2026-12-10",
-      "topic": "Thought Leadership",
       "text": "Watch Matera’s Blockchain for Bankers episode featuring Cosmos CCO Eran Barak on the benefits of tokenized deposits, practical use cases, and adoption strategies.",
       "image": "59971d6430d959e7bf75520063f94288502c4a10-1864x1200.jpg"
     },
@@ -54,7 +48,6 @@
       "slug": "deprecating-permissionless-cosmwasm-contract-upload",
       "title": "Deprecating Permissionless CosmWasm Contract Upload",
       "date": "2026-12-07",
-      "topic": "Technical",
       "text": "Learn why permissionless CosmWasm contract uploads are being deprecated, what chain operators need to do, and how the bug bounty scope changes.",
       "image": "7380c2a2e60cb2b8effb96b3746e3a6680a07eb8-1864x1200.jpg"
     },
@@ -62,7 +55,6 @@
       "slug": "cosmos-tokenization-suite-listed-with-fiserv-jack-henry",
       "title": "Cosmos Tokenization Suite Now Listed with Fiserv and Jack Henry",
       "date": "2026-11-26",
-      "topic": "Company News",
       "text": "Banks can access the Cosmos Tokenization Suite through Fiserv AppMarket and Jack Henry's Fintech Integration Network.",
       "image": "6ef2f1bf61c38715579beb1ec72aa0f2a94f7c3d-1920x1080.png"
     },
@@ -70,7 +62,6 @@
       "slug": "cosmos-swift-ledger-connectivity",
       "title": "Cosmos Provides Connectivity to Swift's Ledger for 24/7 Cross-Border Payments",
       "date": "2026-11-25",
-      "topic": "Company News",
       "text": "Cosmos provides connectivity to help banks participate in Swift's ledger for 24/7 cross-border payments using tokenized deposits.",
       "image": "f9bcaff069018d2f3345172417c3412090504a10-1920x1080.png"
     },
@@ -78,7 +69,6 @@
       "slug": "cdbcs-new-mou-cosmos-peersyst-honduras",
       "title": "Honduras Begins Exploring a Digital Currency with Cosmos Labs and Peersyst",
       "date": "2026-11-16",
-      "topic": "Company News",
       "text": "A new MOU with the Central Bank of Honduras brings Cosmos Labs and Peersyst in to explore what a digital currency system for instant and cross-border payments, and a potential CBDC could look like for LatAm.",
       "image": "92715d9dbf28511161ebc64ea421f365cdaf643a-1920x1080.png"
     },
@@ -86,7 +76,6 @@
       "slug": "mdbc-nuevo-memorando-cosmos-peersyst-honduras",
       "title": "Honduras Comienza a Explorar una Moneda Digital junto a Cosmos Labs y Peersyst",
       "date": "2026-11-16",
-      "topic": "Company News",
       "text": "Un nuevo memorando de entendimiento con el Banco Central de Honduras reúne a Cosmos Labs y Peersyst para explorar cómo podrían desarrollarse sistemas de moneda digital para pagos instantáneos y transfronterizos, y una potencial MDBC en América Latina.",
       "image": "7363e4eeeb184ff49e65e0cc91d351cad870360b-1920x1080.png"
     },
@@ -94,7 +83,6 @@
       "slug": "advancing-open-interoperability",
       "title": "Advancing Open Interoperability Through IBC's Contribution to LF Decentralized Trust",
       "date": "2026-11-13",
-      "topic": "Company News",
       "text": "The Inter-Blockchain Communication protocol (IBC) is joining LF Decentralized Trust, bringing an established interoperability protocol and developer community into a neutral home for open collaboration.",
       "image": "cabe4e7a82ef5f5cbbb0798a2668ce5ec1f6fcdc-1920x1080.jpg"
     },
@@ -102,7 +90,6 @@
       "slug": "private-key-security-in-post-quantum-setting",
       "title": "Private key security for digital asset custody in a post-quantum setting",
       "date": "2026-11-12",
-      "topic": "Thought Leadership",
       "text": "Explore how quantum computing threatens private key security in digital asset custody and what financial institutions need to prepare for post-quantum risks.",
       "image": "e12d6b5db977f5a38f8e0b8a9513814c3eee1d58-1920x1080.png"
     },
@@ -110,7 +97,6 @@
       "slug": "open-letter-to-the-financial-industry",
       "title": "An Open Letter to the Financial Industry on the Future of Interoperability",
       "date": "2026-11-09",
-      "topic": "Company News",
       "text": "Barry Plunkett, Co-CEO of Cosmos, and Jun Kimura, CTO of Datachain, share their vision for open interoperability and a globally connected financial system.",
       "image": "1192030cdca7915da58603819a1732bcf2fb7363-1920x1080.jpg"
     },
@@ -118,7 +104,6 @@
       "slug": "ibc-joining-lf-decentralized-trust",
       "title": "IBC is becoming an LF Decentralized Trust Project",
       "date": "2026-11-09",
-      "topic": "Company News",
       "text": "Explore the community behind IBC, why Cosmos is contributing it to LF Decentralized Trust, and what the transition means for its future.",
       "image": "16189121ccd430d4be0c3bb149080d9870d0dfde-1920x1080.png"
     },
@@ -126,7 +111,6 @@
       "slug": "cosmos-at-jack-henry-connect",
       "title": "Year one on the floor at Jack Henry Connect 2026",
       "date": "2026-10-28",
-      "topic": "Company News",
       "text": "Cosmos shares key takeaways from Jack Henry Connect 2026, exploring tokenized deposits, digital assets, and interoperability.",
       "image": "b7b98e376fd6c403fdd9c090c25ac812da6080e9-2800x1500.jpg"
     },
@@ -134,7 +118,6 @@
       "slug": "tokenized-deposits-and-interoperability",
       "title": "Tokenized Deposits and Interoperability in the Future of Banking",
       "date": "2026-10-20",
-      "topic": "Thought Leadership",
       "text": "Explore Cosmos's key takeaways from Sibos 2026, covering tokenized deposits, interoperability, digital asset networks, and the future of banking infrastructure.",
       "image": "6f208d3e3686ce78ad17bc362d2a9a6dda3b3d97-2800x1500.jpg"
     },
@@ -142,7 +125,6 @@
       "slug": "cosmos-security-update",
       "title": "Improved Security Processes for the Age of AI",
       "date": "2026-10-12",
-      "topic": "Technical",
       "text": "See how Cosmos is strengthening security across the Cosmos Stack with updated vulnerability patching, disclosure and KYC policies, alongside new ledger security features.",
       "image": "ff42025347ddb459ade7470f625510d6032555e2-2800x1500.jpg"
     },
@@ -150,7 +132,6 @@
       "slug": "post-quantum-ledger-security-20261",
       "title": "Post-Quantum Ledger Security 2026.1",
       "date": "2026-10-08",
-      "topic": "Technical",
       "text": "Cosmos released Ledger Security 2026.1 to bring the first native post-quantum secure key option to the Cosmos stack, along with other critical enterprise security features.",
       "image": "9e1849523410155af6e4814071b1445143a2177d-2800x1500.jpg"
     },
@@ -158,7 +139,6 @@
       "slug": "institutional-cybersecurity-evolving-with-digital-asset-infrastructure",
       "title": "How Institutional Cybersecurity Is Evolving with Digital Asset Infrastructure",
       "date": "2026-10-07",
-      "topic": "Thought Leadership",
       "text": "Cosmos and Hypernative explore how institutional cybersecurity is evolving as digital assets mature, and which security controls are becoming essential.",
       "image": "918d03ec54924907666911a0d17dfb46f8bee73c-2800x1500.png"
     },
@@ -166,7 +146,6 @@
       "slug": "where-controls-belong-in-tokenized-banking",
       "title": "Before You Stock the Shelf: Where Controls Belong in Tokenized Banking",
       "date": "2026-09-30",
-      "topic": "Thought Leadership",
       "text": "Coinbax Founder and CEO Peter Glyman explains why tokenized banking needs controls at the transaction level and what banks should consider as they adopt stablecoins and tokenized deposits.",
       "image": "c19be9a3d24e46594ad29eec1ce986792c25b226-2800x1500.png"
     },
@@ -174,7 +153,6 @@
       "slug": "high-yield-corporate-checking-through-tokenization",
       "title": "How Offering High-Yield Corporate Checking Through Tokenization Can Protect and Grow Corporate Deposit Accounts",
       "date": "2026-09-23",
-      "topic": "Use Case",
       "text": "Learn how the Cosmos Tokenization Suite enables high-yield corporate checking, helping banks retain deposits and earn a spread while clients keep liquidity.",
       "image": "e8ea33b6fe2709ecec4749ec8613f7d6eb59cb30-2800x1500.png"
     },
@@ -182,7 +160,6 @@
       "slug": "anseta-infrastructure-footprint-in-the-cosmos-ecosystem",
       "title": "Anseta’s Infrastructure Footprint in the Cosmos Ecosystem",
       "date": "2026-09-15",
-      "topic": "Thought Leadership",
       "text": "While many ecosystems opt for a single monolithic chain, Cosmos pioneered a radically different vision which is donned the \"Internet of Blockchains.\"",
       "image": "f70f755a616fe26bc751a7c0b24c3239f2ac910e-2800x1500.jpg"
     },
@@ -190,7 +167,6 @@
       "slug": "cosmos-partner-network-accelerates-digital-asset-initiatives",
       "title": "How the Cosmos Partner Network Accelerates Digital Asset Initiatives",
       "date": "2026-09-09",
-      "topic": "Company News",
       "text": "17 service providers help financial players accelerate tokenization and digital asset initiatives through the Cosmos Partner Network.",
       "image": "8c9632869f397643fb99e847ba41008952cc7d77-2800x1500.jpg"
     },
@@ -198,7 +174,6 @@
       "slug": "interoperability-will-decide-the-future-of-tokenized-deposits",
       "title": "Why Interoperability Will Decide the Future of Tokenized Deposits",
       "date": "2026-08-14",
-      "topic": "Thought Leadership",
       "text": "Learn why interoperability will decide whether tokenized deposits can move across banks and ledgers without creating new settlement and compliance risks.",
       "image": "1e3b5031b637ee7a634da087397e5f8e8a1a5f29-2800x1500.jpg"
     },
@@ -206,7 +181,6 @@
       "slug": "behind-the-comso-zeeve-partnership",
       "title": "Behind the Cosmos-Zeeve Partnership: Pairing Ledger Technology With Battle-Tested Operations",
       "date": "2026-08-06",
-      "topic": "Company News",
       "text": "Cosmos and Zeeve’s partnership gives financial institutions a production-ready path for deploying tokenized deposits and digital assets on proven blockchain infrastructure.",
       "image": "3d484d22ae0e445d14916a62a4313150d854fb99-2800x1500.jpg"
     },
@@ -214,7 +188,6 @@
       "slug": "interoperability-biggest-challenge-and-opportunity",
       "title": "Interoperability is the biggest challenge and opportunity in financial markets",
       "date": "2026-07-30",
-      "topic": "Thought Leadership",
       "text": "Barry Plunkett, Co-CEO of Cosmos, argues that solving interoperability, and keeping it neutral, will determine whether tokenization makes financial markets more efficient.",
       "image": "b809e2e97d2a07e643c473a6c0e05d8255a24566-2800x1500.jpg"
     },
@@ -222,7 +195,6 @@
       "slug": "cbweb3-central-bank-money-in-latin-america",
       "title": "CBWeb3 and the New Blueprint for Central Bank Money in Latin America",
       "date": "2026-07-29",
-      "topic": "Thought Leadership",
       "text": "Representatives from LNET Global, Cosmos, and Peersyst Technology discuss the CBWeb3 Initiative, a program that aims to build a regional blueprint for modernizing financial infrastructure.",
       "image": "082168163917793154e5055dc20b1f04d589277a-2800x1500.png"
     },
@@ -230,7 +202,6 @@
       "slug": "cbweb3-dinero-de-los-bancos-centrales-en-america-latina",
       "title": "CBWeb3 y el nuevo esquema para el dinero de los bancos centrales en América Latina",
       "date": "2026-07-29",
-      "topic": "Thought Leadership",
       "text": "Representantes de LNET Global, Cosmos y Peersyst Technology debaten sobre la iniciativa CBWeb3, un programa cuyo objetivo es elaborar un plan regional para modernizar la infraestructura financiera.",
       "image": "dd453a50474a87af23420d691d402dc9cbeb9e3b-2800x1500.png"
     },
@@ -238,7 +209,6 @@
       "slug": "cosmos-peersyst-lnet-se-asocian-en-cbweb3",
       "title": "Cosmos Labs, Peersyst y LNET se asocian en CBWeb3 para impulsar las finanzas tokenizadas transfronterizas en América Latina",
       "date": "2026-07-23",
-      "topic": "Company News",
       "text": "Cosmos Labs y Peersyst han firmado un memorando de entendimiento con LNET para colaborar en CBWeb3, una iniciativa financiada por el BID que explora la interoperabilidad en Latinoamerica.",
       "image": "115d0c9738f232359d4e0b772cb65ef4a45a5b40-2800x1500.jpg"
     },
@@ -246,7 +216,6 @@
       "slug": "cosmos-peersyst-lnet-partner-on-cbweb3",
       "title": "Cosmos Labs, Peersyst, and LNET Partner on CBWeb3 to Advance Cross-Border Tokenized Finance in Latin America",
       "date": "2026-07-23",
-      "topic": "Company News",
       "text": "Cosmos Labs and Peersyst have signed an MOU with LNET to collaborate on CBWeb3, an IDB-funded initiative exploring cross-ledger interoperability for digital money and tokenized assets across Latin America.",
       "image": "3f2ab8470b8a9a8621c9864933eaaf20a69f4cdc-2800x1500.jpg"
     },
@@ -254,7 +223,6 @@
       "slug": "interoperability-the-missing-layer-in-banks-digital-assets",
       "title": "Why Interoperability Is the Missing Layer in Banks' Digital Asset Stack",
       "date": "2026-07-22",
-      "topic": "Thought Leadership",
       "text": "Simona Negru, Content Marketing Manager at Cosmos, examines why interoperability is the infrastructure decision banks need to make now.",
       "image": "1d83a3b08bdb3840b1183a498e133911dad32e4e-2800x1500.jpg"
     },
@@ -262,7 +230,6 @@
       "slug": "interoperability-the-next-financial-layer",
       "title": "Interoperability will define the next financial layer",
       "date": "2026-07-17",
-      "topic": "Thought Leadership",
       "text": "Alex Johnson explains why the infrastructure decision institutions make today determines whether they can reach new networks and markets.",
       "image": "365e1d58be2c6bc6a2ce3b1dd717a3e2115dfa5e-2800x1500.png"
     },
@@ -270,7 +237,6 @@
       "slug": "cosmos-coinbax-on-adopting-digital-ledger-infrastructure",
       "title": "Cosmos and Coinbax on Adopting Digital Ledger Infrastructure Without Inheriting the Fraud, Irreversibility, and Risk of Digital Assets",
       "date": "2026-07-16",
-      "topic": "Thought Leadership",
       "text": "Ian Kane, Head of Partnerships at Cosmos, sits down with Peter Glyman, founder and CEO of Coinbax, to unpack how regulated institutions can adopt digital ledger infrastructure without taking on the fraud, irreversibility, and compliance risk.",
       "image": "060c99e51d3d447f3035fac5f69e63f7b2727f33-2800x1500.png"
     },
@@ -278,7 +244,6 @@
       "slug": "cosmos-recurre-peersyst-para-impulsar-infraestructura-contabilidad-digital",
       "title": "Cosmos recurre a Peersyst para impulsar la infraestructura de contabilidad digital en toda América Latina y España",
       "date": "2026-07-09",
-      "topic": "Company News",
       "text": "Cosmos se asocia con Peersyst para llevar la infraestructura de contabilidad digital a los bancos centrales, las instituciones financieras y los gobiernos de toda América Latina y España.",
       "image": "78d4abbb1816c57ebf90b7b6bfa84c6c1352899b-1920x1080.png"
     },
@@ -286,7 +251,6 @@
       "slug": "cosmos-taps-peersyst-to-power-digital-ledger-infrastructure",
       "title": "Cosmos Taps Peersyst to Power Digital Ledger Infrastructure Across Latin America and Spain",
       "date": "2026-07-09",
-      "topic": "Company News",
       "text": "Cosmos partners with Peersyst to bring digital ledger infrastructure to central banks, financial institutions, and governments across Latin America and Spain.",
       "image": "9a1a72983f3bb4a6821525fc365188c610435c6f-1920x1080.png"
     },
@@ -294,7 +258,6 @@
       "slug": "ibc-blockchain-tcp-internet",
       "title": "IBC is to blockchains what TCP/IP was to the internet",
       "date": "2026-07-03",
-      "topic": "Thought Leadership",
       "text": "IBC is an open standard for digital ledger interoperability. Cosmos's Staff Software Engineer Gjermund Garaba explains what that means for banks and financial institutions.",
       "image": "0cfa5f2c537fcf9364b77de8562e85c379cf730f-2800x1500.png"
     },
@@ -302,7 +265,6 @@
       "slug": "native-interoperability-a-bet-that-determines-your-relevance",
       "title": "Native Interoperability is the Bet that Determines Your Relevance in Ten Years",
       "date": "2026-07-02",
-      "topic": "Thought Leadership",
       "text": "The institutions that will still be relevant in ten years build infrastructure capable of connecting to whatever comes next. Ian Kane, Head of Partnerships at Cosmos, explains why native interoperability is the decision that determines it.",
       "image": "5b12575c21e47c8156d26c97f2729d2c286f7f68-2800x1500.jpg"
     },
@@ -310,7 +272,6 @@
       "slug": "ask-banks-to-connect-not-to-change",
       "title": "Don't ask banks to change. Ask them to connect",
       "date": "2026-06-26",
-      "topic": "Thought Leadership",
       "text": "Cosmos Software Engineer, Amogh Chaubey, argues that payment networks fail when they demand technology adoption as the price of entry. The networks that win are the ones financial institutions can join on their existing infrastructure.",
       "image": "78c4aea43ad0b38b5b0352185ad868547f395adc-2800x1500.png"
     },
@@ -318,7 +279,6 @@
       "slug": "cosmos-labs-mintscan-and-team",
       "title": "Cosmos Labs Acquires Mintscan and Team to Expand Ecosystem Development",
       "date": "2026-06-04",
-      "topic": "Company News",
       "text": "Cosmos Labs is acquiring the Mintscan product suite and welcoming select Minscan personnel, who will bring their multi-year body of work in Cosmos infrastructure development to the Cosmos Labs Ecosystem Team.",
       "image": "3b16789972893eb17a6fe5be7ce88638ff8d33c2-2800x1500.png"
     },
@@ -326,7 +286,6 @@
       "slug": "cosmos-vs-hyperledger-besu",
       "title": "Cosmos vs. Hyperledger Besu",
       "date": "2026-05-22",
-      "topic": "Technical",
       "text": "A technical comparison of Cosmos and Hyperledger Besu for CBDC, tokenization, payments, and cross-ledger settlement use cases in enterprise contexts.",
       "image": "c1d2e39e456dd1be90710bfdb5b11c6612204022-2800x1500.jpg"
     },
@@ -334,7 +293,6 @@
       "slug": "cosmos-ledger-20261",
       "title": "2,000+ TPS, Better Stability, and Clearer Upgrades in Cosmos Stack Ledger 2026.1",
       "date": "2026-05-15",
-      "topic": "Technical",
       "text": "The newest release of the Cosmos Stack Ledger 2026.1 brings together major improvements in performance, load stability, and upgradeability for teams building financial and enterprise applications.",
       "image": "eb61693332f27ad04f2107b4c48a64db46a4461c-2800x1500.jpg"
     },
@@ -342,7 +300,6 @@
       "slug": "money2020-asia-2026",
       "title": "Money20/20 Asia 2026: Notes from Bangkok on Tokenization, Cross-Border Payments, and More",
       "date": "2026-05-04",
-      "topic": "Company News",
       "text": "Cosmos’s field notes from Money20/20 Asia 2026 around cross-border payments, tokenization, AI agents, geopolitical risk, and the trust frameworks.",
       "image": "5423ecb312359595512733ed7b5d77b78def8404-2800x1500.jpg"
     },
@@ -350,7 +307,6 @@
       "slug": "updates-to-the-cosmos-bug-bounty-program",
       "title": "Updates to the Cosmos Bug Bounty Program",
       "date": "2026-04-30",
-      "topic": "Technical",
       "text": "Cosmos Labs's bug bounty program has been running for 8 years with a 98% response efficiency and a Gold Standard Safe Harbor.",
       "image": "77e78c1f480457315aa74079e2130d56f223d458-5600x3000.png"
     },
@@ -358,7 +314,6 @@
       "slug": "figure-cut-basis-points-from-consumer-lending-costs-with-cosmos",
       "title": "How Figure Cut 117 Basis Points from Consumer Lending Costs with Cosmos",
       "date": "2026-04-24",
-      "topic": "Case Study",
       "text": "Figure brought the loan cycle on-chain using a dedicated blockchain solution built on Cosmos, called Provenance.",
       "image": "b4b4ebf5bb0a1b431fd8cf3751db9a8fff8c2a31-2800x1500.png"
     },
@@ -366,7 +321,6 @@
       "slug": "cosmos-vs-canton-network",
       "title": "Cosmos vs. Canton Network",
       "date": "2026-04-17",
-      "topic": "Technical",
       "text": "Cosmos and Canton represent two of the most serious enterprise-grade ledger  approaches available today. But they reflect fundamentally different philosophies about how financial infrastructure should be architected.",
       "image": "70ae03473f16cab79aae7ce128db2b5f5b657905-2800x1500.jpg"
     },
@@ -374,7 +328,6 @@
       "slug": "technical-challenges-of-asset-tokenization",
       "title": "How Cosmos Addresses the Technical Challenges of Asset Tokenization",
       "date": "2026-04-15",
-      "topic": "Technical",
       "text": "This post examines how Cosmos stack's specific architectural choices map to the specific technical requirements of institutional tokenization.",
       "image": "bdbf330ff19abd4026231a2100b967746c2abae8-2800x1500.jpg"
     },
@@ -382,7 +335,6 @@
       "slug": "project-pax-cross-border-remittances-with-ibc",
       "title": "Project Pax: Streamlining Cross-Border Remittances with IBC",
       "date": "2026-04-03",
-      "topic": "Case Study",
       "text": "Project Pax is a consortium initiative led by Progmat and Datachain, with backing from major Japanese and Korean financial institutions, including MUFG, SMBC, and Mizuho Bank.",
       "image": "3581e98095ea0b1f3d0493bcea0cad0afde57ce0-5600x3000.png"
     },
@@ -390,7 +342,6 @@
       "slug": "how-the-cosmos-sdk-group-module-reinvents-multi-party-authorization",
       "title": "How the Cosmos SDK Group Module Reinvents Multi-Party Authorization",
       "date": "2026-03-24",
-      "topic": "Technical",
       "text": "The Cosmos SDK Group module enables programmable multi-party governance on-chain with weighted voting, configurable decision policies, and built-in audit trails.",
       "image": "fe97410680a7ddfb8e50ca1564067418f7818e70-4096x2458.png"
     },
@@ -398,7 +349,6 @@
       "slug": "tokenized-deposits-are-ready-the-infrastructure-decision-is-what-matters",
       "title": "Tokenized Deposits Are Ready. The Infrastructure Decision Is What Matters.",
       "date": "2026-03-19",
-      "topic": "Use Case",
       "text": "Banks can tokenize deposits. The infrastructure they choose now determines control, governance, interoperability, and future growth.",
       "image": "cc7a6a1295fb701b5bf2a3c57e6d77b417c37f51-5600x3000.png"
     },
@@ -406,7 +356,6 @@
       "slug": "flexible-and-secure-interoperability-for-financial-institutions",
       "title": "Flexible and Secure Interoperability for Financial Institutions",
       "date": "2026-03-13",
-      "topic": "Technical",
       "text": "How the IBC Relayer and IBC Attestor make cross-chain systems secure and compliant",
       "image": "8eaa6920d65066fa2b38743d95bad4b1bc175a3f-2048x1229.png"
     },
@@ -414,7 +363,6 @@
       "slug": "comparing-cosmos-and-hyperledger-fabric-for-enterprise-blockchain",
       "title": "Comparing Cosmos and Hyperledger Fabric for Enterprise Blockchain",
       "date": "2026-03-06",
-      "topic": "Technical",
       "text": "Compare Cosmos and Hyperledger Fabric for secure, compliant enterprise blockchain deployments, covering the trade-offs in architecture, governance, and integration for regulated businesses.",
       "image": "75ab6342f879451ad96d7ad491f3872cb8ce5d64-5600x3000.png"
     },
@@ -422,7 +370,6 @@
       "slug": "inside-the-poa-module",
       "title": "Inside the PoA Module: Permissioned Consensus Without Token Overhead",
       "date": "2026-02-27",
-      "topic": "Technical",
       "text": "Inside Cosmos PoA: permissioned, token-free consensus for regulated, enterprise, and consortium chains needing configurable, auditable validator control.",
       "image": "bbdf8f7888ac23260513912bdae62d5830f9c92b-2048x1229.png"
     },
@@ -430,7 +377,6 @@
       "slug": "connecting-modern-payments-networks-to-blockchain-with-cosmos",
       "title": "Connecting Modern Payments Networks to Blockchain with Cosmos",
       "date": "2026-02-20",
-      "topic": "Use Case",
       "text": "Cosmos enables payment networks like Stable and Arc to integrate blockchain settlement with existing financial systems, offering controlled interoperability and compliance.",
       "image": "7195ed9bd2c74d62f2ad99dbe57ec2fd89918757-5600x3000.png"
     },
@@ -438,7 +384,6 @@
       "slug": "performance-testing-in-cosmos",
       "title": "Performance Testing In Cosmos",
       "date": "2026-02-12",
-      "topic": "Technical",
       "text": "The first post in an upcoming series that dives into the state of performance optimization in the Cosmos Stack.",
       "image": "0b077db7dd33edb1482a19621f54bff57429138f-2048x1229.png"
     },
@@ -446,7 +391,6 @@
       "slug": "ethereum-just-abandoned-its-l2s-heres-what-comes-next",
       "title": "Ethereum Just Abandoned Its L2s. Here's What Comes Next.",
       "date": "2026-02-09",
-      "topic": "Thought Leadership",
       "text": "Vitalik announced that the rollup-centric roadmap is over. Sovereign L1s are the future. Cosmos was built for exactly this moment, and it's better than ever.",
       "image": "718fa5b0b04c83ea4bdf16de2fbdb9b38ade050b-5600x3000.png"
     },
@@ -454,7 +398,6 @@
       "slug": "real-world-assets-on-cosmos",
       "title": "Real World Assets on Cosmos: How Capital Markets Are Moving On-chain",
       "date": "2026-02-05",
-      "topic": "Case Study",
       "text": "Institutions are moving assets on-chain with Cosmos, powering interoperable, compliant, and scalable tokenized capital markets.",
       "image": "7cbb2120c7791dc5ac4c1af77991c8f6a9948007-2800x1500.png"
     },
@@ -462,7 +405,6 @@
       "slug": "tokenized-deposits-on-cosmos",
       "title": "Tokenized Deposits on Cosmos",
       "date": "2026-01-29",
-      "topic": "Use Case",
       "text": "What tokenized deposits mean for institutional finance, and why Japan's largest banks are building using IBC from the Cosmos stack",
       "image": "ffeca7a10ea0d5eba53e2676da92ac075fc5cf54-1200x675.png"
     },
@@ -470,7 +412,6 @@
       "slug": "blockchains-payments-stablecoins",
       "title": "Blockchains for Payments and Stablecoins",
       "date": "2026-01-09",
-      "topic": "Use Case",
       "text": "Learn why financial institutions and enterprises are using blockchains for  payments services and stablecoins.",
       "image": "4455471d11d1be22834cec1497927eea52656fb4-3200x2400.png"
     },
@@ -478,7 +419,6 @@
       "slug": "the-cosmos-stack-roadmap-2026",
       "title": "The Cosmos Stack Roadmap for 2026",
       "date": "2026-01-05",
-      "topic": "Technical",
       "text": "An updated roadmap focused on performance, improving modularity, and enterprise-focused functionalities such as native Proof of Authority and privacy.",
       "image": "cf10f3198d53bb22712384af639915c0a19181ba-2800x2200.png"
     },
@@ -486,7 +426,6 @@
       "slug": "regulatory-clarity-stablecoin-mania-and-other-insights-from-sovereign-day",
       "title": "Regulatory Clarity, Stablecoin Mania, and Other Insights from Sovereign Day",
       "date": "2025-12-16",
-      "topic": "Company News",
       "text": "Sovereign Day 2025 revealed global consensus on sovereign blockchains connected via IBC, with institutions and governments deploying stablecoins and cross-border payment solutions.",
       "image": "8c30980147bcb9b911959d579346553ab3c5012e-5600x3000.png"
     },
@@ -494,7 +433,6 @@
       "slug": "sovereign-day-2025-recap-exploring-enterprise-adoption-of-blockchain",
       "title": "Sovereign Day 2025 Recap: Exploring Enterprise Adoption of Blockchain",
       "date": "2025-12-03",
-      "topic": "",
       "text": "Sovereign Day 2025 showcased banks, governments, and enterprises building sovereign L1 blockchains on Cosmos for stablecoins, CBDCs, and cross-border payments at institutional scale.",
       "image": "40bcfbe83dac18d8f3b52fc1d1abe46cd79c41a6-5600x3000.png"
     },
@@ -502,7 +440,6 @@
       "slug": "cosmoverse-2025-the-future-of-cosmos-the-cosmos-stack-hub-and-atom",
       "title": "Cosmoverse 2025: The Future of Cosmos, the Cosmos Stack, Hub, and ATOM",
       "date": "2025-11-05",
-      "topic": "Company News",
       "text": "Highlights from the Cosmoverse 2025 conference.",
       "image": "de57c0e4483c0e838bdf3582bfd2da4bb7617346-5600x3000.png"
     },
@@ -510,7 +447,6 @@
       "slug": "interchain-labs-becomes-cosmos-labs",
       "title": "Interchain Labs is now Cosmos Labs",
       "date": "2025-09-04",
-      "topic": "Company News",
       "text": "Cosmos Labs is the growth and development team building the Cosmos Stack, the most widely-adopted Layer 1 blockchain stack in the world.",
       "image": "b5da052e721b50f3f8511c767c5f1311f4d54540-2000x1200.png"
     },
@@ -518,7 +454,6 @@
       "slug": "evolving-capital-markets-with-blockchain-technology",
       "title": "Evolving Capital Markets with Blockchain Technology",
       "date": "2025-08-22",
-      "topic": "Use Case",
       "text": "Why Finance is Moving its Infrastructure to Blockchain/DLT, and How Cosmos is Leading the Way",
       "image": "292c76dac855175167af21ca1801d2d4d1a744cc-5600x3000.png"
     },
@@ -526,7 +461,6 @@
       "slug": "ibc-eureka-technical-walkthrough",
       "title": "IBC Eureka Technical Walkthrough",
       "date": "2025-04-15",
-      "topic": "Technical",
       "text": "A technical walkthrough of IBC Eureka, the interoperability solution that gives fast, affordable transfers between Ethereum and Cosmos",
       "image": "bcaea5e657ff7ded5ed2ae61b426772d3444ccd0-5600x3000.png"
     },
@@ -534,7 +468,6 @@
       "slug": "q1-2025-roadmap-update-for-the-cosmos-stack",
       "title": "Q1 2025 Roadmap Update for the Cosmos Stack",
       "date": "2025-02-18",
-      "topic": "Technical",
       "text": "Updating the technical roadmap for the Cosmos Stack, focusing on IBC expansion, Cosmos SDK upgrades, and enhanced security for CosmWasm.",
       "image": "14f2c3d0eb9f026dfa4cf9bcf1550bca35ec4ffb-2048x1229.png"
     },
@@ -542,7 +475,6 @@
       "slug": "cosmos-is-expanding-skip-joins-the-interchain-foundation",
       "title": "Cosmos is expanding: Skip joins the Interchain Foundation.",
       "date": "2024-12-11",
-      "topic": "Company News",
       "text": "Interchain Foundation acquires Skip to form Cosmos Labs, unifying Cosmos Hub and Stack development with a mission to 100x liquidity and accelerate ecosystem growth.",
       "image": "1c62bd8fc962c2d6905ff279fc55584043840b2a-5600x3000.png"
     }
