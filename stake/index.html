@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Cybernetics · Stake</title>
+<meta name="description" content="Stake with The Cybernetics validator on six Cosmos networks, straight from your wallet.">
+<meta name="theme-color" content="#080808">
+<meta property="og:title" content="Stake with The Cybernetics">
+<meta property="og:description" content="Six Cosmos networks, straight from your wallet.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/share.jpg?v=14">
+<link rel="icon" href="../favicon.png">
+<link rel="preload" href="../dashboard/cybernetics.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="../dashboard/screen.js?v=4">
+<link rel="preload" href="https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="../dashboard/dash.css?v=11">
+<link rel="stylesheet" href="stake.css?v=1">
+</head>
+<body data-view="stake" data-any>
+<header>
+  <a class="brand" href="../" aria-label="The Cybernetics, back to the film">The Cybernetics</a>
+  <nav aria-label="Site"><a href="../dashboard/">Dashboard</a><a href="../blog/">Blog</a><a href="https://x.com/CyberneticsOrg" aria-label="The Cybernetics on X">X</a></nav>
+  <a class="stake-go" href="./" aria-current="page">Stake</a>
+</header>
+<canvas id="screen" aria-hidden="true"></canvas>
+<main>
+  <h1 class="sr">Stake with The Cybernetics</h1>
+  <section class="scene" data-net="cosmos" aria-label="What it earns">
+    <div class="lead">
+      <p class="big"><span id="big">14.67</span> <small id="unit">ATOM a year</small></p>
+      <p class="note"><span id="note">Worth $13.37</span></p>
+    </div>
+    <div id="plot" tabindex="0" role="application" aria-label="Your stake over one year">
+      <div id="ticks" aria-hidden="true"></div>
+      <div id="tip" role="status" hidden></div>
+    </div>
+    <p class="dates"><span id="from">Today</span><span id="status" role="status"></span><span id="to">1 year</span></p>
+  </section>
+  <section class="panel" id="stake" data-net="cosmos" aria-label="Stake">
+    <form id="form">
+      <label for="amount">Amount to stake</label>
+      <div class="amount"><input id="amount" inputmode="decimal" autocomplete="off" value="100"><span id="token">ATOM</span></div>
+      <p class="wallet" id="wallet" hidden><span id="address"></span><span id="balance"></span><button type="button" id="max">Max</button></p>
+      <dl id="facts">
+        <div><dt>Yearly rate, after commission</dt><dd id="rate">14.7%</dd></div>
+        <div><dt>Commission</dt><dd id="commission">5%</dd></div>
+        <div><dt>Time to unstake</dt><dd id="unbonding">21 days</dd></div>
+      </dl>
+      <a class="solid" id="go" href="#" role="button" aria-disabled="true">Connect wallet</a>
+      <p id="result" role="status"></p>
+      <noscript><p>Staking here needs JavaScript. You can also <a href="https://wallet.keplr.app/chains/cosmos-hub?modal=validator&amp;chain=cosmoshub-4&amp;validator_address=cosmosvaloper18m9wncg0w74vusm4xu0mk6ha2lpdrqq7c9cjq3">stake ATOM on Keplr</a>.</p></noscript>
+    </form>
+  </section>
+</main>
+<div class="road" id="road"></div>
+<div class="keys" id="keys" role="group" aria-label="Networks">
+  <button type="button" data-net="cosmos" aria-pressed="true"><img src="../dashboard/nets/cosmos.webp" width="64" height="64" alt=""><span class="k-name">Cosmos Hub</span><span class="k-token">ATOM</span><b>14.7%</b></button>
+  <button type="button" data-net="osmosis" aria-pressed="false"><img src="../dashboard/nets/osmosis.webp" width="64" height="64" alt=""><span class="k-name">Osmosis</span><span class="k-token">OSMO</span><b>5.8%</b></button>
+  <button type="button" data-net="juno" aria-pressed="false"><img src="../dashboard/nets/juno.webp" width="64" height="64" alt=""><span class="k-name">Juno</span><span class="k-token">JUNO</span><b>22.4%</b></button>
+  <button type="button" data-net="nolus" aria-pressed="false"><img src="../dashboard/nets/nolus.webp" width="64" height="64" alt=""><span class="k-name">Nolus</span><span class="k-token">NLS</span><b>4.6%</b></button>
+  <button type="button" data-net="dymension" aria-pressed="false"><img src="../dashboard/nets/dymension.webp" width="64" height="64" alt=""><span class="k-name">Dymension</span><span class="k-token">DYM</span><b>12.5%</b></button>
+  <button type="button" data-net="chihuahua" aria-pressed="false"><img src="../dashboard/nets/chihuahua.webp" width="64" height="64" alt=""><span class="k-name">Chihuahua</span><span class="k-token">HUAHUA</span><b>0.0%</b></button>
+</div>
+<p class="sr" id="say" aria-live="polite"></p>
+<script src="wallet.js?v=5" defer></script>
+<script src="stake.js?v=1" type="module"></script>
+</body>
+</html>

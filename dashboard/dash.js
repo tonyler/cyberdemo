@@ -10,8 +10,6 @@ const $ = id => document.getElementById(id), body = document.body;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone = matchMedia('(max-width: 899px) and (min-height: 721px), (max-width: 640px) and (min-height: 501px), (max-width: 559px)');   // the same limits as in dash.css
 const upright = matchMedia('(max-width: 640px) and (min-height: 501px), (max-width: 559px), (max-width: 767px) and (min-height: 721px)'), small = matchMedia('(max-width: 640px), (max-width: 767px) and (min-height: 721px), (min-width: 641px) and (max-height: 560px), (min-width: 560px) and (max-height: 500px), (min-width: 641px) and (max-width: 899px) and (max-height: 720px)');
-window.CYBERNETICS = { memo: 'Staked with The Cybernetics' };                              // read by wallet.js
-const wallet = window.CyberneticsWallet;
 const screen = createScreen($('screen'), { still });
 
 /* Words and numbers */
@@ -29,7 +27,7 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 /* The address keeps the state, with the same names as the first dashboard, so old links still work. */
 const START = { view: 'charts', chain: 'all', metric: 'staked', days: 30, type: 'all', flowType: 'all', day: '', lines: 'value' };
 const VALID = {
-  view: ['charts', 'explorer', 'inflows', 'uptime', 'stake'], chain: ['all', ...NETS], metric: ['staked', 'stakerRewards', 'operatorRewards'], days: [7, 30, 90],
+  view: ['charts', 'explorer', 'inflows', 'uptime'], chain: ['all', ...NETS], metric: ['staked', 'stakerRewards', 'operatorRewards'], days: [7, 30, 90],
   type: ['all', 'delegation', 'redelegation', 'undelegation', 'vote', 'unbonded'], flowType: ['all', 'delegation', 'redelegation', 'undelegation', 'unbonded'], lines: ['value', 'both', 'tokens']
 };
 const state = { ...START };
@@ -299,84 +297,14 @@ function uptime() {
   return EMPTY;
 }
 
-/* Stake */
-const purse = { chainId: '', address: '', balance: null, busy: false, sending: false };
-const remember = on => { try { on ? localStorage.setItem('cyb.wallet', '1') : localStorage.removeItem('cyb.wallet'); } catch {} };
-const remembered = () => { try { return localStorage.getItem('cyb.wallet') === '1'; } catch { return false; } };
-const typed = () => Math.max(0, parseFloat($('amount').value.replace(/,/g, '')) || 0);
-function stake() {
-  const c = one(), many = typed(), facts = $('facts'); points = [];
-  $('form').hidden = !c; $('amount').disabled = !c; $('token').textContent = c?.token || ''; $('wallet').hidden = true;
-  if (!c) {
-    cancelAnimationFrame(rolling); shown = 0; $('big').textContent = 'Stake'; $('unit').textContent = ''; say('Choose a network'); $('ticks').replaceChildren();
-    facts.replaceChildren(); go('', 'Choose a network', true); $('plot').setAttribute('aria-label', 'Choose a network to see what staking earns');
-    return EMPTY;
-  }
-  const rate = c.apr == null ? NaN : c.apr / 100, tok = v => plain(v, v < 1 ? 4 : 2) + ' ' + c.token;
-  big(many * rate, x => plain(x, x >= 1e4 ? 0 : x < 1 ? 4 : 2), known(rate) ? c.token + ' a year' : '');
-  say(known(rate) ? `Worth ${usd(many * rate * c.price, many * rate * c.price < 1000 ? 2 : 0)}` : 'Yearly rate unavailable');
-  const months = known(rate) ? Array.from({ length: 13 }, (_, m) => many * (1 + rate / 12) ** m) : [];
-  const flat = !(months[12] > months[0]), y = months.map(v => flat ? .3 : .22 + (v - months[0]) / (months[12] - months[0]) * .62);
-  points = months.map((v, m) => ({ x: m / 12, y: y[m], date: m ? `After ${m} month${m > 1 ? 's' : ''}` : 'Today', lines: [tok(v)] }));
-  facts.replaceChildren(...[['Yearly rate, after commission', known(rate) ? c.apr.toFixed(1) + '%' : 'unavailable'], ['Commission', plain(c.commission * 100) + '%'], ['Time to unstake', c.unbonding + ' days']].map(([a, b]) => el('div', {}, el('dt', { textContent: a }), el('dd', { textContent: b }))));
-  $('plot').setAttribute('aria-label', known(rate) ? `${tok(many)} becomes ${tok(months[12])} after one year at today's rate. Use the arrow keys to read each month.` : 'Yearly rate unavailable');
-  button(c, many);
-  return { y, dot: y.length ? { x: 1, y: y[12] } : null, ticks: months.length ? axis(flat ? [[.3, months[0]]] : [[.22, months[0]], [.84, months[12]]], short) : [] };
-}
-function go(mode, text, off = false, href = '#') {
-  const b = $('go'); b.dataset.mode = mode; b.textContent = text; b.href = href; b.setAttribute('aria-disabled', String(off));
-  if (mode === 'link') { b.target = '_blank'; b.rel = 'noopener'; b.removeAttribute('role'); } else { b.removeAttribute('target'); b.setAttribute('role', 'button'); }
-}
-function button(c, many) {
-  const on = purse.chainId === c.chainId && purse.address;
-  $('wallet').hidden = !on;
-  if (on) {
-    $('address').textContent = purse.address.slice(0, 8) + '…' + purse.address.slice(-4); $('address').title = purse.address;
-    $('balance').textContent = purse.balance == null ? 'Balance …' : `Balance ${plain(purse.balance, purse.balance < 1 ? 6 : 2)} ${c.token}`; $('max').disabled = purse.balance == null;
-  }
-  if (purse.sending) return go('busy', 'Confirm in your wallet…', true);
-  if (c.wallet === false) return go('link', 'Delegate on Keplr', false, c.keplrUrl);
-  if (!wallet.available()) return wallet.isMobile() ? go('app', 'Open in Keplr to stake') : go('link', 'Install Keplr to stake', false, 'https://www.keplr.app/get');
-  if (!on) { go('connect', purse.busy ? 'Connecting…' : 'Connect wallet', purse.busy); if (remembered() && !purse.busy && purse.failed !== c.chainId) connect(c, true); return; }
-  const over = purse.balance != null && many > purse.balance;
-  go('wallet', over ? `Not enough ${c.token}` : many > 0 ? `Delegate ${plain(many, 6)} ${c.token}` : 'Enter an amount', over || !(many > 0));
-}
-const restake = () => { if (data && state.view === 'stake') draw({}); };
-async function connect(c, quiet) {
-  if (purse.busy) return; purse.busy = true; button(c, typed());
-  try {
-    const k = await wallet.connect(c); Object.assign(purse, { chainId: c.chainId, address: k.address, balance: null, failed: '' }); remember(true); balance(c);
-  } catch (e) { purse.failed = c.chainId; if (!quiet) $('result').textContent = e.message; }
-  finally { purse.busy = false; restake(); }
-}
-const balance = c => wallet.balance(c, purse.address).then(b => { if (purse.chainId === c.chainId) { purse.balance = b.amount; restake(); } }).catch(() => {});
-addEventListener('keplr_keystorechange', () => { purse.chainId = purse.failed = ''; restake(); });
-$('amount').addEventListener('input', () => { $('result').textContent = ''; restake(); });
-$('max').onclick = () => { const c = one(); if (!c || purse.balance == null) return; const fee = 4e5 * (parseFloat(c.gasPrice) || .025) / 10 ** c.decimals; $('amount').value = String(+Math.max(0, purse.balance - fee).toFixed(Math.min(6, c.decimals))); restake(); };
-$('form').addEventListener('submit', e => { e.preventDefault(); $('go').click(); });
-$('go').addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); $('go').click(); } });
-$('go').addEventListener('click', async e => {
-  const c = one(), mode = $('go').dataset.mode; if (mode === 'link') return;
-  e.preventDefault(); if (!c || $('go').getAttribute('aria-disabled') === 'true') return;
-  if (mode === 'app') return wallet.openInApp();
-  $('result').textContent = ''; if (mode === 'connect') return connect(c);
-  purse.sending = true; button(c, typed());
-  try {
-    const { hash } = await wallet.delegate(c, $('amount').value);
-    $('result').replaceChildren('Delegated. ', el('a', { href: c.txBase + hash, target: '_blank', rel: 'noopener', textContent: 'View transaction' })); setTimeout(() => balance(c), 7000);
-  } catch (err) { $('result').textContent = err.message; }
-  finally { purse.sending = false; restake(); }
-});
-
 /* Drawing it all */
-const VIEW = { charts, inflows, explorer, uptime, stake };
+const VIEW = { charts, inflows, explorer, uptime };
 function keyValue(id) {
   const n = NETS.indexOf(id), c = data.chains[id];
   if (state.view === 'charts') { const v = at(n, KIND[state.metric], DAYS - 1); return known(v) ? compact(v) : 'unknown'; }
   if (state.view === 'inflows') { const v = series(KIND.flows, state.days, [id]).reduce((a, b) => a + b, 0); return sign(v) + compact(Math.abs(v)); }
   if (state.view === 'explorer') return plain(data.events.filter(e => e.chain === id && wanted.explorer(e)).length);
-  if (state.view === 'uptime') { const u = data.uptime?.[id]; return c.jailed ? 'Jailed' : !c.active ? 'Inactive' : u ? (u.uptime * 100).toFixed(2) + '%' : 'unknown'; }
-  return c.apr == null ? 'unknown' : c.apr.toFixed(1) + '%';
+  const u = data.uptime?.[id]; return c.jailed ? 'Jailed' : !c.active ? 'Inactive' : u ? (u.uptime * 100).toFixed(2) + '%' : 'unknown';
 }
 function fitKeys() {                                  // a long value, or enlarged text, gets smaller instead of running into the next key
   for (const s of $('keys').querySelectorAll('b, span')) {
@@ -397,17 +325,16 @@ function render(before = null, first = false) {
   body.dataset.view = view;
   document.querySelectorAll('header [data-view]').forEach(a => a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   for (const id of ['metric', 'days']) $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === String(state[id]))));
-  $('list').hidden = !['explorer', 'inflows'].includes(view); $('stake').hidden = view !== 'stake';
+  $('list').hidden = !['explorer', 'inflows'].includes(view);
   if (moved && before) { scrollTo(0, 0); shown = NaN; }
   if (!data) return;
   const c = one(); if (state.chain !== 'all' && !c) { state.chain = 'all'; return render(before, first); }
-  body.toggleAttribute('data-any', !!c); c ? document.querySelector('.scene').dataset.net = c.id : delete document.querySelector('.scene').dataset.net; $('stake').dataset.net = c?.id || '';
+  body.toggleAttribute('data-any', !!c); c ? document.querySelector('.scene').dataset.net = c.id : delete document.querySelector('.scene').dataset.net;
   const two = c && (view === 'charts' || view === 'inflows'); $('legend').hidden = !two;
   $('legend').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(state.lines !== (b.dataset.line === 'value' ? 'tokens' : 'value'))));
   $('keys').querySelectorAll('button').forEach(b => { const id = b.dataset.net; b.hidden = !data.chains[id]; if (b.hidden) return; b.setAttribute('aria-pressed', String(id === state.chain)); b.querySelector('b').textContent = keyValue(id); }); fitKeys();
-  const days = view === 'explorer' ? DAYS : state.days, plan = view === 'stake', wall = view === 'uptime';
-  $('from').textContent = plan ? c ? 'Today' : '' : wall ? 'Last 50 blocks' + (NETS.some(id => Object.values(data.uptimeBlocks?.[id]?.blocks || {}).includes(false)) ? ', outlined = missed' : '') : dayName(lastDay - days + 1); $('to').textContent = plan ? c ? '1 year' : '' : wall ? '' : dayName(lastDay);
-  if (moved || !before || before.chain !== state.chain) $('result').textContent = '';
+  const days = view === 'explorer' ? DAYS : state.days, wall = view === 'uptime';
+  $('from').textContent = wall ? 'Last 50 blocks' + (NETS.some(id => Object.values(data.uptimeBlocks?.[id]?.blocks || {}).includes(false)) ? ', outlined = missed' : '') : dayName(lastDay - days + 1); $('to').textContent = wall ? '' : dayName(lastDay);
   if (!$('list').hidden) list();
   const changed = before && before.chain !== state.chain, lane = changed && c && !moved ? NETS.indexOf(c.id) : null;
   draw({ sweep: moved || changed, lane: first && arrive ? 2.5 : lane });        // from the film, the ridge rises outwards from the middle
@@ -441,7 +368,7 @@ const spot = e => {
     if (lane >= 0 && lane < 6) look(lane, Math.max(0, Math.min(9, 9 - Math.floor(y * 10))) * 5 + Math.max(0, Math.min(4, Math.floor((u - lane - .05) / .18))));
     return null;
   }
-  return Math.round(state.view === 'charts' || state.view === 'stake' ? x * (points.length - 1) : x * points.length - .5);
+  return Math.round(state.view === 'charts' ? x * (points.length - 1) : x * points.length - .5);
 };
 const leave = () => { inspect(null); screen.pick(null); block = null; mark(); };
 plot.addEventListener('pointermove', e => { if (data) { const i = spot(e); if (i != null) inspect(i); } });
