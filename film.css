@@ -18,8 +18,9 @@ a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px
 a:hover { text-decoration-thickness: 3px; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 ul { list-style: none; padding: 0; }
-h2, .flash { font-family: Cybernetics, Quicksand, sans-serif; font-weight: 700; line-height: 1.05; text-transform: uppercase; color: var(--fg); text-shadow: 0 0 .12em var(--screen), 0 0 .3em var(--screen); text-wrap: balance; }
+h2, h3, .flash { font-family: Cybernetics, Quicksand, sans-serif; font-weight: 700; line-height: 1.05; text-transform: uppercase; color: var(--fg); text-shadow: 0 0 .12em var(--screen), 0 0 .3em var(--screen); text-wrap: balance; }
 h2 { font-size: 7vw; }
+h3 { font-size: 4.2vw; }
 #screen { display: none; }
 
 /* Plain reading version: no script, or no 3D graphics. */
@@ -79,10 +80,9 @@ html:not(.film) .blocks div + div { margin-top: 2.5rem; }
 .film .drawn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .film .staked ul { margin-top: 1.1em; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 3vw; }
 .film .blocks[data-on] { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 5vw; }
-/* film.js sets the first line beside "WE" and paints the offer on the floor; here it stays for screen readers. */
+/* film.js sets the first line beside "WE"; the offer is a headline like those of the other scenes. */
 .film .build .lede { position: fixed; margin: 0; max-width: none; line-height: 1.18; text-wrap: wrap; display: flex; align-items: center; }
-.film .build:not(.plain) .offer { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.film .build.plain .offer { left: 0; right: 0; bottom: calc(var(--foot) + 24px); justify-content: center; font: 700 min(2.9vw, 1.5rem)/1 Cybernetics, Quicksand, sans-serif; text-transform: uppercase; white-space: nowrap; }
+.film .offer p { margin-top: .5em; font-size: clamp(1.15rem, 1rem + .75vw, 1.8rem); line-height: 1.3; }
 .film .blocks .lede { max-width: 21em; }
 .film .staked h2 { font-size: 5vw; }
 .film .staked .lede { max-width: none; }
@@ -103,7 +103,7 @@ html:not(.film) .blocks div + div { margin-top: 2.5rem; }
   .links { gap: 1.1em; }
 }
 @media (max-aspect-ratio: 1) {
-  h2 { font-size: 11vw; }
+  h2, h3 { font-size: 11vw; }
   .crew { font-size: min(.56em, 6.1vw); }
   .film .blocks[data-on] { grid-template-columns: 1fr; gap: 1.5em; }
   .film .staked h2 { font-size: 8.2vw; }
@@ -123,7 +123,7 @@ html:not(.film) .blocks div + div { margin-top: 2.5rem; }
   .film .open h1 img, .film .end h2 img { width: 280px; }
   .film .cue, .film .end p, .film .staked ul { margin-top: .3em; }
   .film .cap { bottom: calc(var(--foot) + 24px); }
-  h2 { font-size: 2.3rem; } .film .blocks h2 { font-size: min(4.5rem, 17vw); } .film .lede { margin-top: .3em; font-size: 1.05rem; } .film .staked li { font-size: .9rem; padding: .25em 0; }
+  h2 { font-size: 2.3rem; } h3 { font-size: 1.5rem; } .film .offer p { margin-top: .15em; font-size: 1rem; } .film .blocks h2 { font-size: min(4.5rem, 17vw); } .film .lede { margin-top: .3em; font-size: 1.05rem; } .film .staked li { font-size: .9rem; padding: .25em 0; }
 }
 /* Pages change with a short dissolve, and the logo keeps its place. */
 @media (prefers-reduced-motion: no-preference) {
