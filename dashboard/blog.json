@@ -1,7 +1,15 @@
 {
   "source": "https://cosmos.network/blog",
-  "updated": "2026-12-29T14:00:00Z",
+  "updated": "2026-12-29T14:25:17Z",
   "posts": [
+    {
+      "slug": "cosmos-2026-year-in-review",
+      "title": "Cosmos 2026 Year in Review: Milestones in Bank Tokenization, Interoperability and Digital Ledger Infrastructure",
+      "date": "2026-12-23",
+      "topic": "Company News",
+      "text": "A year of building, growing, and collaborating. Discover the people, partnerships and technological achievements that shaped Cosmos in 2026.",
+      "image": "64c7a8cc687385bd00260d00df31f268143df083-2800x1500.jpg"
+    },
     {
       "slug": "preparing-cosmos-stack-for-post-quantum-keys",
       "title": "Preparing the Cosmos Stack for Post-Quantum Keys",
