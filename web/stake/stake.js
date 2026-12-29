@@ -1,5 +1,5 @@
 // The stake page: an amount, a network, one button. The emblems come from stake.wasm, written in Blood.
-import { createEmblem, BYTES, SHARDS } from './emblem.js?v=6';
+import { createEmblem, BYTES, SHARDS } from './emblem.js?v=7';
 
 const LIVE = 'https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json';
 const NETS = ['cosmos', 'osmosis', 'juno', 'nolus', 'dymension', 'chihuahua'];
@@ -17,12 +17,13 @@ const mark = () => { document.body.dataset.net = chain; for (const i of $('nets'
 mark();
 
 async function start() {
-  const w = (await WebAssembly.instantiate(await (await fetch('stake.wasm?v=5')).arrayBuffer())).instance.exports;
+  const w = (await WebAssembly.instantiate(await (await fetch('stake.wasm?v=6')).arrayBuffer())).instance.exports;
   w.__wasm_call_ctors?.(); const out = w.blood_alloc(BYTES, 16) >>> 0;
   const make = i => { if (w.emblem(i, out, BYTES) !== SHARDS) throw new Error('emblem ' + i); return new Float32Array(w.memory.buffer.slice(out, out + BYTES)); };
   const probe = document.body.appendChild(el('i', { hidden: true }));
   const hues = NETS.map(id => { probe.dataset.net = id; const c = parseInt(getComputedStyle(probe).getPropertyValue('--net').trim().slice(1), 16); return [c >> 16 & 255, c >> 8 & 255, c & 255].map(x => x / 255); }); probe.remove();
-  emblem = createEmblem($('screen'), $('stage'), make, hues, NETS.indexOf(chain), still);
+  emblem = createEmblem($('screen'), $('stage'), [...$('nets').children], make, hues, NETS.indexOf(chain), still);
+  if (!emblem) throw new Error('This browser cannot draw the emblems');
 }
 
 async function read(url) {
@@ -106,4 +107,4 @@ $('go').addEventListener('click', async e => {
   finally { purse.sending = false; draw(); }
 });
 
-fit(); start().catch(e => console.error(e)); refresh();   // without the picture the page still stakes
+fit(); start().catch(e => { console.error(e); document.body.dataset.flat = ''; }); refresh();   // without the picture the page still stakes

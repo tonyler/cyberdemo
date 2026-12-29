@@ -1,5 +1,5 @@
-// The networks' emblems as solid objects, each cut into the same number of shards, so the shards of one can fly
-// together as the next. This runs in the visitor's browser, as WebAssembly: no model files are downloaded.
+// The networks' emblems as solid objects, each cut into the same number of shards, which fly between
+// the emblem's small seat and the middle of the page. This runs in the visitor's browser, as WebAssembly: no model files are downloaded.
 namespace stake
 
 pub const SHARDS: u64 = 6000
@@ -192,8 +192,6 @@ pub fn build(which: u64) -> Vec<Shard> {
     else if which == 3 { nolus(mut out) } else if which == 4 { dymension(mut out) } else { chihuahua(mut out) }
     level(mut out)
     cut(mut out)
-    // Left to right, so the shards stream to their new places instead of crossing the whole picture.
-    out.sort_by({ (a: Shard, b: Shard) -> Ordering => (a.a.x * 100000.0).to_i64().cmp((b.a.x * 100000.0).to_i64()) })
     out
 }
 

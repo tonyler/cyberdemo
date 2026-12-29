@@ -30,13 +30,13 @@ fn percent(rate: Option<f64>) -> str {
     if rate is .Some(r) { "${fixed(r, 2)}%" } else { "unknown" }
 }
 
-/// The network's logos under the emblem. The first one is chosen.
+/// The seats of the networks' emblems. The first one is chosen. The names show only where the emblems cannot be drawn.
 fn nets(s: Snapshot) -> str {
     let out = ""
     for id in ["cosmos", "osmosis", "juno", "nolus", "dymension", "chihuahua"] {
         let .Some(c) = s.chains.get_view(id) else { continue }
         let on = if id == "cosmos" { " checked" } else { "" }
-        out.push("<label data-net=\"$id\" title=\"${c.token}\"><input type=\"radio\" name=\"net\" value=\"$id\" aria-label=\"${c.token}\"$on><img src=\"nets/$id.webp\" alt=\"\" draggable=\"false\"></label>")
+        out.push("<label data-net=\"$id\" title=\"${c.token}\"><input type=\"radio\" name=\"net\" value=\"$id\" aria-label=\"${c.token}\"$on><span aria-hidden=\"true\">${c.token}</span></label>")
     }
     out
 }
