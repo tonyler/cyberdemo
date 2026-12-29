@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project Pax: Streamlining Cross-Border Remittances with IBC</title>
+<meta name="description" content="Project Pax is a consortium initiative led by Progmat and Datachain, with backing from major Japanese and Korean financial institutions, including MUFG, SMBC, and Mizuho Bank.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Project Pax: Streamlining Cross-Border Remittances with IBC">
+<meta property="og:description" content="Project Pax is a consortium initiative led by Progmat and Datachain, with backing from major Japanese and Korean financial institutions, including MUFG, SMBC, and Mizuho Bank.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/3581e98095ea0b1f.webp">
+<link rel="canonical" href="https://cosmos.network/blog/project-pax-cross-border-remittances-with-ibc">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#project-pax-cross-border-remittances-with-ibc" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="3581e98095ea0b1f.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/3581e98095ea0b1f.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2026-04-03">3 Apr 2026</time></p>
+      <h1>Project Pax</h1>
+      <p class="more">Streamlining Cross-Border Remittances with IBC</p>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p><a href="https://www.datachain.jp/news/progmat-and-datachain-launch-project-pax" target="_blank" rel="noopener noreferrer">Project Pax</a> is a multi-enterprise initiative led by <a href="https://progmat.co.jp/" target="_blank" rel="noopener noreferrer">Progmat</a> and <a href="https://www.datachain.jp/" target="_blank" rel="noopener noreferrer">Datachain</a>, with backing from major Japanese and Korean financial institutions, including MUFG, SMBC, and Mizuho Bank. The initiative aims to create a more efficient, faster cross-border remittances platform for businesses and banks.</p>
+<p>The cross-border payments market processed an estimated <a href="https://www.fsb.org/2025/10/g20-roadmap-for-cross-border-payments-consolidated-progress-report-for-2025/" target="_blank" rel="noopener noreferrer">$190 trillion in transfer volume in 2023</a>, and continues to grow. The G20 has set <a href="https://www.fsb.org/work-of-the-fsb/financial-innovation-and-structural-change/cross-border-payments/g20-targets-for-enhancing-cross-border-payments-2/" target="_blank" rel="noopener noreferrer">targets for improvement in cost, speed, access, and transparency</a>. Reliance on correspondent banks and multi-step settlement flows continues to hold back progress on meeting those improvement targets, and slow settlement of critical transactions continues to delay international business operations.</p>
+<p>Project Pax attempts to streamline the global remittance model and enable a fast, cost-effective 24/7 cross-border payments network by adopting Cosmos’ <a href="https://docs.cosmos.network/ibc/v10.1.x/intro" target="_blank" rel="noopener noreferrer">Inter-Blockchain Communication (IBC) protocol</a> as its core interoperability layer, combined with Datachain’s <a href="https://www.datachain.jp/lcp" target="_blank" rel="noopener noreferrer">Light Client Proxy (LCP)</a> middleware for gas-efficient cross-chain verification. It is currently in proof-of-concept phase, pending the launch of a Japanese bank-issued stablecoin.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/ab309085b1888a631834201cf51a5b56cf5585c9-2592x1322.png" target="_blank" rel="noopener noreferrer"><img src="../pics/ab309085b1888a63.webp" width="2592" height="1322" alt="Diagram showing stablecoin settlement with project pax" loading="lazy" decoding="async"></a><figcaption>Project Pax provides fast, 24/7 remittance capabilities for banks.</figcaption>
+</figure>
+<h3>How Project Pax uses the Cosmos stack</h3>
+<p>This section outlines an example payment flow for Project Pax and discusses its use of the Cosmos stack technology, specifically IBC.</p>
+<p>The solution components and their improvements on the traditional remittance model are described below.</p>
+<h4>Instruction Layer: Continuity with Existing Financial Infrastructure</h4>
+<p>Project Pax intentionally preserves the existing operational interfaces used by banks and enterprises.</p>
+<p>When a cross-border transaction is initiated by a sending bank, the bank sends cross-border payment instructions through Swift’s existing API framework. Once instructions are received, they are routed to Progmat’s on-chain settlement engine via the Pax APIs. Pax then translates the payment instructions and initiates a corresponding stablecoin transaction on a public or private blockchain.</p>
+<p>Because the cross-border payment instructions are processed at the sending bank level using Swift’s existing API framework, the banks offer full auditability of these transactions to regulatory entities. Banks retain familiar workflows and controls, while settlement moves to a faster, programmable infrastructure.</p>
+<h4>Settlement Layer: Regulated Stablecoins on Multiple Blockchains</h4>
+<p>The settlement layer consists of regulated stablecoins issued via Progmat’s stablecoin platform that supports stablecoin issuance, reconciliation, and settlement across multiple blockchains where banking partners choose to deploy their stablecoin infrastructure. It is designed to comply with Japanese stablecoin regulations and enterprise accounting requirements. Supported blockchains include public permissionless blockchains like Ethereum and BNB Chain, as well as Cosmos, Polygon, and Avalanche.</p>
+<p>Because stablecoin issuance via Progmat can be supported on multiple blockchains, Project Pax supports settlement wherever institutions already operate, rather than requiring institutions to migrate to a single network or mandating usage of third-party interoperability frameworks.</p>
+<h4>Interoperability Layer: IBC as the Common Transport Protocol</h4>
+<p>The core innovation of Project Pax is its use of the Inter-Blockchain Communication Protocol (IBC) as its native, first-party interoperability layer connecting all settlement environments. IBC provides Project Pax with secure, cryptographically verified cross-chain messaging, standardized semantics for moving stablecoins and other tokenized assets across networks, and atomic execution guarantees for settlement flows, including DvP use cases.</p>
+<p>To provide an additional layer of cybersecurity and meet Japanese regulatory requirements, Datachain built a <a href="https://ibcprotocol.dev/blog/multi-prover-for-ibc-toki" target="_blank" rel="noopener noreferrer">multi-prover IBC security model</a> and a <a href="https://www.datachain.jp/lcp" target="_blank" rel="noopener noreferrer">Light Client Proxy (LCP) Middleware</a>. This approach aims to balance cost, security, and auditability.</p>
+<p>These additional architectural components provide light client verification inside Intel SGX enclaves, which provide strong isolation guarantees and reduce on-chain computation costs. The modular multi-prover architecture allows additional proof systems such as zero-knowledge proofs to be incorporated selectively for higher-value or higher-risk transactions.</p>
+<ul><li><strong>Step 1:</strong> Sending Bank creates a payment instruction via Swift&#x27;s existing API framework. The instruction is created inside existing bank operational frameworks (so AML/CFT checks and policy controls can run in familiar systems)</li>
+<li><strong>Step 2:</strong> Project Pax ingests the instruction and maps it to a settlement intent on a public or private blockchain</li>
+<li><strong>Step 3:</strong> Progmat executes the settlement leg on blockchain networks by issuing a stablecoin and transferring it between counterparty banks’ stablecoin infrastructure. Depending on the counterparties, this can involve a single-chain transfer or cross-chain transfer.</li>
+<li><strong>Step 4:</strong> If the transaction is cross-chain, the cross-chain transfer is executed via IBC</li>
+<li><strong>Step 5:</strong> Progmat orchestrates the receipt on the recipient blockchain and the recipient bank receives confirmation via Swift’s existing API framework</li>
+</ul>
+<p>By embedding this multi-prover model directly into IBC’s standardized messaging framework, this approach preserves IBC’s core strengths: protocol-level interoperability, application-agnostic design, and atomic cross-chain execution. For Project Pax, the multi-prover IBC model provides the interoperability substrate that allows stablecoins issued under regulatory frameworks to move across diverse blockchain environments while maintaining strong security guarantees and operational efficiency.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/92f53059440c2e975715d3ee5f338f5288669bb1-2592x2238.png" target="_blank" rel="noopener noreferrer"><img src="../pics/92f53059440c2e97.webp" width="2592" height="2238" alt="Transaction flow over Project Pax" loading="lazy" decoding="async"></a><figcaption>Transaction flow over Project Pax</figcaption>
+</figure>
+<h3>Practical Settlement Impact: Reduced Cost, Increased Speed, Access, and Transparency</h3>
+<p>Project Pax was explicitly designed to address the four structural weaknesses in cross-border payments identified by the G20: cost, speed, access, and transparency. Rather than aiming to make an incremental improvement on correspondent banking workflows, Project Pax replaces the settlement process while preserving existing operational interfaces used by banks and enterprises. The result is a materially different settlement model with measurable improvements across all four dimensions.</p>
+<h4>Reduced Cost</h4>
+<p>Project Pax reduces cross-border settlement costs by bypassing complex routing across correspondent banking chains. By settling directly between counterparties using regulated stablecoins, the model is designed to compress intermediary fees, FX spreads, and reconciliation overhead, and reduce reliance on pre-funded nostro/vostro accounts.</p>
+<h4>Increased Speed</h4>
+<p>Instead of relying on batch processing and clearing windows, Project Pax enables near-real-time, 24/7 settlement by executing settlement directly on blockchain networks. Stablecoin and tokenized asset finality is determined by the blockchain, instead of interbank cutoffs, resulting in faster settlement for institutions and end users.</p>
+<h4>Expanded Access</h4>
+<p>Project Pax decouples cross-border reach from correspondent banking relationships. This permits institutions to transact with less relationship overhead in every destination market. It offers easy onboarding for new users, since banks continue to initiate payments through familiar APIs.</p>
+<h4>Improved Transparency</h4>
+<p>Settling transactions on a blockchain provides a verifiable, immutable record of each transaction. This improves end-to-end visibility and reduces counterparty risk. Immutable blockchain records provide better auditability for regulatory reporting and internal audit processes.</p>
+<h3>Conclusion</h3>
+<p>Project Pax demonstrates the importance of blockchain interoperability as foundational financial infrastructure. It uses IBC as its core interoperability layer to enable regulated stablecoins and tokenized assets to move seamlessly across blockchains, jurisdictions, and institutional databases while maintaining auditability and regulatory compliance.</p>
+<p>Rather than replacing existing financial systems, Project Pax integrates blockchain-based settlement into them, using Cosmos and IBC to reduce cost and speed up settlement. The result is an interoperable financial network designed for the realities of global enterprise markets.</p>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../how-the-cosmos-sdk-group-module-reinvents-multi-party-authorization/"><img src="../art/fe97410680a7ddfb.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>How the Cosmos SDK Group Module Reinvents Multi-Party Authorization</b></span></a>
+    <a class="back" href="../#project-pax-cross-border-remittances-with-ibc">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/project-pax-cross-border-remittances-with-ibc" target="_blank" rel="noopener noreferrer">cosmos.network/blog/project-pax-cross-border-remittances-with-ibc</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

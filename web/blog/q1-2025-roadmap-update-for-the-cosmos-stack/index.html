@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Q1 2025 Roadmap Update for the Cosmos Stack</title>
+<meta name="description" content="Updating the technical roadmap for the Cosmos Stack, focusing on IBC expansion, Cosmos SDK upgrades, and enhanced security for CosmWasm.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Q1 2025 Roadmap Update for the Cosmos Stack">
+<meta property="og:description" content="Updating the technical roadmap for the Cosmos Stack, focusing on IBC expansion, Cosmos SDK upgrades, and enhanced security for CosmWasm.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/14f2c3d0eb9f026d.webp">
+<link rel="canonical" href="https://cosmos.network/blog/q1-2025-roadmap-update-for-the-cosmos-stack">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#q1-2025-roadmap-update-for-the-cosmos-stack" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="14f2c3d0eb9f026d.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/14f2c3d0eb9f026d.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2025-02-18">18 Feb 2025</time></p>
+      <h1>Q1 2025 Roadmap Update for the Cosmos Stack</h1>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p>It has been nearly two months since Cosmos Lab’s debut as the newest part of the Interchain Foundation. During this time, the team has been committed to learning from the community, customers, and users of Cosmos and the Cosmos stack to evaluate how to further its development and expansion!</p>
+<p>We’ve made important changes to the Cosmos Stack’s short-term roadmap based on the feedback from customers and users. This article recaps our changed approach to development and the specific changes to the upcoming releases.</p>
+<h2>Our New Philosophy</h2>
+<p>Cosmos Labs was constructed with a new product philosophy in mind: to have a customer-first mindset and take a pragmatic approach to building what our customers need and what makes the product experience better. We spent January talking to dozens of users and customers of the Cosmos stack to understand their challenges, pain points, and wish lists for Stack improvements and new features.</p>
+<p><strong>From that feedback, we learned:</strong></p>
+<ul><li>You want to be able to use IBC to connect to Ethereum as soon as possible and with as little friction as possible. This is coming soon in IBC Eureka.</li>
+<li>You were excited about specific parts of Cosmos SDK v2, especially database performance improvements.</li>
+<li>You have major issues with Cosmos SDK upgrades. Upgrades have taken too long in the past, and the effort involved in upgrading often exceeded the benefits of the new features.</li>
+<li>Generally, you want more clarity around what you’re getting from new releases and longer-term support for existing releases.</li>
+</ul>
+<p>Overall, we’re deeply grateful for the feedback and excited to receive it! We share everyone’s anticipation for IBC expansion, and by highlighting the challenges associated with Cosmos SDK upgrades, you’re helping us ensure that we can make future upgrades more seamless.</p>
+<h2>Updated  Short-term Roadmap</h2>
+<p>After taking all of this feedback into account, we’ve decided to adjust the Cosmos stack’s plans with the aim of providing simpler, faster access to the improvements you care most about. This includes acceleration of some existing plans, as well as new updates/features for various components, such as Cosmos SDK, IBC, CometBFT, CosmWasm, and the Cosmos Hub.</p>
+<h2>Cosmos SDK Changes</h2>
+<p><strong>Connect to Ethereum with IBC Eureka without a Cosmos SDK upgrade:</strong> You no longer have to upgrade the Cosmos SDK to v0.52 to gain access to IBC Eureka — the new version of IBC extends connectivity (starting with token transfers) to Ethereum mainnet and beyond! The first release of Eureka will be compatible with Cosmos SDK v0.50 and CometBFT v0.38, so you can connect to Ethereum without a massive chain upgrade.</p>
+<p><strong>Cosmos SDK v0.53 — A new release with the features planned for v0.52, without the API-breaking changes of v0.52</strong></p>
+<p>The purpose of this new release is to accelerate the adoption of the new features originally planned for v0.52 by minimizing the effort to upgrade for developers. This release will be called v0.53, and we won’t be cutting a production tag of v0.52.</p>
+<p><strong>The new release will include:</strong></p>
+<ul><li><a href="https://github.com/cosmos/cosmos-sdk/tree/main/x/epochs" target="_blank" rel="noopener noreferrer">x/epochs</a> — Cron-job-like functionality for scheduling regular on-chain actions via hooks at configurable intervals</li>
+<li><a href="https://github.com/cosmos/cosmos-sdk/tree/main/x/protocolpool" target="_blank" rel="noopener noreferrer">x/protocolpool</a> — An upgrade to community pool that improves pool visibility (better fund tracking &amp; querying),governance, and functionality (e.g. enables continuous fund streaming for protocol service providers)</li>
+<li>Unordered transactions — Timestamp-based transactions that enable flexible and rapid transaction creation and execution schemes without the complexity of nonce management (This similar to how Solana works)</li>
+<li><a href="https://github.com/cosmos/cosmos-sdk/tree/main/systemtests" target="_blank" rel="noopener noreferrer">Systems testing</a> — testing harness that sets up a multi-node blockchain locally for use in tests.</li>
+</ul>
+<p><strong>In addition, we heard from customers that there are other features and updates you’re interested in for the Cosmos SDK roadmap:</strong></p>
+<ul><li>Performance improvements — especially IAVL v2.</li>
+<li>Stabilization of module-level APIs so that you can upgrade the Cosmos SDK without re-writing your modules</li>
+<li>Programmable accounts &amp; account abstraction (This was originally planned for v0.52 with <a href="https://github.com/cosmos/cosmos-sdk/tree/main/x/accounts#readme" target="_blank" rel="noopener noreferrer">x/accounts</a>, but we’re delaying release due to concerns many users had over needing to use x/auth, x/accounts, and x/groups simultaneously</li>
+<li>Node extensibility (especially RPC services)</li>
+</ul>
+<p>We’d like feedback on these technical priorities from existing customers to help us prioritize these. Please let us know your thoughts! Reach out to us on X, or join the <a href="https://docs.google.com/forms/d/e/1FAIpQLScDmsDOvV5wfLtszjHI_IfizyZ6CXcC37Y0pSJXkSOyBlj7rQ/viewform" target="_blank" rel="noopener noreferrer">#cosmos-tech</a> Slack channel to give feedback synchronously. You can also follow Cosmos Tech updates in our Telegram <a href="https://www.t.me/cosmostechstack" target="_blank" rel="noopener noreferrer">announcements</a> channel.</p>
+<h2>IBC Changes</h2>
+<p>Our primary focus regarding IBC is expanding the protocol to support more ecosystems, beginning with connectivity between Cosmos and Ethereum in the initial release of IBC Eureka.</p>
+<p><strong>IBC Eureka will be released towards the end of Q1 in ibc-go v10, it will include:</strong></p>
+<ul><li><strong>Ethereum connectivity</strong> for token transfers backed by ZK light client security.</li>
+<li><strong>Simplified protocol design</strong> — Eureka vastly reduces the complexity of IBC, eliminates the 4-step channel handshake, and makes implementing the protocol in new languages / VMs much easier.</li>
+<li><strong>Simplified timeouts</strong> — Timeout height is removed, and timeouts are supported using timestamps only, making them much easier to reason about</li>
+<li><strong>Encoding flexibility —</strong> Protobuf is no longer required. Applications can use whatever encoding is convenient for their environment</li>
+<li><strong>Enhanced upgradability</strong> — Application versions will be specified in an IBC packet instead of a connection, so developers can upgrade applications with minimal coordination</li>
+</ul>
+<p>Ethereum will be the first non-Cosmos chain with IBC Eureka support. We will expand to additional chains and ecosystems as soon as possible, likely moving to Solana and Ethereum L2s next.</p>
+<p>We want to minimize the overhead on chains when upgrading to Eureka, so we’ve made it compatible Cosmos SDK v0.50. In line with simplifying IBC, we are retracting ibc-go v9 and ICS20 v2 and focusing on making the upgrade from v8 to v10 (the first Eureka compatible ibc-go release) as easy as possible.</p>
+<p>Additionally, we will remove the fee middleware module (ICS-29) in ibc-go v10 due to poor usability.</p>
+<h2>CometBFT Changes</h2>
+<p>We’ve received feedback that faster block times and better reliability under load should be urgently prioritized. We are working to add Comet v1.0 support, which includes some significant block latency improvements, to an upcoming Cosmos SDK release as soon as possible. Afterward, we will continue to prioritize latency until we believe Comet is no longer a bottleneck for block latency.</p>
+<h2>CosmWasm Changes</h2>
+<p>The most common feedback around CosmWasm has been regarding its security. Specifically, we’ve heard improving security is much more important than adding new features at this point, and understandably so! As such, our top priority for CosmWasm is to ensure it’s as secure as possible. A comprehensive audit of the entire CW stack is now in progress, and we’ll keep everyone updated.</p>
+<h2>Cosmos Hub</h2>
+<p>We are hard at work on a robust roadmap for the Cosmos Hub. We plan to publish a separate post about this in the immediate future, and are looking forward to discussing the roadmap with the Cosmos Hub community.</p>
+<h2>Looking ahead</h2>
+<p>As the Cosmos ecosystem continues to expand, we look forward to continuing this synergistic relationship with the community, shaping the roadmap around feedback. Keeping our philosophy of pragmatism and user-focused development will help us –and Cosmos– adapt, build faster, and create a greater impact.</p>
+<p>This article was cross-posted on the Interchain Foundation X.</p>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../cosmos-is-expanding-skip-joins-the-interchain-foundation/"><img src="../art/1c62bd8fc962c2d6.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>Cosmos is expanding</b></span></a>
+    <a class="back" href="../#q1-2025-roadmap-update-for-the-cosmos-stack">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/q1-2025-roadmap-update-for-the-cosmos-stack" target="_blank" rel="noopener noreferrer">cosmos.network/blog/q1-2025-roadmap-update-for-the-cosmos-stack</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

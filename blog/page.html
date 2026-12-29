@@ -13,21 +13,21 @@
 <link rel="preload" href="../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../film.css?v=17">
-<link rel="stylesheet" href="blog.css?v=1">
-<script src="blog.js?v=1" type="module"></script>
+<link rel="stylesheet" href="blog.css?v=2">
+<script src="blog.js?v=2" type="module"></script>
 </head>
-<body class="blog">
-<canvas id="screen" aria-hidden="true"></canvas>
+<body class="read blog">
 <header>
   <a class="home" href="../" aria-label="The Cybernetics, back to the film"><img src="../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
   <nav class="links"><a href="../dashboard/">Dashboard</a><a href="./" aria-current="page">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
 </header>
 <main>
-  <h1>Posts from the <a href="https://cosmos.network/blog">Cosmos blog</a></h1>
+  <h1 class="unseen">Posts from the Cosmos blog</h1>
+  {{first}}
   <ol id="posts">
 {{posts}}  </ol>
+  <button class="next" id="more" type="button" hidden>More posts</button>
 </main>
-<div class="panel"><span class="count" aria-hidden="true"></span><input class="reel" type="range" min="1" value="1" aria-label="Post"><select class="topics" aria-label="Kind of post"><option value="">All posts</option>
-{{topics}}</select></div>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog" target="_blank" rel="noopener noreferrer">cosmos.network/blog</a></footer>
 </body>
 </html>

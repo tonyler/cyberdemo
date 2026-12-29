@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Advancing Open Interoperability Through IBC's Contribution to LF Decentralized Trust</title>
+<meta name="description" content="The Inter-Blockchain Communication protocol (IBC) is joining LF Decentralized Trust, bringing an established interoperability protocol and developer community into a neutral home for open collaboration.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Advancing Open Interoperability Through IBC's Contribution to LF Decentralized Trust">
+<meta property="og:description" content="The Inter-Blockchain Communication protocol (IBC) is joining LF Decentralized Trust, bringing an established interoperability protocol and developer community into a neutral home for open collaboration.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/cabe4e7a82ef5f5c.webp">
+<link rel="canonical" href="https://cosmos.network/blog/advancing-open-interoperability">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#advancing-open-interoperability" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="cabe4e7a82ef5f5c.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/cabe4e7a82ef5f5c.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2026-11-13">13 Nov 2026</time></p>
+      <h1>Advancing Open Interoperability Through IBC's Contribution to LF Decentralized Trust</h1>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p>The Inter-Blockchain Communication protocol (IBC) is joining LF Decentralized Trust, bringing an established interoperability protocol and developer community into a neutral home for open collaboration.</p>
+<p>With the rapid expansion of blockchain networks and decentralized ledgers <a href="https://markets.businessinsider.com/news/currencies/new-survey-shows-american-banks-rapidly-embracing-blockchain-to-offer-faster-cheaper-and-better-financial-services-1036572178" target="_blank" rel="noopener noreferrer">in recent years</a>, secure interoperability between networks has become essential. Institutional and business adoption of blockchain technology has aimed to reduce transaction friction, but a new challenge has emerged: these ledgers need a secure, scalable, and flexible way to communicate and transact with each other.</p>
+<p>The <a href="https://ibcprotocol.dev/" target="_blank" rel="noopener noreferrer">Inter-Blockchain Communication Protocol (IBC)</a> addresses this challenge through an open source interoperability protocol that enables secure communication between independent digital ledgers. It allows networks to verify messages directly, peer-to-peer, without relying on a third-party intermediary or validator network. At the time of its contribution to LF Decentralized Trust (LFDT), IBC has been live in production for over five years and <a href="https://github.com/cosmos/ibc/blob/eb30107f99b9d67a7264aa80b4e37ea964678272/docs/MapOfZones_IBC_Report.pdf" target="_blank" rel="noopener noreferrer">used by over 200 public digital ledgers</a>.</p>
+<p>IBC is network, application, and architecture-agnostic, making it a proven choice for connecting networks with different underlying technologies and security models. It supports EVM networks, including Besu and Ethereum, as well as Cosmos chains and integrations with other enterprise blockchain frameworks.</p>
+<p>Similar to<a href="../ibc-blockchain-tcp-internet/">TCP/IP for the internet</a>, IBC establishes common standards for secure cross-network communication. These standards can be implemented in any programming language and on any network that supports the necessary verification mechanisms, with customization at every layer. IBC enables networks to exchange assets and data while maintaining their own governance and infrastructure.</p>
+<p>Its contribution to LFDT creates an opportunity for developers, institutions, and infrastructure providers to participate in its continued development, contribute technical expertise, and shape the future of open interoperability standards.</p>
+<h2>What is IBC and how does it work?</h2>
+<p>IBC is an interoperability protocol with open standards for exchanging and verifying messages between independent networks. Its specifications are programming language-agnostic, with implementations in <a href="https://ibcprotocol.dev/docs/ibc-go/latest/intro" target="_blank" rel="noopener noreferrer">Go</a> for Cosmos networks, in <a href="https://ibcprotocol.dev/docs/ibc/06-ibc-solidity-contracts/01-overview" target="_blank" rel="noopener noreferrer">Solidity</a> for EVM networks including Besu, and in Rust. Organizations using IBC operate their own infrastructure. The protocol has no fees or costs and does not require a specific token.</p>
+<p>IBC’s architecture can be understood through three layers, each serving a distinct function:</p>
+<ul><li><strong>The application layer</strong>: Defines the business logic behind the messages exchanged between networks, determining what information is sent and what happens when it arrives. This can include transferring an asset or executing a smart contract call.</li>
+<li><strong>The IBC Core layer</strong>: Manages the communication between networks by packaging application messages into packets, routing them to the appropriate application, and recording their progress on-chain.</li>
+<li><strong>The verification layer</strong>: Ensures the authenticity of messages received from other networks. This layer uses light clients to track the state of connected networks and cryptographic proofs to verify that incoming messages correspond to that state.</li>
+</ul>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/34dec8884212cadee29cb11ab217b2a7c851777c-1200x1053.png" target="_blank" rel="noopener noreferrer"><img src="../pics/34dec8884212cade.webp" width="1200" height="1053" alt="Advancing open interoperability" loading="lazy" decoding="async"></a></figure>
+<p>IBC differs from other interoperability solutions by enabling direct verification of cross-chain messages without relying on a separate group of third-party verifiers. A <a href="https://ibcprotocol.dev/docs/ibc/02-how-ibc-works/04-clients-and-counterparties" target="_blank" rel="noopener noreferrer">consensus light client</a> is an on-chain component that maintains a small, verified view of another chain’s state. Each connected ledger maintains a light client of its counterparty: chain A has a light client of chain B, and vice versa. The light client verifies state updates from the counterparty and checks cryptographic proofs against that verified state, allowing each ledger to independently verify messages received from the other.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/43aeffc9cc9055863ea976ad7ecf6abcdcae7832-2048x1229.png" target="_blank" rel="noopener noreferrer"><img src="../pics/43aeffc9cc905586.webp" width="2048" height="1229" alt="Advancing open interoperability" loading="lazy" decoding="async"></a></figure>
+<p>In IBC, each cross-chain message follows a <a href="https://ibcprotocol.dev/docs/ibc/02-how-ibc-works/06-packet-lifecycle" target="_blank" rel="noopener noreferrer">similar path</a>:</p>
+<ul><li>An application submits a message to the IBC core on a source ledger.</li>
+<li>The core creates a packet and stores a fingerprint of that packet called a commitment.</li>
+<li>An off-chain service called a relayer carries the packet and its supporting proof to the destination chain.</li>
+<li>The core on the destination chain receives the packet and verifies its authenticity by checking the proof against the light client of the sending chain. The packet is then sent to the destination application.</li>
+<li>The destination application processes the message and returns an acknowledgement, which travels back the same way with its own proof, allowing the sending application to learn the result.</li>
+</ul>
+<p>IBC&#x27;s security model relies on direct verification of cross-ledger messages. Neither relayers nor any other off-chain or on-chain actors can alter the contents of packets or their associated proofs without invalidating the verification.</p>
+<p>IBC provides implementation flexibility, allowing users to define their own applications and verification methods. It is extensible at every level of the protocol. IBC users can create custom applications or middleware to suit their business needs. This flexibility extends to light clients as well: attestation light clients can support permissioned networks, while consensus light clients or zero-knowledge (zk) clients suit more open security models. As a neutral, open standard, IBC allows implementers to customize and choose the security model and capabilities that meet their requirements, without relying on a third-party intermediary, vendor, or token.</p>
+<p>For more information on how IBC works, visit the <a href="https://ibcprotocol.dev/docs" target="_blank" rel="noopener noreferrer">IBC docs</a>.</p>
+<h2>5+ Years of Production History</h2>
+<p>Since <a href="https://www.mintscan.io/cosmos/tx/C28C4C41F13579441CCA9FF8FE6FBC7C0B891721C1CC981B3BA29A3C2E7BB3FA?sector=message" target="_blank" rel="noopener noreferrer">April 2021</a>, more than <a href="https://github.com/cosmos/ibc/blob/eb30107f99b9d67a7264aa80b4e37ea964678272/docs/MapOfZones_IBC_Report.pdf" target="_blank" rel="noopener noreferrer">$45 billion</a> in transaction volume has moved through IBC, which connects 200+ public networks alongside private networks and consortia. There has never been an exploit of the supported version of the protocol.</p>
+<p>IBC’s experience provides a secure foundation for institutional interoperability. Below are a few examples of IBC in use by institutions and payment networks:</p>
+<ul><li><strong>Digital securities settlement:</strong> In collaboration with Mitsubishi UFJ Trust and Banking, Datachain <a href="https://www.datachain.jp/news/demo-of-cross-chain-digital-securities-settlement-with-stablecoin-using-ibc-and-lcp" target="_blank" rel="noopener noreferrer">demonstrated cross-chain settlement of digital securities using stablecoins</a>, connecting Corda and GoQuorum. The demonstration uses IBC to coordinate atomic DvP(delivery-versus-payment) settlement between securities and payments.</li>
+<li><strong>International stablecoin remittance:</strong> Progmat launched <a href="https://www.fintechobserver.com/progmat-datachain-launch-cross-border-stablecoin-transfer-network/" target="_blank" rel="noopener noreferrer">Project Pax</a>, with input from Mitsubishi UFJ Financial Group, to develop cross-border stablecoin transfers using Swift’s existing messaging interfaces. IBC and Datachain’s LCP middleware facilitated these transfers between chains.</li>
+<li><strong>Tokenized asset interoperability:</strong> Cosmos Labs and Peersyst Technology joined <a href="https://fintech-pulse.com/news/cosmos-labs-and-peersyst-partner-with-lnet-to-pioneer-tokenized-finance-in-latin-america/" target="_blank" rel="noopener noreferrer">CBWeb3</a>, an Inter-American Development Bank Lab initiative with LNET exploring interoperability between central bank digital currencies (CBDCs) and tokenized assets in Latin America and the Caribbean powered by IBC.</li>
+<li><strong>Instant and Cross-border payments:</strong> Cosmos Labs and Peersyst are collaborating with the Central Bank of Honduras on cross-border movement of tokenized assets with IBC interoperability. The Bank’s <a href="https://www.bch.hn/estadisticos/GIE/LIBMemoria/Memoria%20Anual%202025.pdf" target="_blank" rel="noopener noreferrer">2025 annual report</a> records the memorandum of understanding establishing the academic and technical collaboration.</li>
+</ul>
+<p>These projects illustrate how institutions are using IBC across different ledger technologies while retaining control over their infrastructure and choosing verification methods that meet their needs.</p>
+<h2>The importance of neutral governance</h2>
+<p>An interoperability standard must accommodate the different needs, technologies, priorities, and commercial interests of the networks it connects. IBC’s open specifications allow organizations to implement the protocol within their existing infrastructure and adapt their implementations as their needs evolve.</p>
+<p>For organizations considering long-term adoption, the way a standard is developed and governed is equally important. They need confidence that its development will address shared requirements without locking them into a single provider’s technology or priorities. Open source development allows participants to inspect the code and contribute improvements, while neutral governance gives organizations a framework to participate in decisions about the protocol’s future.</p>
+<p>By joining LFDT, <a href="https://www.lfdecentralizedtrust.org/projects/ibc" target="_blank" rel="noopener noreferrer">IBC</a> will operate under a neutral governance framework that supports transparent development and broader industry participation. Initial maintainers from Cosmos, Datachain, and OpenZeppelin will contribute their expertise alongside developers, institutions, and infrastructure providers, creating opportunities for more enterprises to participate in IBC&#x27;s continued development.</p>
+<h2>Get involved</h2>
+<p>IBC’s ongoing development draws on the experience of its developer community, network operators, and organizations implementing the protocol across different ledger technologies. Under LFDT, established maintainers, new developers, financial institutions, and infrastructure providers can all contribute.</p>
+<p>The project’s initial maintainers include contributors from Cosmos Labs, OpenZeppelin, and Datachain. They form the initial <a href="https://github.com/cosmos/ibc/blob/main/GOVERNANCE.md" target="_blank" rel="noopener noreferrer">Technical Steering Committee</a> (TSC), which oversees the technical direction of IBC contributions and development. The governance processes are outlined on <a href="https://github.com/cosmos/ibc/blob/main/GOVERNANCE.md" target="_blank" rel="noopener noreferrer">Github</a>.</p>
+<p>Developers can contribute by participating in discussions, proposing new solutions, improving tooling and documentation, or reviewing proposals and pull requests. Financial institutions and infrastructure providers can share technical and operational requirements, propose new standards, and contribute findings from integration and deployments.</p>
+<p>To propose a feature or change, open an issue in the <a href="https://github.com/cosmos/ibc/issues" target="_blank" rel="noopener noreferrer">IBC repository</a> using the feature template. For open questions, use GitHub Discussions. Contributors can also comment on existing issues and explore ideas with the community. If you think you have found a security vulnerability, do not open a public issue; follow the process in <a href="https://github.com/cosmos/ibc/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>.</p>
+<p>Before participating, read the <a href="https://github.com/cosmos/ibc/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">contribution guidelines</a> for the proposal and review process, and explore the <a href="https://ibcprotocol.dev/docs" target="_blank" rel="noopener noreferrer">IBC technical documentation</a> for more information.</p>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../private-key-security-in-post-quantum-setting/"><img src="../art/e12d6b5db977f5a3.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>Private key security for digital asset custody in a post-quantum setting</b></span></a>
+    <a class="back" href="../#advancing-open-interoperability">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/advancing-open-interoperability" target="_blank" rel="noopener noreferrer">cosmos.network/blog/advancing-open-interoperability</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

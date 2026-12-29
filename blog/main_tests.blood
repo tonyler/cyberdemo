@@ -7,9 +7,7 @@ test "posts are read across pieces, newest first, without hidden ones" {
     assert list.len() == 2
     assert list[0].slug == "new-one"
     assert list[0].text == "$$5 a day"
-    assert list[0].topic == ""
     assert list[1].title == "Old \"one\" } <b>"
-    assert list[1].topic == "Technical"
     assert list[1].text == ""
     assert list[1].image == "ab-1x1.png"
 }
@@ -31,15 +29,26 @@ test "an empty or much shorter list is not believed" {
 }
 
 test "a post becomes a headline and a small line, with its words made safe" {
-    let p = Post { slug: "a-b", title: "Pax <b>: Fast & safe", date: "2026-03-01", topic: "Technical", text: "", image: "0123456789abcdef01-1x1.png" }
-    let html = entry(p)
-    assert html.contains("<span>Pax &lt;b&gt;</span></h2>")
-    assert html.contains("<span>Fast &amp; safe</span></p>")
-    assert html.contains("1 Mar 2026 · Technical")
-    assert html.contains("data-art=\"0123456789abcdef.webp\"")
+    let p = Post { slug: "a-b", title: "Pax <b>: Fast & safe", date: "2026-03-01", text: "", image: "0123456789abcdef01-1x1.png" }
+    for html in [card(p, true), first(p, true)] {
+        assert html.contains(">Pax &lt;b&gt;</h")
+        assert html.contains(">Fast &amp; safe</p>")
+        assert html.contains("href=\"a-b/\" aria-label")
+        assert html.contains(">1 Mar 2026</time>")
+    }
+    assert card(p, false).contains("href=\"https://cosmos.network/blog/a-b\" target")
+    assert card(p, true).contains("src=\"card/0123456789abcdef.png\"")
+    assert first(p, true).contains("data-art=\"0123456789abcdef.webp\"")
 }
 
 test "a long headline stops at a whole word" {
     assert short("Cosmos 2026 Year in Review") == "Cosmos 2026 Year in Review"
     assert short("Cosmos Labs, Peersyst y LNET se asocian en CBWeb3 para impulsar las finanzas tokenizadas") == "Cosmos Labs, Peersyst y LNET se asocian en CBWeb3 para…"
+}
+
+test "links to our own posts stay here, others go to the original" {
+    let known = Set.new<str>()
+    known.insert("a-b")
+    let html = "<a href=\"https://cosmos.network/blog/a-b\" target=\"_blank\" rel=\"noopener noreferrer\">x</a> <a href=\"https://cosmos.network/blog/c\" target=\"_blank\" rel=\"noopener noreferrer\">y</a>"
+    assert at_home(html, known) == "<a href=\"../a-b/\">x</a> <a href=\"https://cosmos.network/blog/c\" target=\"_blank\" rel=\"noopener noreferrer\">y</a>"
 }

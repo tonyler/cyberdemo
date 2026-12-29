@@ -1,0 +1,38 @@
+<p>Permissionless contract upload was deprecated for CosmWasm on November 30, 2026. Teams that run a CosmWasm chain should restrict contract upload to governance now. Since November 30, bug bounties are no longer paid for bugs that an attacker can exploit only through permissionless upload.</p>
+<h2>What Led to This Decision</h2>
+<p>Since July, researchers have sent the Cosmos <a href="http://immunefi.com/bug-bounty/cosmos/information/" target="_blank" rel="noopener noreferrer">bug bounty program</a> numerous reports against Wasmer&#x27;s Singlepass compiler, which wasmvm uses to compile every CosmWasm contract. In every one of those reports, the attacker starts by uploading their own contract. In September, we disclosed <a href="https://github.com/CosmWasm/advisories/blob/main/CWAs/CWA-2026-006.md" target="_blank" rel="noopener noreferrer">CWA-2026-006</a>, a sandbox escape that let an attacker mint tokens and permanently drain funds, and paid $50,000 for the report. Teams running affected chains were recommended to restrict uploads on October 19 as a result.</p>
+<p>Researchers and attackers both use AI tools to hunt for bugs. In September, <a href="https://cloud.google.com/blog/topics/threat-intelligence/vulnerability-discovery-and-exploitation-trends-in-the-ai-era" target="_blank" rel="noopener noreferrer">Google&#x27;s Threat Intelligence Group reported</a> that AI is &quot;measurably changing&quot; the pace of vulnerability discovery and exploitation. We expect researchers to find more Singlepass escapes similar to CWA-2026-006, and to find them faster.</p>
+<p>CosmWasm uses the Wasmer Singlepass compiler as a dependency, meaning it is maintained by the Wasmer team. Cosmos does not write or maintain the compiler. Wasmer does not run a bug bounty, and reporters instead submit reports to the Cosmos program; however, Wasmer offers limited upstream security support.</p>
+<p>We can no longer endorse or recommend permissionless configurations given the large volume of severe vulnerability reports we have received recently for Wasmer and the limited upstream security support. As always, developers are free to make their own choices. Ours is to strongly recommend restricting permissionless contract upload to governance. This prevents attackers from uploading malicious contracts, protecting user security.</p>
+<h2>Migrating to Governance-Only Contract Upload</h2>
+<p>Teams running CosmWasm chains should review their contract upload settings and restrict permissions to governance or a limited set of trusted accounts.</p>
+<p>In wasmd, configure code_upload_access based on the permissions required:</p>
+<ul><li><strong>Governance-only uploads:</strong> Set code_upload_access to ACCESS_TYPE_NOBODY. After that, only governance, or whichever account the chain has designated as its wasm authority, can upload code.</li>
+<li><strong>Restricted uploads:</strong> Set code_upload_access to ACCESS_TYPE_ANY_OF_ADDRESSES to allow a short list of trusted accounts to upload code.</li>
+</ul>
+<p>By default, wasmd sets this parameter to ACCESS_TYPE_EVERYBODY, meaning any account can upload code if the chain&#x27;s team has not changed the setting. On most chains, x/gov acts as the wasm authority, and validators must pass a governance proposal to change the setting.</p>
+<h2>Singlepass Vulnerabilities</h2>
+<p>Several of the Singlepass reports are critical.</p>
+<p>wasmvm releases before v2.2.9 on 2.2, v2.3.5 on 2.3, and v3.0.8 on 3.0 still contain the code vulnerable to CWA-2026-006. Teams on those releases should upgrade wasmvm as well as restrict uploads, because the old compiler still runs every contract already stored on the chain.</p>
+<h2>Limits of the Restriction</h2>
+<p>A chain that restricts uploads still runs the same compiler with the same bugs.</p>
+<ul><li>wasmd checks the setting only on new uploads. Audit the contracts already stored on the chain.</li>
+<li>Any address that was granted upload rights can still upload until governance revokes them.</li>
+<li>After the change, validators decide which code the chain stores, and an account cannot upload code just by paying the fee.</li>
+</ul>
+<h2>Bug Bounty Scope</h2>
+<p>As of November 30, 2026, we no longer pay bounties for bugs that require permissionless upload. A bug falls in that group when an attacker can exploit it only by uploading a contract to a chain that allows any account to upload.</p>
+<p>The <a href="https://immunefi.com/bug-bounty/cosmos/scope/" target="_blank" rel="noopener noreferrer">program scope</a> will continue to include bugs that affect chains with permissioned upload. The new scope matches the recommended configuration.</p>
+<p>We judge reports that arrive before November 30 under the scope that applied when they arrived.</p>
+<h2>Follow-up</h2>
+<ul><li>We are working through the Singlepass reports with Wasmer and will publish an advisory as each fix goes public.</li>
+<li>We are tracking which chains still allow permissionless upload with the aim of reaching those teams directly.</li>
+</ul>
+<p>If you run CosmWasm in production, email <a href="mailto:security@cosmos.network">security@cosmos.network</a> with the code_upload_access value on your chain and the wasmd and wasmvm versions you run.</p>
+<h2>Security Guidance and Resources</h2>
+<p>For more information on security disclosures, vulnerability reporting, and ongoing security updates, refer to the following resources:</p>
+<ul><li><a href="https://github.com/cosmos/.github/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">The patching and disclosure policy</a></li>
+<li><a href="https://immunefi.com/bug-bounty/cosmos/information/" target="_blank" rel="noopener noreferrer">Report a vulnerability</a> through the bug bounty program</li>
+<li><a href="https://forms.gle/zAdhVN7WTw7Vn2GJ6" target="_blank" rel="noopener noreferrer">Sign up for private security notifications</a> for teams that run the Cosmos stack in production</li>
+<li><a href="https://github.com/cosmos/security" target="_blank" rel="noopener noreferrer">Advisories, audits and incident communications</a></li>
+</ul>

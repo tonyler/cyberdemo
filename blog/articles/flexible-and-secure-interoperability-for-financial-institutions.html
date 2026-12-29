@@ -1,0 +1,29 @@
+<p>The Inter-Blockchain Communication Protocol (IBC) is the Cosmos ecosystem’s flagship interoperability standard, and its reach extends well beyond Cosmos-native chains. It now connects to networks including Ethereum, Solana, Optimism, Hyperledger Besu, and more.</p>
+<p>For enterprise operators, this breadth of connectivity is table stakes. What matters equally is how securely, reliably, and transparently those connections operate in production. That’s where two new infrastructure components come in: the <a href="https://github.com/cosmos/ibc-relayer" target="_blank" rel="noopener noreferrer">IBC Relayer</a> and the <a href="https://github.com/cosmos/ibc-attestor" target="_blank" rel="noopener noreferrer">IBC Attestor</a>. Together, they provide enterprises with the security controls, compliance tooling, and observability required to run cross-ledger infrastructure in regulated production environments.</p>
+<p>This post provides a technical overview of what each component does, how they work together, and how the system architecture is structured.</p>
+<h2>The IBC Attestor: Lightweight, Pluggable Trust</h2>
+<p>The IBC Attestor is a stateless trust layer behind cross-chain data and asset transfers over IBC. It does not move tokens itself. Rather, it produces cryptographic attestations of transaction status, so other components can relay those transactions with confidence. It supports counterparty trust by providing explicit, verifiable signatures governed by enterprise security rules.</p>
+<p>An attestor&#x27;s job is simple: watch the ledger, verify its state, and provide a signature. Each chain type (EVM, Cosmos, Solana) has its own adapter that knows how to query and understand block state. It is a chain-agnostic service.</p>
+<h3>Security Properties</h3>
+<p>The relayer supports external key management through a remote signing interface: signing keys can reside in an existing KMS or HSM deployment, accessed via a dedicated signing service. This means private keys remain isolated from the relayer process, and operators can integrate cross-chain relaying into their existing security infrastructure without modifying key custody workflows.</p>
+<p>The combination of request-driven execution, externalized signing, and comprehensive metrics means the relayer operates as managed, production-grade infrastructure with the same operational rigor teams expect from core network services.</p>
+<h2>System Architecture</h2>
+<p>Returning to the treasury team in New York, they need to issue on-chain assets and transfer them securely to partner institutions and regulated counterparties across connected networks. This requires predictability, resilience, strong security controls, and a complete audit trail.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/bc56a9aa7499b50576e4c98e10328ff4a90c3fdb-1295x530.png" target="_blank" rel="noopener noreferrer"><img src="../pics/bc56a9aa7499b505.webp" width="1295" height="530" alt="Relayer system architecture" loading="lazy" decoding="async"></a></figure>
+<p>At a high level, their flow looks like this:</p>
+<ol><li>A transfer starts on the source network.The transfer is submitted, and a cross-chain message is created.</li>
+<li>The relayer takes over execution.The transfer is submitted to the relayer, which records it, queues work, and manages delivery.</li>
+<li>Attestors independently verify what happened.Multiple attestor services observe the same state change and produce signed attestations.</li>
+<li>Signatures are collected to the required threshold. Attestations are gathered until the policy is satisfied (for example, 3 of 5).</li>
+<li>The destination network processes the transfer.The relayer submits the destination transaction using that verified attestation data.</li>
+<li>The full lifecycle is closed and tracked.Status is updated end-to-end, and metrics are emitted to dashboards. The full lifecycle is transparent and persisted in a database, so that compliance has a complete audit trail.</li>
+</ol>
+<p>The reverse direction follows the same model. That symmetry is what makes the stack practical in production: one operational pattern, one trust model, and one monitoring surface across multiple network pairs.</p>
+<h2>Why This Matters for Enterprise</h2>
+<p>Enterprise blockchain deployments live and die on security, compliance, and observability. The IBC Relayer and Attestor are designed with all three in mind as first-class constraints.</p>
+<p>For teams like that New York treasury desk, this is what turns cross-chain into a repeatable business capability. Whether you are connecting Cosmos to Ethereum, Solana, or any other network environment, you get the same guarantees: verifiable trust, controlled execution, and full lifecycle visibility.</p>
+<p><em>The IBC Relayer and IBC Attestor are components that can be licensed through Cosmos Enterprise. For more information, contact <a href="mailto:institutions@cosmoslabs.io">institutions@cosmoslabs.io</a>.</em></p>
+<h3>Further resources:</h3>
+<p>Docs: <a href="https://docs.cosmos.network/enterprise/components/interoperability/deployment" target="_blank" rel="noopener noreferrer">https://docs.cosmos.network/enterprise/components/interoperability/deployment</a></p>
+<p>IBC relayer source code: <a href="https://github.com/cosmos/ibc-relayer" target="_blank" rel="noopener noreferrer">https://github.com/cosmos/ibc-relayer</a></p>
+<p>IBC attestor source code: <a href="https://github.com/cosmos/ibc-attestor" target="_blank" rel="noopener noreferrer">https://github.com/cosmos/ibc-attestor</a></p>

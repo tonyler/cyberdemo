@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds the blog page into ../web/blog from posts.json and page.html. Usage: ./build.sh
+# Builds the blog into ../web/blog from posts.json, the saved texts and the two templates. Usage: ./build.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$HOME/.blood/bin:$PATH"
 mkdir -p build
 blood build -o build/feed
-./build/feed page ../web/blog/posts.json page.html ../web/blog/index.html
-python3 art.py ../web/blog
+./build/feed pages ../web/blog/posts.json . articles ../web/blog
+python3 art.py ../web/blog articles

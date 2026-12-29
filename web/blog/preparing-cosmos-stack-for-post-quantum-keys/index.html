@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preparing the Cosmos Stack for Post-Quantum Keys</title>
+<meta name="description" content="Cosmos Labs will support one set of Cosmos stack versions at a time, starting with our post-quantum release in Q1 2027.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Preparing the Cosmos Stack for Post-Quantum Keys">
+<meta property="og:description" content="Cosmos Labs will support one set of Cosmos stack versions at a time, starting with our post-quantum release in Q1 2027.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/dda4e090b323a3c3.webp">
+<link rel="canonical" href="https://cosmos.network/blog/preparing-cosmos-stack-for-post-quantum-keys">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#preparing-cosmos-stack-for-post-quantum-keys" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="dda4e090b323a3c3.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/dda4e090b323a3c3.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2026-12-21">21 Dec 2026</time></p>
+      <h1>Preparing the Cosmos Stack for Post-Quantum Keys</h1>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p>Cosmos Labs, the subsidiary leading the development and growth of Cosmos, will support one set of Cosmos stack software at a time, starting with our post-quantum release in Q1 2027. Older versions will receive security patches for three months after that release, and then reach end of life.</p>
+<h2>A Simplified Release Process</h2>
+<p>We are making this change based on how the release family policy and the new monthly patching process have worked for chains, and on feedback we received. Our goal is to simplify the release processes so that every team using the Cosmos stack knows which software to run and what to expect from our engineering team.</p>
+<p>We are also bringing post-quantum cryptography to the Cosmos stack. Instead of adding it to each older version, we will build it into a single release that all ledgers can upgrade to. To learn more about our 2027 plan and the post-quantum working group, read <a href="../post-quantum-readiness-cosmos-stack/">Post-quantum readiness for the Cosmos Stack</a>.</p>
+<h2>Updated Release Policy</h2>
+<ul><li>We will support one version each of Cosmos SDK, CometBFT, Cosmos EVM and CosmWasm, tested together for compatibility and released together when an update to one requires updates to the others.</li>
+<li>We will replace a version only for an API-breaking change. We call this a graduation.</li>
+<li>We will ship security patches for a replaced version for only three months, after which it reaches end of life. We will publish its end-of-life date on the <a href="https://docs.cosmos.network/sdk/latest/release-family" target="_blank" rel="noopener noreferrer">supported versions page</a> on the day the version is replaced.</li>
+<li>Security fixes override every other rule, and we will fix actively exploited vulnerabilities in supported versions immediately, without waiting for the monthly patching cycle.</li>
+</ul>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/26291c850ef64c589a55b797bc2aacd1e0a373d6-1999x833.png" target="_blank" rel="noopener noreferrer"><img src="../pics/26291c850ef64c58.webp" width="1999" height="833" alt="Cosmos Stack for Post-Quantum" loading="lazy" decoding="async"></a></figure>
+<p><em>Figure 1. CometBFT, Cosmos SDK, Cosmos EVM and wasmd graduate together in month 3. Cosmos EVM graduates alone in month 5, so for one month two of its versions are in their three-month security-patch window at once.</em></p>
+<h2>Timeline</h2>
+<p>Our post-quantum release, planned for Q1 2027, will be the first under this policy. We will share the details of that release soon.</p>
+<p>Until then, ledgers should not enable post-quantum consensus keys. Cosmos SDK v0.54 and CometBFT v0.39 no longer receive patches, so teams running these versions should upgrade to Cosmos SDK v0.55 and CometBFT v0.40 now.</p>
+<h2>Benefits of the Updated Release Policy for Ledgers</h2>
+<ul><li>A clear end-of-life date for every version.</li>
+<li>Fewer forced upgrades.</li>
+<li>Faster security patches, with fewer versions to maintain.</li>
+<li>One release with post-quantum keys for accounts and validators.</li>
+</ul>
+<h2>Frequently Asked Questions</h2>
+<p><strong>How does IBC (The Inter-Blockchain Communication Protocol) fit into this policy?</strong></p>
+<p>IBC is hosted by LF Decentralized Trust. Cosmos Labs engineers are among its maintainers, and the maintainers release the IBC components. We will not replace a Cosmos SDK or CometBFT version until a compatible ibc-go release exists, so every ledger on the supported set will have an IBC version to run.</p>
+<p><strong>Should my ledger enable post-quantum keys now?</strong></p>
+<p>No. Existing accounts must be rekeyed before a ledger can move to post-quantum keys, and the post-quantum release will add rekeying. Until then, do not enable ML-DSA consensus keys.</p>
+<p><strong>What if my ledger needs more than three months to upgrade?</strong></p>
+<p>Teams that need a longer support window can <a href="https://cosmos.network/contact" target="_blank" rel="noopener noreferrer">contact us</a> to discuss or set up a support agreement.</p>
+<p><strong>Does this change how we report vulnerabilities?</strong></p>
+<p>No. Keep reporting vulnerabilities through the <a href="https://immunefi.com/bug-bounty/cosmos/information/" target="_blank" rel="noopener noreferrer">Cosmos bug bounty program</a>.</p>
+<h2>Resources</h2>
+<ul><li><a href="https://docs.cosmos.network/sdk/latest/release-family" target="_blank" rel="noopener noreferrer">Supported versions and end-of-life dates</a></li>
+<li><a href="../post-quantum-readiness-cosmos-stack/">Post-quantum readiness for the Cosmos Stack</a></li>
+<li><a href="https://github.com/cosmos/.github/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">The patching and disclosure policy</a></li>
+<li><a href="https://immunefi.com/bug-bounty/cosmos/information/" target="_blank" rel="noopener noreferrer">Report a vulnerability</a> through the bug bounty program</li>
+<li><a href="https://forms.gle/zAdhVN7WTw7Vn2GJ6" target="_blank" rel="noopener noreferrer">Sign up for private security notifications</a> for teams that run the Cosmos stack in production</li>
+</ul>
+<p>Please continue to share your feedback as we iterate on our processes and build a more secure Cosmos.</p>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../digital-asset-custody-institutional-tokenization/"><img src="../art/40e831bfda4b580f.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>Digital Asset Custody and the Road to Institutional Tokenization</b></span></a>
+    <a class="back" href="../#preparing-cosmos-stack-for-post-quantum-keys">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/preparing-cosmos-stack-for-post-quantum-keys" target="_blank" rel="noopener noreferrer">cosmos.network/blog/preparing-cosmos-stack-for-post-quantum-keys</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Improved Security Processes for the Age of AI</title>
+<meta name="description" content="See how Cosmos is strengthening security across the Cosmos Stack with updated vulnerability patching, disclosure and KYC policies, alongside new ledger security features.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Improved Security Processes for the Age of AI">
+<meta property="og:description" content="See how Cosmos is strengthening security across the Cosmos Stack with updated vulnerability patching, disclosure and KYC policies, alongside new ledger security features.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/ff42025347ddb459.webp">
+<link rel="canonical" href="https://cosmos.network/blog/cosmos-security-update">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#cosmos-security-update" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="ff42025347ddb459.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/ff42025347ddb459.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2026-10-12">12 Oct 2026</time></p>
+      <h1>Improved Security Processes for the Age of AI</h1>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p>Security is at the heart of digital ledger software, and this is nowhere truer than in the Cosmos stack. Cosmos Labs has a long history of security operations and practices that have evolved as the Cosmos stack has expanded and matured. Currently, AI is posing one of the largest upheavals in the software world, as frontier models are able to identify vulnerabilities that have been long undetected, especially in open source software.</p>
+<p>For example, in June 2026, an autonomous agent read about 1.5 million lines of <a href="https://ffmpeg.org/" target="_blank" rel="noopener noreferrer">FFmpeg</a>&#x27;s C code for roughly $1,000 and <a href="https://thehackernews.com/2026/06/ai-agent-uncovers-21-zero-days-in.html" target="_blank" rel="noopener noreferrer">reported 21 zero-days</a>. The oldest had been in the codebase since 2003. This is just one of many examples throughout the broader software ecosystem outside of blockchain.</p>
+<p>In light of these changes and in response to recent security incidents, we are undergoing a holistic overhaul of our security practices and are evolving to meet this moment. We previously shared some of our commitments to improvements in a recent <a href="https://github.com/cosmos/security/blob/main/communications/cosmos_evm_GHSA-7g4w-cg88-2cq2_post_mortem.md" target="_blank" rel="noopener noreferrer">security post-mortem</a>, and this blog is the first step in delivering on them. These announcements are a step in an ongoing effort to strengthen security across the Cosmos technology stack, with continued improvements to our practices remaining a cornerstone of our stack.</p>
+<h2>Policy Changes</h2>
+<h3>Patching Policy</h3>
+<p>We are overhauling the patching policy for vulnerabilities in the Cosmos stack, with an emphasis on improving predictability and transparency for users. We have gathered and listened to ecosystem and client feedback in shaping the direction of our security program and the changes outlined below. We have heard that ad-hoc processes put strain on organizations, that more transparency is needed for teams to make informed decisions for critical software, and that our program must change and adapt with this shifting landscape.</p>
+<ul><li>The policy applies to the components in our <a href="https://immunefi.com/bug-bounty/cosmos/scope/" target="_blank" rel="noopener noreferrer">bug bounty scope</a>, including the Cosmos SDK, CometBFT, IBC, Cosmos EVM and the CosmWasm repositories.</li>
+<li>Every severity is patched privately. There is no longer a public patching path for low, medium, or high severity vulnerabilities.</li>
+<li>Patches are published on a monthly cycle, at the start of each month.</li>
+<li>We publish a full GHSA for every vulnerability, whatever its severity.</li>
+<li>Teams that pass KYC receive the patch and the full details before publication, so they can remediate privately. More on KYC below.</li>
+<li>A vulnerability under active exploitation leaves the cycle and is handled immediately as an incident.</li>
+</ul>
+<p>Patching will now be a private process. Doing everything in private maximizes security, by eliminating the risk of public AI scanning and any other disclosure while a fix is being rolled out. It also eliminates the chance that a bug can be publicly disclosed as a lower severity vulnerability, but be chained with another known or unknown vulnerability for a higher severity impact.</p>
+<p>The disclosure embargo is now the same for every severity. The patch and its advisory are published at the start of the following month, so a vulnerability remains publicly undisclosed for no more than about a month. A critical stays private for at least ten days before that monthly release, therefore affected chains have time to act. Each advisory links to its patch, which includes the root cause and a reproducing test.</p>
+<p>The Cosmos ecosystem includes a variety of institutions and blockchains each with their own custom uses of the stack. While we can evaluate the severity and impact of vulnerabilities, we cannot guarantee that our evaluation covers cases where teams have modified, forked or used the Cosmos stack in specific ways. What we can do is give teams as much information as possible, including the impact we discovered and full end-to-end reproductions, so they can validate and make decisions on their own with full transparency from the Cosmos team.</p>
+<p>The updated patching policy can be found <a href="https://github.com/cosmos/.github/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">here</a>.</p>
+<h3>Security Contacts</h3>
+<p>This more transparent patching policy requires more trust between users and Cosmos Labs, and vice versa. As a result, we are implementing a more comprehensive security contact policy to support this.</p>
+<p>Access is granted to chain development teams and to major exchange partners. Both must have passed KYC and be running the software in production. Once a team has access, the patches in that month&#x27;s private repository are available to build against, including copying the source into their own build. The policy requires teams to keep those patches confidential until Cosmos Labs publishes them. That means not publishing the source anywhere, and not passing it to outside security teams, end users, validators or node operators. Shipping a binary built from the patch is fine.</p>
+<p>The private repositories remain available for two weeks after the monthly public release, hence teams have time to move back to the public tags.</p>
+<p>Please fill out the <a href="https://forms.gle/zAdhVN7WTw7Vn2GJ6" target="_blank" rel="noopener noreferrer">following form</a> to become eligible for our KYC process. You will receive a follow-up email from <a href="mailto:kyc@cosmos.network">kyc@cosmos.network</a>.</p>
+<h3>Code of Conduct and Contribution Guidelines</h3>
+<p>Recent developments in the security landscape have also changed how projects are maintained. There is now a single <a href="https://github.com/cosmos/.github/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener noreferrer">Code of Conduct</a> served to every repository in the Cosmos organization, and a <a href="https://github.com/cosmos/.github/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">contributing guide</a> for the repositories that do not keep their own.</p>
+<p>The disclosure policy now sets out the <a href="https://github.com/cosmos/.github/blob/main/SECURITY.md#consequences-of-improper-disclosure" target="_blank" rel="noopener noreferrer">consequences</a> of publishing vulnerability details before their disclosure date, from a written warning through to a permanent block from the Cosmos GitHub organization. Reports of improper behavior help improve security for the whole ecosystem. Appeals and reports go to <a href="mailto:conduct@cosmos.network">conduct@cosmos.network</a>, which is independent of the team that issues these consequences.</p>
+<h3>Immunefi Program Changes</h3>
+<p>The Cosmos stack bug bounty will <a href="https://immunefi.com/bug-bounty/cosmos/information/" target="_blank" rel="noopener noreferrer">continue to be hosted on Immunefi</a>. Vulnerability reports and subsequent communications are handled through the Immunefi platform.</p>
+<p>Rewards are now restructured:</p>
+<ul><li>Critical: $50,000</li>
+<li>High: $4,000</li>
+<li>Medium: $1,000</li>
+<li>Low: $500</li>
+</ul>
+<p>We strongly encourage researchers to target critical vulnerabilities, because they pose a risk to user funds and therefore provide the greatest benefit to the community when addressed.</p>
+<p>Addressing other vulnerabilities across the Cosmos stack remains relevant. This change aims to align researcher incentives with finding fund-loss vulnerabilities, so we can prioritize those fixes across the stack.</p>
+<p>The full scope of our program is on its <a href="https://immunefi.com/bug-bounty/cosmos/scope/" target="_blank" rel="noopener noreferrer">page</a>.</p>
+<h2>Ledger Security</h2>
+<p>We are also excited to announce a new update to the Cosmos stack, fully centered on ledger-level security. Enterprises and validators need more secure methods for operating Cosmos software and we are delivering new versions of Cosmos SDK and CometBFT with key features like the long-requested <a href="https://docs.cosmos.network/sdk/latest/keys/key-rotation" target="_blank" rel="noopener noreferrer">validator key rotation</a> and more native <a href="https://docs.cosmos.network/sdk/latest/kms/remote-signing" target="_blank" rel="noopener noreferrer">remote signing</a> capabilities.</p>
+<p>The Cosmos stack officially has <a href="https://docs.cosmos.network/sdk/latest/keys/post-quantum-keys" target="_blank" rel="noopener noreferrer">post-quantum support</a>, with the <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf" target="_blank" rel="noopener noreferrer">ML-DSA</a> quantum-resistant signing scheme being released and supported across the board. ML-DSA is available for both validator and account keys, which means a chain can move to a fully quantum-resistant architecture as defined today. Chains that keep Ethereum-compatible accounts stay on secp256k1 for account keys.</p>
+<p>These timelines are not far out, with NIST deprecating RSA-2048 and ECC-256 in 2030 and the G7 Cyber Expert Group asking financial institutions to migrate their critical systems between 2030 and 2032. Once a chain has enabled ml_dsa_65 and its IBC counterparties are running CometBFT v0.40.0, v0.38.26, or later, validators can <a href="https://docs.cosmos.network/sdk/latest/keys/migrate-validator-ml-dsa" target="_blank" rel="noopener noreferrer">move to ML-DSA keys</a> at their own pace, outside any coordinated upgrade. The network is post-quantum secure once two thirds of voting power has rotated.</p>
+<p><a href="https://github.com/cosmos/kms" target="_blank" rel="noopener noreferrer">cosmos/kms</a> signs through hardware security modules and key management services, so the validator uses FIPS 140-3 validated modules, which FedRAMP-authorized deployments require. It replaces <a href="https://github.com/iqlusioninc/tmkms" target="_blank" rel="noopener noreferrer">TMKMS</a>, maintained by <a href="https://iqlusion.io" target="_blank" rel="noopener noreferrer">Iqlusion</a>, and there is a <a href="https://docs.cosmos.network/sdk/latest/kms/migrate-from-tmkms" target="_blank" rel="noopener noreferrer">migration guide</a> for teams moving across.</p>
+<p>The 2026.1 Ledger Security release is across four artifacts, <a href="https://docs.cosmos.network/sdk/latest/upgrade/v0.55" target="_blank" rel="noopener noreferrer">bundled together</a> and joining the <a href="https://docs.cosmos.network/sdk/latest/upgrade/v0.55-release" target="_blank" rel="noopener noreferrer">existing 2026.1 release family</a>:</p>
+<ul><li><a href="https://github.com/cosmos/cosmos-sdk/releases/tag/v0.55.0" target="_blank" rel="noopener noreferrer">Cosmos SDK v0.55.0</a></li>
+<li><a href="https://github.com/cometbft/cometbft/releases/tag/v0.40.0" target="_blank" rel="noopener noreferrer">CometBFT v0.40.0</a></li>
+<li><a href="https://github.com/cosmos/cosmos-sdk/releases/tag/enterprise%2Fpoa%2Fv1.1.0" target="_blank" rel="noopener noreferrer">enterprise PoA module v1.1.0</a></li>
+<li><a href="https://github.com/cosmos/kms/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">cosmos/kms v0.1.0</a></li>
+</ul>
+<p>We published an official ledger blog with all the details on October 8. Check <a href="../post-quantum-ledger-security-20261/">more details here</a>.</p>
+<h2>Moving Forward</h2>
+<p>As mentioned, this blog marks the first step of a major commitment to hardening security across the Cosmos stack. We have made significant improvements to our vulnerability remediation process to better support Cosmos stack users, and also delivered a new stack release that improves the security of ledger operations.</p>
+<p>Moving forward, we will be focusing our efforts on the following:</p>
+<ul><li>Continuously iterating on the vulnerability remediation policies with the operator community and enterprises</li>
+<li>Developing in-house resources to use AI for preemptive scanning of software, including code already in production, to proactively identify vulnerabilities</li>
+<li>Revamping internal auditing processes with overhauled threat modeling based on incident records, to catch problems before code is released</li>
+</ul>
+<p>The Cosmos security team wants to make sure we are sharing these developments in a way that allows greater transparency for users. Please continue to share your feedback at <a href="mailto:security@cosmos.network">security@cosmos.network</a> as we iterate our processes and build a more secure Cosmos.</p>
+<h2>Where to go next</h2>
+<ul><li><a href="https://github.com/cosmos/.github/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">The patching and disclosure policy</a></li>
+<li><a href="https://immunefi.com/bug-bounty/cosmos/information/" target="_blank" rel="noopener noreferrer">Report a vulnerability</a> through the bug bounty program</li>
+<li><a href="https://forms.gle/zAdhVN7WTw7Vn2GJ6" target="_blank" rel="noopener noreferrer">Sign up for private security notifications</a> if you run the Cosmos stack in production</li>
+<li><a href="https://github.com/cosmos/security" target="_blank" rel="noopener noreferrer">Advisories, audits and incident communications</a></li>
+<li><a href="https://docs.cosmos.network/sdk/latest/keys/post-quantum-keys" target="_blank" rel="noopener noreferrer">Post-quantum keys</a> and <a href="https://docs.cosmos.network/sdk/latest/keys/key-rotation" target="_blank" rel="noopener noreferrer">validator key rotation</a> in the Cosmos Docs</li>
+</ul>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../post-quantum-ledger-security-20261/"><img src="../art/9e1849523410155a.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>Post-Quantum Ledger Security 2026.1</b></span></a>
+    <a class="back" href="../#cosmos-security-update">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/cosmos-security-update" target="_blank" rel="noopener noreferrer">cosmos.network/blog/cosmos-security-update</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

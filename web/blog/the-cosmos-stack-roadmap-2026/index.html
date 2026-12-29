@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Cosmos Stack Roadmap for 2026</title>
+<meta name="description" content="An updated roadmap focused on performance, improving modularity, and enterprise-focused functionalities such as native Proof of Authority and privacy.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Cosmos Stack Roadmap for 2026">
+<meta property="og:description" content="An updated roadmap focused on performance, improving modularity, and enterprise-focused functionalities such as native Proof of Authority and privacy.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/cf10f3198d53bb22.webp">
+<link rel="canonical" href="https://cosmos.network/blog/the-cosmos-stack-roadmap-2026">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#the-cosmos-stack-roadmap-2026" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="cf10f3198d53bb22.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/cf10f3198d53bb22.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2026-01-05">5 Jan 2026</time></p>
+      <h1>The Cosmos Stack Roadmap for 2026</h1>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p>Cosmos Lab&#x27;s engineering team is excited to share the Cosmos Stack Roadmap through Q3 2026, recapitulating our work this last year as well.</p>
+<p>This article covers major upgrades launched in 2025 and dives deeper into the exciting work that is coming next. Now that we have a year of core stack development under our belt, we’re hopeful that we’ll be able to accelerate and increase our output next year.</p>
+<p>The 25-26 period reflects a simple guiding principle: earning the right to scale, and then scaling. In short, we’ve made the necessary work to scale, and now are working to make major improvements to performance (throughput, blocktime, and stability under load), interoperability, and core functionality for enterprises (proof-of-authority, privacy).</p>
+<ul><li><strong>On performance</strong>, we’re already running multiple experiments across IAVL, the mempool, and networking layer that are showing a ton of promise. We have doubled our TPS on our internal network, latency is improved, and for the first time ever, our internal test networks aren’t falling over under massive p2p loads.</li>
+<li><strong>On connectivity</strong>, we’re close to productionizing IBC v2 light clients for Solana and a general solution that will work across all EVM/L2 chains. In 2025, we added Ethereum to the IBC network. In 2026, we think this work will allow us to add dozens of networks.</li>
+<li><strong>On enterprise functionality</strong>, we’ve developed a PoC of a Proof-of-Authority (PoA) solution that doesn’t require forking the Cosmos SDK or launching a “stake” token; and are researching flexible privacy solutions to integrate onto the stack.</li>
+</ul>
+<p><strong>Contribute. Connect. Support.</strong></p>
+<p>Whether you are a team or business using the stack, or a contributor, auditor, or researcher, this roadmap lays out the key improvements we aim to deliver in the coming year. Join us:</p>
+<ul><li>For contributing, visit our <a href="https://github.com/cosmos" target="_blank" rel="noopener noreferrer">GitHub</a> organization &amp; our <a href="https://forms.gle/5C52b6WJ6aHeE2jM8" target="_blank" rel="noopener noreferrer">contributors Slack channel</a></li>
+<li>For performance discussions, join the <a href="https://docs.google.com/forms/d/e/1FAIpQLSekGYHo45GOUs_jO5IGI0MVu4-cXzglGaakCsnb3tFv_e0ykA/viewform?usp=dialog" target="_blank" rel="noopener noreferrer">performance</a> working group</li>
+</ul>
+<hr>
+<h2>What We Shipped in 2025</h2>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/6e76812d6a12482ee215d5afee5a4ad300dd515f-1216x684.png" target="_blank" rel="noopener noreferrer"><img src="../pics/6e76812d6a12482e.webp" width="1216" height="684" alt="2026 roadmap unblock" loading="lazy" decoding="async"></a></figure>
+<p>In 2025, Cosmos Labs brought the development of the Cosmos Stack fully back in-house, with the Interchain Foundation, and started a grand overhaul and sanitization of all components.</p>
+<p>Onboarding quickly surfaced a set of systemic constraints. Unnecessary complexity and fragmented coordination. After talking to stack users, our priorities were clear: for the stack to be ready for growth, we had to: make the Cosmos SDK much easier to upgrade; simplify IBC to allow the protocol to be implemented anywhere; add support for a native EVM framework, in high-demand. As a result, we launched:</p>
+<ul><li><strong><a href="https://github.com/cosmos/cosmos-sdk/releases/tag/v0.53.0" target="_blank" rel="noopener noreferrer">v0.53</a> of Cosmos SDK:</strong> This release introduced new features without breaking existing functionalities, ensuring a seamless upgrade path for our users. We were able to deliver an SDK upgrade that constituted <a href="https://github.com/babylonlabs-io/babylon/commit/23db9ecf4f22015bd9b29569a3e36f77e116cdfe" target="_blank" rel="noopener noreferrer">2 lines of code changed</a> (excluding linter comments) live in many major chains like Babylon, MANTRA, Cosmos Hub, Warden, and <a href="http://Crypto.com" target="_blank" rel="noopener noreferrer">Crypto.com</a>.</li>
+</ul>
+<p>As the heart of the stack, this foundational change allows us to bring all other component upgrades to the SDK seamlessly, and fast, without breaks.</p>
+<ul><li><strong><a href="https://github.com/cosmos/ibc-go/releases/tag/v10.1.1" target="_blank" rel="noopener noreferrer">v10</a> of ibc-go &amp; IBC v2</strong>: We released a significant improvement of the IBC protocol itself: <a href="https://ibcprotocol.dev/blog/ibc-v2-announcement" target="_blank" rel="noopener noreferrer">IBC v2</a>, which simplifies the protocol by removing channel and connection handshakes, reducing complexity and enabling easier implementation in other ecosystems and VMs. In this release, we also included the first stable release of 08-wasm and the callbacks middleware.</li>
+<li><strong><a href="https://github.com/cosmos/solidity-ibc-eureka/releases/tag/solidity-v1.1.0" target="_blank" rel="noopener noreferrer">IBC Solidity</a> and <a href="https://github.com/cosmos/solidity-ibc-eureka/releases/tag/cw-ics08-wasm-eth-v1.2.0" target="_blank" rel="noopener noreferrer">CosmWasm Ethereum light client</a></strong>: With IBC v2 we were able to implement IBC in Solidity, paving the way for IBC to make its way to Ethereum.</li>
+</ul>
+<p>With this, and our work on attestation, IBC can now finally be expanded anywhere, starting with Ethereum, and next Solana, L2s, and any other network.</p>
+<ul><li><strong>Initial Versions of the Cosmos EVM:</strong> We acquired, open-sourced, and further developed Cosmos EVM. Our focus for the Cosmos EVM has been on security, performance, and providing a truly native EVM experience. Chains using it already include <strong>Ripple, Mezo, KiiChain, Telegram/TAC, Mantra and more.</strong></li>
+<li><strong>Security Audited Release - <a href="https://github.com/cosmos/evm/releases/tag/v0.4.1" target="_blank" rel="noopener noreferrer">v0.4.0</a>:</strong> Delivered critical security fixes and introduces a true EVM mempool, enabling full compatibility with popular tools like <a href="https://www.alchemy.com/dapps/foundry-forge" target="_blank" rel="noopener noreferrer">Forge</a>.</li>
+<li><strong>Bug Bounty Coverage - <a href="https://github.com/cosmos/evm/releases/tag/v0.5.1" target="_blank" rel="noopener noreferrer">v0.5.0</a></strong>: Added native account abstraction in the EVM via EIP-7702, simplifying user interactions.</li>
+</ul>
+<p>Today, we are excited to report that the Stack team is operating as a single end-to-end unit, accelerating release cycles across all components. In 2025, we walked and set new foundations in stack development, dependencies, and security, so that in 2026 we could run.</p>
+<p>Thanks to these learnings, and investments, we can now <strong>rapidly accelerate innovation and performance improvements </strong>on the stack, aligned with the needs of enterprise customers.</p>
+<hr>
+<h2>Future Improvements to the Cosmos Stack</h2>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/ed990a4ecabb69c069d188302f12fc36462047a0-1216x684.png" target="_blank" rel="noopener noreferrer"><img src="../pics/ed990a4ecabb69c0.webp" width="1216" height="684" alt="roadmap cosmos stack scaling" loading="lazy" decoding="async"></a></figure>
+<p>With the groundwork done, in 2026 we will accelerate on scaling the stack. By the end of this year, we want the stack at its best in performance, connectivity, experience, and onboarding a new set of key enterprise features.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/478e85695bff0ecc245c58b19e6626c37a32b5de-1216x691.png" target="_blank" rel="noopener noreferrer"><img src="../pics/478e85695bff0ecc.webp" width="1216" height="691" alt="Roadmap Release Schedule" loading="lazy" decoding="async"></a></figure>
+<p>Here is our projection for the major milestones ahead:</p>
+<ul><li>End of Q1 / Early Q2 — Next release family (CometBFT v0.39, Cosmos SDK v0.54, ibc-go v11) with native Proof of Authority, BLS signing, and BlockSTM</li>
+<li>Q2 — IBC GMP, IFT, Solana and L2/EVM support, and IAVLx storage rewrite</li>
+<li>Q3 — CometBFT libp2p networking target for production</li>
+<li>Q4 — SDK release targeting 5,000 TPS &amp; 500ms blocktimes sustained in production</li>
+</ul>
+<p>For that, we sowed the seeds of our 2025 R&amp;D work, and began productizing key innovations and improvements across all areas of the stack. You can find a detailed breakdown of all upcoming improvements, and their background, below.</p>
+<hr>
+<h2>Performance</h2>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/c1e2d51c20c91b5cbde49bec4ca6dcd70f903227-1216x684.png" target="_blank" rel="noopener noreferrer"><img src="../pics/c1e2d51c20c91b5c.webp" width="1216" height="684" alt="performance roadmap cosmos stack" loading="lazy" decoding="async"></a></figure>
+<p>Cosmos is widely recognized as the most battle-tested blockchain stack in production. Over the past seven years, more than 200 chains have been built using Cosmos—more than any other ecosystem. This adoption gives us a strong foundation, and a clear opportunity to lead on performance.</p>
+<p>Today, performance is our highest priority. Internally, we treat this as a <strong>code-red focus area</strong> to ensure Cosmos remains a platform of choice for global, consumer-grade financial applications – where throughput, latency, and reliability under load are essential. As expectations continue to rise across the industry, Cosmos must not only remain competitive on speed to stay competitive, but lead in the research and systems engineering required to operate at global scale.</p>
+<p>To do that, the stack must deliver predictable performance under the network configurations most new chains actually use: 10–25 geographically distributed validators. This means materially increasing throughput, reducing block times, and maintaining stability under sustained and adversarial load.</p>
+<p>Our first global-scale performance targets are:</p>
+<ul><li><strong>5,000 TPS in sustained production</strong></li>
+<li><strong>500ms block times</strong></li>
+<li><strong>Stable performance under load</strong>, including sophisticated DDoS scenarios</li>
+</ul>
+<p>These targets are about production reality, not benchmarks. Our goal is to make this level of performance the default across real Cosmos networks using standard configurations. By optimizing every layer of the stack end to end, we believe this is achievable in 2026.</p>
+<p>This work is difficult and iterative. The Cosmos stack is mature and complex, which is why meaningful gains require careful experimentation rather than starting over. Several high-impact efforts are already underway, including making ABCI fully concurrent and a full rewrite of IAVL.</p>
+<p>Performance at this scale benefits most from close ecosystem collaboration. Our partnerships with teams like <strong>Cronos</strong> and <strong>MANTRA</strong> have already proven highly effective, and we plan to expand this model with additional Cosmos Stack users or contributors!</p>
+<p><strong>Contribute to the Cosmos Performance Working Group:</strong></p>
+<p>We’re excited to expand our performance efforts by forming a Cosmos Performance Working Group. Anyone interested in participating is encouraged to reach out <a href="https://forms.gle/czGDftQn6z1Hkjn18" target="_blank" rel="noopener noreferrer">HERE</a>.</p>
+<h3>Cosmos SDK and Cosmos EVM</h3>
+<p><strong>Execution Layer - BlockSTM:</strong></p>
+<p>We will be integrating <a href="https://github.com/cosmos/cosmos-sdk/tree/main/blockstm" target="_blank" rel="noopener noreferrer">BlockSTM</a> to significantly boost transaction processing capabilities via graph parallelism, as demonstrated by early successes by <a href="https://blog.cosmos.network/blockstm-and-memiavl-boosting-cronos-chain-e6baa779c679" target="_blank" rel="noopener noreferrer">Cronos</a>.</p>
+<p>We’ve integrated and reproduced the results of performance improvements introduced with BlockSTM. In terms of average transaction processing throughput introduced (shown below on a small scale load test pushing around 400 transactions per second) there is a clear increase in the rate at which the SDK can process transactions. These results scale far beyond these small load tests and bring the SDK towards real-world performance improvements <a href="https://blog.cosmos.network/blockstm-and-memiavl-boosting-cronos-chain-e6baa779c679" target="_blank" rel="noopener noreferrer">as demonstrated by the Cronos team</a>.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/083630e488f8e7b4446d2d918cd5ff061a04577f-1200x790.png" target="_blank" rel="noopener noreferrer"><img src="../pics/083630e488f8e7b4.webp" width="1200" height="790" alt="blockstm transaction rates cosmos" loading="lazy" decoding="async"></a></figure>
+<p><strong>Storage Layer - IAVL Rewrite:</strong></p>
+<p>A complete <a href="https://github.com/cosmos/cosmos-sdk/tree/main/iavl" target="_blank" rel="noopener noreferrer">rewrite</a> of the IAVL library for the Cosmos SDK store is underway. Current benchmarks are showing write improvements up to 30x faster than IAVL v1. This project targets three areas simultaneously: execution speed, scalability, and tuning for different node types, including archive nodes.</p>
+<p>IAVLX (current working name) is inspired by both <a href="https://binary.builders/" target="_blank" rel="noopener noreferrer">Binary Builders’</a> prior IAVL V2 and Crypto Org’s MEMIAVL. IAVLX combines IAVL V2&#x27;s efficient memory handling at scale with MEMIAVL&#x27;s fast query performance, while solving both systems&#x27; disk management issues through a new incremental changeset design – these innovations would not have been possible without both these teams’ work.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/9d2e7af0e79d3c8da2aaa19f9732a8f49c00867a-1200x548.png" target="_blank" rel="noopener noreferrer"><img src="../pics/9d2e7af0e79d3c8d.webp" width="1200" height="548" alt="iavl vs iavlx cosmos" loading="lazy" decoding="async"></a></figure>
+<p><strong>Reduced Commit Times: </strong></p>
+<p>IAVLX significantly reduces commit times, enabling faster block production—achieving around 20 ms compared to IAVL v1’s spikes of ~150 ms.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/eddbe05c3ebe91f114a407ee658b6a94d4ec264b-1200x648.png" target="_blank" rel="noopener noreferrer"><img src="../pics/eddbe05c3ebe91f1.webp" width="1200" height="648" alt="IAVLx ops/sec comparison cosmos" loading="lazy" decoding="async"></a></figure>
+<p><strong>Improved Tree Performance: </strong></p>
+<p>IAVLX sustains roughly 25,000 ops/sec, compared to about 5,000 ops/sec in IAVL v1.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/56ee45feb8d65ba1f4778feb49d5002b2f3133f6-1200x956.png" target="_blank" rel="noopener noreferrer"><img src="../pics/56ee45feb8d65ba1.webp" width="1200" height="956" alt="IAVLx Memory usage" loading="lazy" decoding="async"></a></figure>
+<ul><li><strong>Stable Memory Usage:</strong> IAVLX is able to keep memory pressure low, not exceeding 2GB while maintaining greatly improved performance.</li>
+<li><strong>Changesets:</strong> IAVLX uses an optimized changeset architecture that stores only incremental modifications between tree versions, improving storage efficiency and reducing operational costs for node runners.</li>
+<li><strong>Compaction:</strong> IAVLX treats pruning as a first-class concern and includes a configurable background compaction process that keeps the storage footprint efficiently bounded. Developers and node operators gain deep configurability over memory and storage usage, enabling trade-offs such as higher RAM consumption for faster reads and writes.</li>
+<li><strong>Custom Storage Layout:</strong> Unlike IAVL v1, which used a generalized database that added overhead, IAVLX uses a custom storage layout optimized for Cosmos SDK workloads. The files are memory-mapped at runtime, enabling fast reads and writes.</li>
+</ul>
+<h3>CometBFT</h3>
+<p>At the consensus level, we are targeting optimizations initially around networking and ABCI Client lock contention that will allow CometBFT to improve in stability, latency, and concurrency.</p>
+<ul><li><strong>P2P Optimizations:</strong> <a href="https://github.com/cometbft/cometbft/pull/5463" target="_blank" rel="noopener noreferrer">Using libp2p</a>, we’ve implemented an alternative P2P networking architecture that can fully replace Comet’s existing networking layer. It integrates seamlessly with the Reactor system, leaving consensus logic unchanged while improving message round-trip times and concurrent message processing.</li>
+</ul>
+<p><strong>The current ABCI client</strong> introduces overhead for high-throughput RPC workloads and lacks protections against transaction-spam-driven DoS. We’re actively improving both sides of the <a href="https://github.com/cometbft/cometbft/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">ABCI connection</a> to eliminate these bottlenecks.</p>
+<hr>
+<h2>Connectivity</h2>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/51db7966553cec0bf26de9c7e3bc0501b663238c-1216x684.png" target="_blank" rel="noopener noreferrer"><img src="../pics/51db7966553cec0b.webp" width="1216" height="684" alt="Cosmos stack connectivity roadmap" loading="lazy" decoding="async"></a></figure>
+<p>Connectivity has always been a core strength of the Cosmos Stack, with <a href="https://ibcprotocol.dev/" target="_blank" rel="noopener noreferrer">IBC</a>, but the next generation of applications requires broader reach. Whether the other end is a Cosmos blockchain, a banking ledger, a payments network, an enterprise database, an SVM/EVM/ANYVM… IBC needs to connect.</p>
+<p>To meet this demand, we are expanding the connectivity layer with modules like attestation, GMP, and IFT that make moving data and assets more simple, and flexible. Connecting over 200 public networks and dozens of private consortiums today, IBC is entering its next phase with:</p>
+<p><strong>IBC Attestor Light Clients:</strong></p>
+<p>The Attestor light client enables trust-minimized IBC connectivity for chains that lack native light client support – like Solana and EVM rollups. This approach provides a generic, multi-sig-based verification layer that can attest to any blockchain architecture without requiring custom light client implementations for each. The initial Go implementation is now available in ibc-go: <a href="https://github.com/cosmos/ibc-go/pull/8717" target="_blank" rel="noopener noreferrer">cosmos/ibc-go#8717</a></p>
+<p><strong>Solana / EVM / L2 Support:</strong></p>
+<p>A major focus is extending first-class IBC connectivity to Solana. We’re delivering two light clients tailored for different use cases. The CometBFT light client enables trust-minimized transfers from Cosmos chains into Solana. Alongside it, a new Attestor light client supports updates from Cosmos, SVM, and EVM/L2 chains using an off-chain m-of-n attestation model. Both clients are being built with shared libraries across Solana, EVM, IBC-go, and WASM, and integrate directly with our <a href="https://github.com/cosmos/solidity-ibc-eureka/tree/feat/solana/programs/relayer" target="_blank" rel="noopener noreferrer">Proof of API</a> (or relayer API) to simplify relaying work.</p>
+<p><strong>IFT – Interchain Fungible Token:</strong></p>
+<p>We’re introducing a new fungible token standard designed for modern multichain applications. IFT uses a mint–burn model rather than ICS-20’s voucher system, eliminating path-dependent denoms and making asset behavior more predictable for developers and users. Initial implementations target Solana and EVM, with support for additional chains to follow.</p>
+<p><strong>GMP – General Message Passing:</strong></p>
+<p>While IBC handles arbitrary message transport, triggering contract execution on the destination chain requires more work. For that, we are building a generalized messaging layer that enables contracts and programs to trigger execution on other IBC-connected chains. This extends interoperability beyond asset transfers and supports more sophisticated cross-chain applications without requiring custom bridging logic.</p>
+<p>Across all these initiatives, our goal is to make connectivity a reliable foundation for developers operating in a multichain world. We will share progress as components mature and work closely with ecosystem teams to validate assumptions, and refine UX for new emerging use-cases.</p>
+<hr>
+<h2>Enterprise Tools</h2>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/835692cc63b4659f5dc0332eeb4fe7dde5ae79da-1216x684.png" target="_blank" rel="noopener noreferrer"><img src="../pics/835692cc63b4659f.webp" width="1216" height="684" alt="Cosmos Enterprise Tools" loading="lazy" decoding="async"></a></figure>
+<p>Alternative methods of managing and permissioning validator sets have long been missing from the Cosmos Stack. Namely, a proof of authority system has been a long pursued goal, but has never managed to make it into the Cosmos SDK. This consensus option is key for enterprise customers, who more often decide to build permissioned networks with custom governance, validator, connectivity and access definitions.</p>
+<h3>Native Proof of Authority</h3>
+<p>Current solutions for proof of authority are brittle, require “hacking” the default proof of stake system, including governance and distribution, and add more complexity to an application than they need to. To address it, we have built native PoA into the stack.</p>
+<p>We have developed an internal module (x/poa) designed to satisfy the following requirements:</p>
+<ul><li>Provide a token-free alternative to x/staking for easy-to-configure PoA operation</li>
+<li>Offer a migration path from PoA to PoS</li>
+<li>Enable token-free governance by decoupling x/staking from the governance keeper</li>
+<li>Provide distribution functionality to authorized validators based on validator power</li>
+<li>Integrate with existing Cosmos SDK modules rather than reimplementing existing, battle-tested functionality</li>
+</ul>
+<p>We are currently working on this module internally, and expect to upstream it to the Cosmos SDK once we have sufficiently trialed it and validated it against our requirements. The expected first release for this will be in H1 2026 alongside the release of Cosmos SDK v0.54.</p>
+<h3>Programmable Privacy</h3>
+<p>Programmable confidentiality and privacy are a key feature requirement for enterprises. While there are multiple approaches and solutions applicable to the Cosmos Stack, it is a priority for us to have a native, production-ready solution that offers programmable privacy that can more easily adapt to each enterprise’s environments/needs.</p>
+<p>In 2025, we researched privacy technologies across TEE, ZK, and FHE approaches, in and out of the Cosmos ecosystem. What we found: TEEs have security concerns for persistent data, FHE remains impractical at scale, and while permissioned blockchains are the most production-ready today, and you can add permissioning systems to them, they are a light step to solving transaction-level privacy.</p>
+<p>For 2026, we see ZK UTXO models as the most promising path to transaction-level privacy that meets regulatory requirements like selective disclosure and auditability. Our native Proof of Authority module, shipping 2026, is a key piece: once permissioning exists, ZK UTXO becomes practical for private payments between KYC&#x27;d parties. We&#x27;re also exploring sidecar architectures using TEEs for computation outside consensus, and integrations with existing privacy solutions as a bridge. The goal is private transfers that work with the stack and particularly Cosmos EVM, so enterprises can build compliant financial applications more easily.</p>
+<hr>
+<h2>Developer Experience Improvements</h2>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/e9d6ba1548cea208c8e403f02bee9c9903d84244-1216x684.png" target="_blank" rel="noopener noreferrer"><img src="../pics/e9d6ba1548cea208.webp" width="1216" height="684" alt="Developer UX roadmap Cosmos" loading="lazy" decoding="async"></a></figure>
+<p>We recognize that the current application upgrading, testing and development flows can be vastly improved in the Cosmos SDK. From our experience with releasing v0.53, we’ve learned that delivering a stable, non-breaking platform is just as important as pushing new features.</p>
+<p>You want to know that you won’t be slowed down by code migrations and uncertainty just so you can access the latest features and performance improvements. We will continue developing our software with this in mind while we start to push more features forward.</p>
+<p><strong>Addressing Boilerplate While Doubling Down on Modularity:</strong></p>
+<p>We are not satisfied with the excessive boilerplate code and potential &quot;footguns&quot; (easily made mistakes) that developers currently encounter using the SDK. At the same time, modularity has been a key driver of adoption, and we intend to further enhance it by maintaining optionality while providing sensible default behaviors to reduce boilerplate.</p>
+<p>Setting up a Cosmos SDK application has always required external tooling, copy-pasting and trial-and-error programming, even for experienced developers. In our future releases, we aim to deliver a minimal, simple, declarative system to setting up your app without sacrificing any of the customization that you have come to expect and benefit from.</p>
+<p><strong>Retracting CometBFT v1 and v2 and focusing development on v0.38:</strong></p>
+<p>Our commitment is to deliver stable, easily upgradable software. To achieve this, we are making strategic short-term decisions that will enable a faster cadence of high-quality releases. The v0.53 SDK release proved that fully non-breaking upgrades are achievable while still delivering meaningful features.</p>
+<p>However, CometBFT v1 introduced major API-breaking changes, creating pain points for developers and causing downstream incompatibilities across the Cosmos SDK, IBC, relayers, and Interchain Security.</p>
+<p><em>Due to the breaking changes in v1 and v2, we will not be pursuing further development on these versions.</em> Instead, all new work and features will target CometBFT v0.38, which is the most widely-used version found in SDK v0.50 and v0.53 chains currently in production.</p>
+<p>Features that were important to the community in CometBFT V1, such as <a href="https://github.com/cometbft/cometbft/commit/1bb8b386fc366bc4655dede0535e16d1ad669c7d" target="_blank" rel="noopener noreferrer">performance optimizations </a>and <a href="https://github.com/cometbft/cometbft/pull/5358" target="_blank" rel="noopener noreferrer">BLS signing</a>, will be integrated into our next CometBFT release: v0.39.</p>
+<p><strong>Making upgrades easier for future releases across the entire Cosmos Stack:</strong></p>
+<p>In the event that future breaking changes become necessary in any stack component, we will provide tooling to automatically support code migrations and will always deprecate APIs one release before their removal, providing a clear migration path.</p>
+<p><strong>Relocation of a selection of Cosmos SDK Modules:</strong></p>
+<p>We will be relocating several existing SDK modules to a contrib folder within the codebase. This decision reflects our commitment to strong security guarantees and a focus on widely used features. By reducing our maintenance surface area, we can concentrate more on key improvements such as performance rather than primarily maintaining legacy modules.</p>
+<p>This move means that:</p>
+<ul><li>These modules are<strong> not covered</strong> by the official bug bounty program.</li>
+<li>They have not undergone the same level of scrutiny and security review as core modules.</li>
+<li>They are not considered &quot;core&quot; to the fundamental operation of an SDK chain.</li>
+</ul>
+<p><strong>Modules that will move to /contrib:</strong></p>
+<ul><li>x/nft (Non-Fungible Token module)</li>
+<li>x/group (Group module for multi-signature accounts)</li>
+<li>x/circuit (Circuit breaker module)</li>
+<li>x/crisis (Crisis module for detecting and halting abnormal states)</li>
+</ul>
+<p>The code for these modules will remain in the repository for historical reference and for teams that continue to rely on them. We encourage anyone interested in their ongoing development to contribute, fork, or take on maintenance. Cosmos has always valued its open-source ecosystem, and this is an excellent opportunity for deeper involvement.</p>
+<hr>
+<h2>Upcoming Planned Releases for the Cosmos Stack</h2>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/7a34a17935a93b72611f573d2435eb553d67bcd1-1216x684.png" target="_blank" rel="noopener noreferrer"><img src="../pics/7a34a17935a93b72.webp" width="1216" height="684" alt="Upcoming releases cosmos stack 2026" loading="lazy" decoding="async"></a></figure>
+<p>We are excited to announce upcoming releases of the Cosmos Stack core software, including CometBFT, Cosmos SDK, IBC, and Cosmos EVM! With these new releases, we are executing on our plan of delivering and maintaining <a href="https://github.com/cosmos/security/blob/main/POLICY.md" target="_blank" rel="noopener noreferrer">release families</a>, meaning that we will guarantee support and compatibility from day one. Our aim with this approach is to minimize friction for developers and provide a much clearer picture for how to compose your own applications.</p>
+<p><strong>CometBFT v0.39 Release:</strong></p>
+<p>We will release v0.39 with an easy upgrade path for all SDK users. This release will include:</p>
+<ul><li>BLS (Boneh–Lynn–Shacham) signing for enhanced security and efficiency.</li>
+<li>Critical bug fixes.</li>
+<li>Experimental libp2p networking with Quic</li>
+</ul>
+<p><strong>Cosmos SDK v0.54 Release:</strong></p>
+<p>This version will feature an easy upgrade path via a code migration tool. The release will include:</p>
+<ul><li>Support for CometBFT v0.39.</li>
+<li>BLS signing capabilities.</li>
+<li>Bug fixes.</li>
+<li>BlockSTM integration.</li>
+<li>IAVL upgrades for improved data structures.</li>
+<li>Native Proof of Authority (PoA) support.</li>
+</ul>
+<p><strong>Upcoming Cosmos EVM Improvements and Features:</strong></p>
+<p>Ongoing Cosmos EVM efforts will focus on:</p>
+<ul><li>Additional App wiring improvements.</li>
+<li>Continuous support for the latest Ethereum RPCs and EIPs.</li>
+<li>Performance improvements in the JSON-RPC layer.</li>
+</ul>
+<p><strong>Ibc-go v11 Release and Accompanying Software:</strong></p>
+<p>This release will focus on compatibility with the release family as well as enabling new composable ways to move tokens and data cross-chain.</p>
+<ul><li>Support for CometBFT v0.39</li>
+<li>Support for Cosmos SDK 0.54</li>
+<li>GMP support</li>
+<li>IFT support</li>
+</ul>
+<hr>
+<h2>Security</h2>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/3d9b5dd1dd4acb44317576a26e5a7926140b4273-1216x684.png" target="_blank" rel="noopener noreferrer"><img src="../pics/3d9b5dd1dd4acb44.webp" width="1216" height="684" alt="Security Cosmos Roadmap 2026" loading="lazy" decoding="async"></a></figure>
+<p>Security remains a core priority for the Cosmos Stack, particularly as enterprise adoption continues to grow. As part of our stewardship of the stack, Cosmos Labs has taken ownership of the Cosmos bug bounty program, reinforcing our commitment to long-term security of the ecosystem at large.</p>
+<p>Since assuming responsibility for the program, we’ve focused on improving responsiveness, expanding coverage, and clarifying security processes for researchers and ecosystem teams. This includes extending official bug bounty coverage to new components such as the Cosmos EVM, reflecting its increasing role within the Stack.</p>
+<p><strong>Security Policy:</strong></p>
+<p>We’ve published a <a href="https://github.com/cosmos/security/blob/main/POLICY.md" target="_blank" rel="noopener noreferrer">unified security policy</a> that outlines reporting guidelines, disclosure expectations, and response processes across supported Cosmos Stack components.</p>
+<p>We encourage all security researchers and ecosystem teams to follow this policy and engage through responsible disclosure as we continue to expand security coverage alongside new releases.</p>
+<hr>
+<h2>Contributors: Thank You and Happy 2026!</h2>
+<p>We’ve significantly benefited from collaborations with teams like MANTRA, Cronos, and B-Harvest, who have made core contributions, such as major EVM features like EIP-7702—and are helping us upstream BlockSTM to the Cosmos SDK.</p>
+<p>We’d also like to thank teams such as Binary Builders and Informal Systems, whose extensive work on the Cosmos SDK and CometBFT has pushed the technology forward. We deeply value these partnerships and look forward to working with even more teams across the ecosystem. Together, we can build an even more open and performant Cosmos Stack.</p>
+<p>As we begin 2026 and leave 2025 behind, we want to acknowledge the teams, partners, and contributors across the Cosmos ecosystem whose work and trust make this stack viable in production today. Last year included major releases and deployments from teams such as Ripple, Ondo, Figure, and Stable, alongside many others building on Cosmos across banking, finance, government, enterprise, and blockchain.</p>
+<p>Looking ahead, our focus is on scaling the infrastructure these deployments already rely on, so Cosmos continues to be a trusted, long-term stack of choice for critical systems well into the future.</p>
+<p><strong>Join our slack channel for </strong><a href="https://forms.gle/5C52b6WJ6aHeE2jM8" target="_blank" rel="noopener noreferrer">tech-contributors</a>, <strong>and visit our</strong> <a href="https://github.com/cosmos" target="_blank" rel="noopener noreferrer">Github</a> to follow new releases.</p>
+<hr>
+<h3>Stay connected</h3>
+<p>We are Cosmos Labs: building the infrastructure and solutions that power enterprise-grade technology and growth initiatives for Cosmos. <a href="http://cosmoslabs.io/contact" target="_blank" rel="noopener noreferrer">Get in touch</a> to speak with an expert about your company’s blockchain solution. Connect with Cosmos Labs on our <a href="https://cosmoslabs.io/" target="_blank" rel="noopener noreferrer">website</a>, <a href="https://x.com/cosmoslabs_io" target="_blank" rel="noopener noreferrer">X,</a> and <a href="https://www.linkedin.com/company/cosmoslabs-io/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../regulatory-clarity-stablecoin-mania-and-other-insights-from-sovereign-day/"><img src="../art/8c30980147bcb9b9.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>Regulatory Clarity, Stablecoin Mania, and Other Insights…</b></span></a>
+    <a class="back" href="../#the-cosmos-stack-roadmap-2026">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/the-cosmos-stack-roadmap-2026" target="_blank" rel="noopener noreferrer">cosmos.network/blog/the-cosmos-stack-roadmap-2026</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

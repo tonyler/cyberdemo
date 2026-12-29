@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{about}}">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{about}}">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/{{share}}">
+<link rel="canonical" href="{{original}}">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#{{slug}}" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero"{{shown}}>
+      <canvas id="screen" aria-hidden="true"></canvas>{{picture}}
+      <div class="top">
+      <p class="by"><time datetime="{{date}}">{{day}}</time></p>
+      <h1>{{head}}</h1>{{rest}}
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+{{text}}
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="{{next}}">{{next_picture}}<span><small>Next post</small><b>{{next_title}}</b></span></a>
+    <a class="back" href="../#{{slug}}">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="{{original}}" target="_blank" rel="noopener noreferrer">cosmos.network/blog/{{slug}}</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

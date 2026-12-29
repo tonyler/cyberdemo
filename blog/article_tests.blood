@@ -1,0 +1,65 @@
+namespace feed.article
+
+const LONG: str = "This line only makes the article long enough to be believed, because a text that is nearly empty is a sign that the page changed. This line only makes the article long enough to be believed, because a text that is nearly empty is a sign that the page changed. This line only makes the article long enough."
+
+fn made(inside: str) -> str fails { Bad } {
+    let html = text("<nav>x</nav><main><div class=\"RichText flow\">$inside<p>$LONG</p></div><p>after</p></main>", "https://cosmos.network/blog/a")?
+    html.replace("\n<p>$LONG</p>", "").replace("<p>$LONG</p>", "")
+}
+
+test "plain tags pass without their attributes, and nothing after the article" {
+    assert made("<h2 id=\"x\" onclick=\"a>b\" class=\"c\">Head</h2><p style=\"x\">One<br/><b>two</b> <em></em>&lt;b&gt;</p>")? == "<h2>Head</h2>\n<p>One<br><strong>two</strong> &lt;b&gt;</p>"
+}
+
+test "scripts, styles, icons and unknown pictures are left out" {
+    assert made("<p>a<script>alert(1)</script><svg><path d=\"\"></path></svg><img src=\"https://example.com/x.png\"/><iframe src=\"x\"></iframe>b</p>")? == "<p>ab</p>"
+    assert made("<figure class=\"ArticleFigure\"><img src=\"https://example.com/x.png\"/></figure><p>b</p>")? == "<p>b</p>"
+}
+
+test "only links that may be followed stay links" {
+    assert made("<p><a href=\"javascript:alert(1)\">a</a><a href=\"/contact\">b</a></p>")? == "<p>a<a href=\"https://cosmos.network/contact\" target=\"_blank\" rel=\"noopener noreferrer\">b</a></p>"
+    assert link("/blog/one-two?utm=1#x") == "https://cosmos.network/blog/one-two"
+    assert link("//example.com") == ""
+    assert link("https://a.b/' onclick='") == ""
+    assert link("https://a.b/?a=1&amp;b=2") == "https://a.b/?a=1&amp;b=2"
+}
+
+test "list signs go, and nested lists stay" {
+    assert made("<ul><li class=\"flex\"><span aria-hidden=\"true\">1.</span><div>a<ul><li><div>b</div></li></ul></div></li></ul>")? == "<ul><li>a<ul><li>b</li>\n</ul>\n</li>\n</ul>"
+}
+
+test "a picture is the blog's own and opens the original" {
+    let id = "0123456789abcdef0123456789abcdef01234567"
+    let html = made("<figure class=\"ArticleFigure x\"><button aria-label=\"Enlarge\"><img alt=\"A\" src=\"https://cdn.sanity.io/images/9xlod89z/production/$id-10x20.png?w=1&amp;q=2\"/></button><figcaption>c</figcaption></figure>")?
+    assert html.contains("href=\"https://cdn.sanity.io/images/9xlod89z/production/$id-10x20.png\"")
+    assert html.contains("src=\"../pics/0123456789abcdef.webp\" width=\"10\" height=\"20\" alt=\"A\"")
+    assert html.contains("<figcaption>c</figcaption>")
+}
+
+test "somebody quoted has a name and a role on two lines" {
+    assert made("<figure class=\"QuoteCard\"><blockquote>“<!-- -->Yes<!-- -->”</blockquote><figcaption><span><img src=\"x\"/></span><span><span>Ann</span><span>Boss</span></span><span><button>Copy</button><span role=\"tooltip\">Copy it</span></span></figcaption></figure>")? == "<figure class=\"said\"><blockquote>“Yes”</blockquote>\n<figcaption>Ann<br>Boss</figcaption>\n</figure>"
+}
+
+test "the source's broken lines become lines" {
+    assert made("<p>a</p><div style=\"display:none\">[@portabletext/react] Unknown block type &quot;divider&quot;, specify</div><p>b</p>")? == "<p>a</p>\n<hr>\n<p>b</p>"
+    assert made("<p>a</p><div>[@portabletext/react] Unknown block type &quot;button&quot;, specify</div><p>b</p>")? == "<p>a</p>\n<p>b</p>"
+}
+
+test "hidden mail addresses are read, and nothing else passes as one" {
+    assert mail("422a272e2e2d02212d312f2d312e2320316c2b2d") == "hello@cosmoslabs.io"
+    assert mail("007c3c") == ""
+    assert mail("zz") == ""
+}
+
+test "a page without an article, or with a broken one, is refused" {
+    for page in ["<p>x</p>", "<div class=\"RichText\"><p>$LONG</p></div>", "<main><div class=\"RichText\"><p>short</p></div></main>", "<main><div class=\"RichText\"><p>x</div></p></main>", "<main><div class=\"RichText\"><p>$LONG</main>"] {
+        let refused = try { text(page, "")?; false } catch { Bad { .. } => true }
+        assert refused
+    }
+}
+
+test "the author is left to the original" {
+    assert made("<p><em>This article was written by Ann.</em></p><p>a</p>")? == "<p>a</p>"
+    assert unsigned("<p>a</p>\n<h2>About the Authors</h2>\n<p>Ann</p>") == "<p>a</p>\n"
+    assert unsigned("<h2>About the author</h2>\n<p>Ann</p>\n<h2>b</h2>") == "<h2>About the author</h2>\n<p>Ann</p>\n<h2>b</h2>"
+}

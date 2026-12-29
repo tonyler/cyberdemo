@@ -1,0 +1,233 @@
+// Takes the text of one post out of its saved page on cosmos.network, and writes it as a few plain tags.
+// Everything in the page is untrusted. Only the tags named here come through, without any of their attributes; links must
+// be http, https or mail, and pictures must be the blog's own. Whatever else the page holds is left out.
+namespace feed.article
+
+pub const SITE: str = "https://cosmos.network"
+const PICTURES: str = "https://cdn.sanity.io/images/9xlod89z/production/"
+
+pub struct Bad { pub what: str }
+
+/// An open element: its name, what to write when it closes, and what it is to its children.
+struct Open { name: str, close: str, kind: Kind }
+
+@derive(Copy, Eq)
+enum Kind { Plain, Skip, Picture, Video, Quote, Caption }
+
+fn next(s: str, what: str, from: u64) -> u64 {
+    try { s.find_from(what, from)? } catch { NotFound => s.len() }
+}
+
+/// The value of an attribute as it stands in the page, still escaped.
+pub fn attr(tag: str, name: str) -> str {
+    let mark = " $name=\""
+    let at = next(tag, mark, 0)
+    if at == tag.len() { return "" }
+    let from = at + mark.len()
+    tag[from..next(tag, "\"", from)].clone()
+}
+
+/// Where the tag that opens at `at` ends. A > inside quotes does not count.
+fn tag_end(s: str, at: u64) -> u64 fails { Bad } {
+    let quoted = false
+    for i in at..s.len() {
+        let c = s.byte(i)
+        if c == 34 { quoted = !quoted }
+        if c == 62 && !quoted { return i }
+    }
+    fail Bad { what: "a tag has no end" }
+}
+
+fn hex(c: u8) -> u64 {
+    if c >= 48 && c <= 57 { return (c - 48).to_u64() }
+    if c >= 97 && c <= 102 { return (c - 87).to_u64() }
+    99
+}
+
+fn letter(c: u8) -> bool { c >= 48 && c <= 57 || c >= 97 && c <= 122 || c >= 65 && c <= 90 || c == 45 || c == 95 }
+
+/// The page hides mail addresses from robots: the first byte is the key for all others.
+pub fn mail(code: str) -> str {
+    let n = code.len()
+    if n < 8 || n > 160 || n % 2 != 0 { return "" }
+    for i in 0..n { if hex(code.byte(i)) > 15 { return "" } }
+    let key = hex(code.byte(0)) * 16 + hex(code.byte(1))
+    let out = std.bytes.Bytes.new()
+    let i: u64 = 2
+    let signs: u64 = 0
+    while i < n {
+        let c = ((hex(code.byte(i)) * 16 + hex(code.byte(i + 1))) ^ key).to_u8()
+        if c == 64 { signs += 1 } else if !letter(c) && c != 46 && c != 43 { return "" }
+        out.push_byte(c)
+        i += 2
+    }
+    if signs != 1 { return "" }
+    try { out.to_str()?.clone() } catch { std.Malformed { .. } => "" }
+}
+
+/// A link that may be followed, made whole, or nothing. Links to other posts lose what follows the name.
+pub fn link(href: str) -> str {
+    let url = if href.starts_with("/") && !href.starts_with("//") { "$SITE$href" } else { href.clone() }
+    if !url.starts_with("https://") && !url.starts_with("http://") { return "" }
+    for i in 0..url.len() { let c = url.byte(i); if c <= 32 || c == 34 || c == 39 || c == 60 || c == 62 || c == 92 || c == 96 { return "" } }
+    let post = "$SITE/blog/"
+    if url.starts_with(post) {
+        let end = post.len()
+        while end < url.len() && letter(url.byte(end)) { end += 1 }
+        return url[0..end].clone()
+    }
+    url
+}
+
+fn away(url: str, name: str) -> str { "<a$name href=\"$url\" target=\"_blank\" rel=\"noopener noreferrer\">" }
+
+/// The blog's own picture as a small local copy, `pics/<first 16 letters>.webp`; a click opens the original one.
+fn picture(tag: str) -> str {
+    let src = attr(tag, "src")
+    if !src.starts_with(PICTURES) { return "" }
+    let name = src[PICTURES.len()..next(src, "?", 0)].clone()
+    let dash = next(name, "-", 0)
+    let dot = next(name, ".", 0)
+    if dash != 40 || dot >= name.len() { return "" }
+    for i in 0..name.len() { if !letter(name.byte(i)) && name.byte(i) != 46 { return "" } }
+    let cross = next(name, "x", dash)
+    if cross >= dot { return "" }
+    let wide = name[dash + 1..cross]
+    let high = name[cross + 1..dot]
+    let small = "../pics/${name[0..16]}.webp"
+    "${away("$PICTURES$name", "")}<img src=\"$small\" width=\"$wide\" height=\"$high\" alt=\"${attr(tag, "alt")}\" loading=\"lazy\" decoding=\"async\"></a>"
+}
+
+/// A video stays where it is: its picture leads there.
+fn film(tag: str) -> str {
+    let from = "https://i.ytimg.com/vi/"
+    let src = attr(tag, "src")
+    if !src.starts_with(from) || src.len() < from.len() + 12 { return "" }
+    let id = src[from.len()..from.len() + 11]
+    for i in 0..11 { if !letter(id.byte(i)) { return "" } }
+    "${away("https://www.youtube.com/watch?v=$id", " class=\"play\"")}<img src=\"../pics/yt-$id.webp\" width=\"1280\" height=\"720\" alt=\"Watch the video\" loading=\"lazy\" decoding=\"async\"></a>"
+}
+
+const KEEP: Vec<str> = ["p", "ul", "ol", "li", "strong", "em", "code", "pre", "sub", "sup", "blockquote", "figure", "figcaption", "table", "thead", "tbody", "tr", "th", "td", "h2", "h3", "h4"]
+const DROP: Vec<str> = ["svg", "script", "style", "aside", "template", "noscript", "iframe", "video", "audio", "object", "form", "select", "textarea", "math"]
+const VOID: Vec<str> = ["br", "img", "hr", "input", "meta", "link", "source", "wbr", "track", "embed", "col", "area", "base"]
+
+fn same_name(name: str) -> str { if name == "b" { "strong" } else if name == "i" { "em" } else { name.clone() } }
+
+/// The post's text as plain tags. `url` is the address of the original.
+pub fn text(page: str, url: str) -> str fails { Bad } {
+    let mark = "<div class=\"RichText"
+    let at = next(page, mark, next(page, "<main", 0))
+    if at >= next(page, "</main>", 0) { fail Bad { what: "the page has no article text" } }
+    at = tag_end(page, at)? + 1
+    let out = ""
+    let open: Vec<Open> = [Open { name: "div", close: "", kind: .Plain }]
+    while !open.is_empty() {
+        let here = open[open.len() - 1].kind
+        let lt = next(page, "<", at)
+        if lt == page.len() { fail Bad { what: "the article text has no end" } }
+        if here != .Skip { out.push(page[at..lt]) }
+        if page[lt..].starts_with("<!--") { at = next(page, "-->", lt) + 3; if at > page.len() { fail Bad { what: "a note has no end" } }; continue }
+        let gt = tag_end(page, lt)?
+        at = gt + 1
+        if page.byte(lt + 1) == 47 {
+            let name = page[lt + 2..gt].trim().clone()
+            let last = open.pop() catch { NotFound => fail Bad { what: "an element closes twice" } }
+            if last.name != name { fail Bad { what: "the page closes $name where ${last.name} is open" } }
+            if last.kind == .Caption { while out.ends_with("<br>") { out = out[0..out.len() - 4].clone() } }
+            out.push(last.close)
+            continue
+        }
+        let tag = page[lt..gt]
+        let end = lt + 1
+        while end < gt && letter(page.byte(end)) { end += 1 }
+        let name = page[lt + 1..end].clone()
+        if name.is_empty() { fail Bad { what: "a tag has no name" } }
+        let empty = page.byte(gt - 1) == 47 || VOID.contains(name)
+        if empty {
+            if here == .Skip { continue }
+            if name == "br" { out.push("<br>") }
+            if name == "hr" { out.push("<hr>") }
+            if name == "img" { if here == .Picture { out.push(picture(tag)) } else if here == .Video { out.push(film(tag)) } }
+            continue
+        }
+        let class = " ${attr(tag, "class")} "
+        let kind = here
+        let write = ""
+        let close = ""
+        if here == .Skip {
+        } else if DROP.contains(name) || attr(tag, "aria-hidden") == "true" || attr(tag, "role") == "tooltip" || name == "button" && here != .Picture && here != .Video {
+            kind = .Skip
+        } else if class.contains(" __cf_email__ ") {
+            let to = mail(attr(tag, "data-cfemail"))
+            write = if name == "a" && !to.is_empty() { "<a href=\"mailto:$to\">$to</a>" } else { to }
+            kind = .Skip
+        } else if class.contains(" hs-video-widget ") {
+            write = "<p>${away(url, "")}Watch the video in the original post</a></p>"
+            kind = .Skip
+        } else if name == "div" && page[at..].starts_with("[@portabletext/react]") {
+            // The source's own page cannot show this block, and prints an error text in its place.
+            if page[at..next(page, "<", at)].contains("divider") { write = "<hr>" }
+            kind = .Skip
+        } else if name == "a" {
+            let href = attr(tag, "href")
+            let code = "/cdn-cgi/l/email-protection#"
+            let to = if href.starts_with(code) { mail(href[code.len()..].clone()) } else { "" }
+            let goes = if !to.is_empty() { "" } else if href.starts_with("/cdn-cgi/") { "" } else { link(href) }
+            if !to.is_empty() { write = "<a href=\"mailto:$to\">"; close = "</a>" }
+            if !goes.is_empty() { write = away(goes, ""); close = "</a>" }
+        } else if name == "span" && here == .Caption {
+            // The name and the role of somebody quoted stand in two spans.
+            if !out.ends_with("<figcaption>") && !out.ends_with("<br>") { write = "<br>" }
+        } else if name == "figure" {
+            kind = if class.contains(" ArticleYouTube ") { .Video } else if class.contains(" QuoteCard ") { .Quote } else { .Picture }
+            write = if kind == .Quote { "<figure class=\"said\">" } else { "<figure>" }
+            close = "</figure>\n"
+        } else if KEEP.contains(same_name(name)) {
+            if name == "figcaption" && here == .Quote { kind = .Caption }
+            let is = same_name(name)
+            write = "<$is>"
+            close = if is == "strong" || is == "em" || is == "code" || is == "sub" || is == "sup" { "</$is>" } else { "</$is>\n" }
+        }
+        out.push(write)
+        open.push(Open { name: name, close: close, kind: kind })
+    }
+    let clean = tidy(unsigned(tidy(out)))
+    if clean.len() < 300 { fail Bad { what: "the article text is empty" } }
+    clean
+}
+
+/// Empty lines and headings are only spacing in the source.
+fn tidy(s: str) -> str {
+    let out = s.clone()
+    let before: u64 = 0
+    while out.len() != before {
+        before = out.len()
+        for tag in ["strong", "em", "p", "h2", "h3", "h4", "li", "ul", "ol", "blockquote", "figcaption", "figure"] {
+            if tag == "strong" || tag == "em" { out = out.replace("<$tag> </$tag>", " ") }
+            for inside in ["", " ", "<br>", "\n", "&nbsp;", "\u{a0}"] { out = out.replace("<$tag>$inside</$tag>\n", "").replace("<$tag>$inside</$tag>", "") }
+        }
+        out = out.replace("<hr><hr>", "<hr>").replace("<br></p>", "</p>").replace("<br></h", "</h").replace(" </p>", "</p>")
+    }
+    // A line at the very start or end divides nothing.
+    while out.starts_with("<hr>") || out.starts_with("\n") { out = if out.starts_with("\n") { out[1..].clone() } else { out[4..].clone() } }
+    while out.ends_with("<hr>") || out.ends_with("\n") { out = if out.ends_with("\n") { out[0..out.len() - 1].clone() } else { out[0..out.len() - 4].clone() } }
+    out.replace("<hr>\n", "<hr>").replace("<hr>", "<hr>\n")
+}
+
+/// The text without its author: the paragraph at the top that names one, and the section at the end about one. The original
+/// has both, and every page here ends with the link to it.
+fn unsigned(s: str) -> str {
+    let out = s.clone()
+    if out.starts_with("<p><em>This article was written by ") || out.starts_with("<p>This article was written by ") {
+        out = out[next(out, "</p>", 0) + 4..].clone()
+    }
+    for sign in ["About the author", "About the Author"] {
+        for head in ["<h2>$sign", "<h2><br>$sign", "<h3>$sign"] {
+            let at = next(out, head, 0)
+            // Only a last section goes, never one with more of the article behind it.
+            if at < out.len() && next(out, "<h2>", at + 4) == out.len() { out = out[0..at].clone() }
+        }
+    }
+    out
+}

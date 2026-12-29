@@ -1,4 +1,5 @@
-// Reads the saved page of the Cosmos blog and writes the list of posts, and the blog page made from it.
+// Reads the saved page of the Cosmos blog and writes the list of posts; with the texts that article.blood takes from the
+// posts' own pages, it writes the blog page and one page for every post.
 // The page carries its data as text pieces, `self.__next_f.push([1,"..."])`. Put together, they hold one
 // JSON object for every post. Everything in the page is untrusted: only plain text, dates, post names and
 // picture names of the expected form are kept, and anything unexpected stops the update.
@@ -6,9 +7,6 @@ namespace feed
 
 const PIECE: str = "self.__next_f.push([1,"
 const PICTURES: str = "https://cdn.sanity.io/images/9xlod89z/production/"
-
-@derive(std.Json)
-pub struct Topic { pub name: str }
 
 @derive(std.Json)
 pub struct Asset { pub url: str }
@@ -23,14 +21,13 @@ pub struct Source {
     pub title: str
     pub publishedDate: str
     @std.Json(omit_empty) pub subtitle: Option<str>
-    @std.Json(omit_empty) pub category: Option<Topic>
     @std.Json(omit_empty) pub featuredImage: Option<Picture>
     @std.Json(omit_empty) pub hideFromBlog: Option<bool>
 }
 
 /// A post as the list keeps it. A field the blog does not give is left empty.
 @derive(std.Json)
-pub struct Post { pub slug: str, pub title: str, pub date: str, pub topic: str, pub text: str, pub image: str }
+pub struct Post { pub slug: str, pub title: str, pub date: str, pub text: str, pub image: str }
 
 @derive(std.Json)
 pub struct List { pub source: str, pub updated: str, pub posts: Vec<Post> }
@@ -127,13 +124,11 @@ pub fn posts(data: str) -> Vec<Post> fails { Unexpected, std.json.Bad } {
             fail Unexpected { what: "a post has no usable address, title or date" }
         }
         if !seen.insert(p.slug.clone()) { continue }
-        let topic = ""
-        if p.category is .Some(c) { topic = words(c.name) }
         let text = ""
         if p.subtitle is .Some(t) { text = words(t) }
         let image = ""
         if p.featuredImage is .Some(f) { if f.asset is .Some(a) { image = picture(a.url) } }
-        out.push(Post { slug: p.slug.clone(), title: title, date: p.publishedDate.clone(), topic: topic, text: text, image: image })
+        out.push(Post { slug: p.slug.clone(), title: title, date: p.publishedDate.clone(), text: text, image: image })
     }
     newest_first(mut out)
     out
@@ -181,44 +176,136 @@ pub fn short(s: str) -> str {
     "${s[0..at]}…"
 }
 
-/// A post on the page: a picture, a date and a headline. What follows a colon in the title becomes the small line.
-pub fn entry(p: Post) -> str {
-    let cut = next(p.title, ": ", 0)
-    let head = p.title[0..cut].clone()
-    let rest = if cut < p.title.len() { "\n      <p class=\"rise\"><span>${safe(p.title[cut + 2..].clone())}</span></p>" } else { "" }
-    let art = if p.image.len() > 16 { " data-art=\"${p.image[0..16]}.webp\"" } else { "" }
-    let kind = if p.topic.is_empty() { "" } else { " · ${safe(p.topic)}" }
-    "    <li id=\"${p.slug}\" data-topic=\"${safe(p.topic)}\"$art><a href=\"https://cosmos.network/blog/${p.slug}\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"${safe(p.title)}\">
-      <div class=\"rise\"><span><time datetime=\"${p.date}\">Cosmos blog · ${day(p.date)}$kind</time></span></div>
-      <h2 class=\"rise\"><span>${safe(short(head))}</span></h2>$rest
+/// A title in two parts: the headline, and what follows a colon as the small line. The second may be empty.
+fn head(title: str) -> str { title[0..next(title, ": ", 0)].clone() }
+fn rest(title: str) -> str {
+    let cut = next(title, ": ", 0)
+    if cut < title.len() { "\n      <p class=\"more\">${safe(title[cut + 2..].clone())}</p>" } else { "" }
+}
+fn art(p: Post) -> str { if p.image.len() > 16 { "${p.image[0..16]}.webp" } else { "" } }
+fn shown(p: Post) -> str { let name = art(p); if name.is_empty() { "" } else { " data-art=\"$name\"" } }
+
+/// The original of a post.
+pub fn original(p: Post) -> str { "https://cosmos.network/blog/${p.slug}" }
+
+/// Where a post opens: its own page here, or the original as long as its text could not be read.
+fn way(p: Post, ready: bool) -> str {
+    let to = if ready { "${p.slug}/\"" } else { "${original(p)}\" target=\"_blank\" rel=\"noopener noreferrer\"" }
+    "href=\"$to aria-label=\"${safe(p.title)}\""
+}
+
+/// The newest post, which opens the blog page with its picture on the film's floor.
+pub fn first(p: Post, ready: bool) -> str {
+    let name = art(p)
+    let face = if name.is_empty() { "" } else { "<img class=\"plain\" src=\"art/$name\" width=\"512\" height=\"288\" alt=\"\">" }
+    "<a class=\"hero\" id=\"${p.slug}\"${shown(p)} ${way(p, ready)}>
+    <canvas id=\"screen\" aria-hidden=\"true\"></canvas>$face
+    <div class=\"top\">
+      <p class=\"by\"><time datetime=\"${p.date}\">${day(p.date)}</time></p>
+      <h2>${safe(short(head(p.title)))}</h2>${rest(p.title)}
+    </div>
+  </a>"
+}
+
+/// Every other post: a small picture, a date and a headline.
+pub fn card(p: Post, ready: bool) -> str {
+    let name = art(p)
+    let face = if name.is_empty() { "" } else { "<img src=\"card/${name.replace(".webp", ".png")}\" width=\"200\" height=\"113\" alt=\"\" loading=\"lazy\">" }
+    "    <li id=\"${p.slug}\"><a ${way(p, ready)}>
+      <span class=\"face\">$face</span>
+      <time datetime=\"${p.date}\">${day(p.date)}</time>
+      <h3>${safe(short(head(p.title)))}</h3>${rest(p.title)}
     </a></li>
 "
 }
 
-pub fn page(template: str, list: Vec<Post>) -> str {
-    let all = ""
-    let topics = ""
-    let seen = Set.new<str>()
-    for p in list {
-        all.push(entry(p))
-        if !p.topic.is_empty() && seen.insert(p.topic.clone()) { topics.push("<option>${safe(p.topic)}</option>\n") }
-    }
-    template.replace("{{topics}}", topics).replace("{{posts}}", all)
+/// The page of one post. `after` is the post that follows it on the blog page.
+pub fn article(template: str, p: Post, text: str, after: Post, slugs: Set<str>) -> str {
+    let about = if p.text.is_empty() { p.title.clone() } else { p.text.clone() }
+    let name = art(p)
+    let picture = if name.is_empty() { "" } else { "<img class=\"plain\" src=\"../art/$name\" width=\"512\" height=\"288\" alt=\"\">" }
+    let face = art(after)
+    let next_picture = if face.is_empty() { "" } else { "<img src=\"../art/$face\" width=\"512\" height=\"288\" alt=\"\" loading=\"lazy\">" }
+    template.replace("{{title}}", safe(p.title)).replace("{{about}}", safe(about)).replace("{{slug}}", p.slug)
+        .replace("{{original}}", original(p)).replace("{{share}}", if name.is_empty() { "share.jpg?v=14" } else { "blog/art/$name" })
+        .replace("{{shown}}", shown(p)).replace("{{picture}}", picture).replace("{{date}}", p.date).replace("{{day}}", day(p.date))
+        .replace("{{head}}", safe(head(p.title))).replace("{{rest}}", rest(p.title))
+        .replace("{{next}}", "../${after.slug}/").replace("{{next_title}}", safe(short(head(after.title)))).replace("{{next_picture}}", next_picture)
+        .replace("{{text}}", at_home(text, slugs))
 }
+
+/// Links to posts that have a page here open that page.
+pub fn at_home(html: str, slugs: Set<str>) -> str {
+    let mark = "href=\"https://cosmos.network/blog/"
+    let tail = "\" target=\"_blank\" rel=\"noopener noreferrer\""
+    let out = ""
+    let from: u64 = 0
+    let at = next(html, mark, 0)
+    while at < html.len() {
+        let name = at + mark.len()
+        let end = next(html, "\"", name)
+        if slugs.contains(html[name..end].clone()) && html[end..].starts_with(tail) {
+            out.push(html[from..at])
+            out.push("href=\"../${html[name..end]}/\"")
+            from = end + tail.len()
+        }
+        at = next(html, mark, end)
+    }
+    out.push(html[from..])
+    out
+}
+
+/// Writes the blog page and the pages of all posts whose text is there. Returns how many of those there are.
+fn pages(list: Vec<Post>, folder: str, texts: str, web: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    if list.is_empty() { return 0 }
+    let ready = Set.new<str>()
+    let order: Vec<u64> = []
+    for i in 0..list.len() {
+        if std.sys.Fs.exists("$texts/${list[i].slug}.html")? { ready.insert(list[i].slug.clone()); order.push(i) }
+    }
+    let all = ""
+    for p in list[1..] { all.push(card(p, ready.contains(p.slug))) }
+    std.sys.write_text("$web/index.html", std.sys.Fs.read_text("$folder/page.html")?.replace("{{first}}", first(list[0], ready.contains(list[0].slug))).replace("{{posts}}", all))?
+    let template = std.sys.Fs.read_text("$folder/article.html")?
+    for n in 0..order.len() {
+        let p = list[order[n]]
+        let after = list[order[(n + 1) % order.len()]]
+        let saved = std.sys.Fs.read_text("$texts/${p.slug}.html")?
+        std.sys.Fs.make_dir_all("$web/${p.slug}")?
+        std.sys.write_text("$web/${p.slug}/index.html", article(template, p, saved, after, ready))?
+    }
+    order.len()
+}
+
+fn told(what: str) -> u8 needs { std.sys.Stdio } { std.sys.Stdio.eprintln(what); 1 }
 
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
     let args = std.os.args()
-    if args.len() == 4 && args[0] == "page" {
+    if args.len() == 5 && args[0] == "pages" {
         return try {
             let list = std.json.decode<List>(std.sys.Fs.read_text(args[1])?)?
-            std.sys.write_text(args[3], page(std.sys.Fs.read_text(args[2])?, list.posts))?
+            let made = pages(list.posts, args[2], args[3], args[4])?
+            std.sys.Stdio.write_out("$made of ${list.posts.len()} posts have their page\n")?
             0
         } catch {
-            _ => { std.sys.Stdio.eprintln("the blog page could not be made"); 1 }
+            std.sys.IoError { path, .. } => told("cannot read or write $path")
+            _ => told("the blog pages could not be made")
+        }
+    }
+    if args.len() == 4 && args[0] == "article" {
+        return try {
+            let html = feed.article.text(std.sys.Fs.read_text(args[1])?, args[2])?
+            std.sys.write_text(args[3], "$html\n")?
+            0
+        } catch {
+            feed.article.Bad { what } => told(what)
+            _ => told("the article's page cannot be read, or its text cannot be written")
         }
     }
     if args.len() != 4 {
-        std.sys.Stdio.eprintln("usage: feed PAGE.html LIST.json NEW.json TIME, or feed page LIST.json TEMPLATE.html OUT.html")
+        std.sys.Stdio.eprintln("usage: feed PAGE.html LIST.json NEW.json TIME
+       feed article PAGE.html ADDRESS OUT.html
+       feed pages LIST.json TEMPLATES TEXTS WEB")
         return 2
     }
     try {

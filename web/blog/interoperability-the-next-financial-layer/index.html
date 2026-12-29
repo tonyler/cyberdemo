@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interoperability will define the next financial layer</title>
+<meta name="description" content="Alex Johnson explains why the infrastructure decision institutions make today determines whether they can reach new networks and markets.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Interoperability will define the next financial layer">
+<meta property="og:description" content="Alex Johnson explains why the infrastructure decision institutions make today determines whether they can reach new networks and markets.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/365e1d58be2c6bc6.webp">
+<link rel="canonical" href="https://cosmos.network/blog/interoperability-the-next-financial-layer">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#interoperability-the-next-financial-layer" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="365e1d58be2c6bc6.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/365e1d58be2c6bc6.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2026-07-17">17 Jul 2026</time></p>
+      <h1>Interoperability will define the next financial layer</h1>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p>In 2023, the BIS proposed a <a href="https://www.bis.org/publ/arpdf/ar2023e3.pdf" target="_blank" rel="noopener noreferrer">&quot;unified ledger,&quot;</a> a single platform for tokenized money and assets. Three years later, I&#x27;ve watched the industry move in the opposite direction instead. Actually, the financial system is splitting into many ledgers. Banks and central banks are building tokenized deposits, digital currencies, stablecoins, and private settlement networks in parallel, and because most of them compete, few have reason to build on a rival&#x27;s platform. Each of these systems works on its own. The difficulty is that they do not work with one another.</p>
+<p>The competition is already visible in the market, where JPMorgan runs Kinexys, Citi runs Token Services, and a group of banks is getting behind Canton, each building its own tokenized-settlement network with little reason to move onto a competitor&#x27;s. <a href="https://www.mckinsey.com/industries/financial-services/our-insights/the-stable-door-opens-how-tokenized-cash-enables-next-gen-payments" target="_blank" rel="noopener noreferrer">McKinsey</a> frames the practical consequence of this fragmentation, noting that tokenized deposits which cannot move between banks are worth little beyond the one that issued them. The <a href="https://www.bis.org/publ/arpdf/ar2025e3.htm" target="_blank" rel="noopener noreferrer">BIS</a> reaches the same conclusion from the top down, describing weak interoperability between platforms as a core obstacle to scaling tokenization. Money that cannot leave the network it was created on keeps liquidity thin and settlement fragmented, however capable any individual platform may be.</p>
+<p>My team builds IBC, <a href="https://cosmos.network/ibc-interoperability" target="_blank" rel="noopener noreferrer">the Inter-Blockchain Communication protocol</a>, which lets two ledgers connect and transact directly, without a third party in the middle holding the counterparty risk. It has run in production for five years across more than 200 networks, moving tens of billions of dollars a year without there ever being an exploit of the supported version. This adoption and the strong security record are due to IBC’s architecture. Each ledger verifies the other&#x27;s state itself rather than trusting an intermediary, whereas it is that intermediary that has failed in most cross-chain systems. We are now bringing IBC to the systems institutions actually run, across EVM, Canton, and Hyperledger, beginning with Besu.</p>
+<p>We built it so that an institution can connect using the systems it already has, without replacing its core. Institutions use IBC to communicate directly, peer-to-peer, between any two ledgers or systems. That means an institution that connects today stays flexible as its business evolves, connects to new systems as they come online, and captures new opportunities in the market instead of rebuilding to reach them.</p>
+<p>Institutions are now able to move data as well as workflows once connected, not just tokens alone. A network limited to settling tokens still leaves compliance, reporting, and the surrounding multi-party processes to be assembled by hand, which is why moving the workflow matters as much as moving the asset.</p>
+<p>The harder part has always been coordination rather than cryptography, namely getting institutions that compete to agree on how tokens redeem, how finality and compliance are handled, and how disputes are resolved, without requiring any of them to rebuild in order to participate. A network that demands a technology overhaul as the price of joining loses the first institution that cannot justify one, and its growth stalls there.</p>
+<p>McKinsey expects roughly <a href="https://www.mckinsey.com/industries/financial-services/our-insights/from-ripples-to-waves-the-transformational-power-of-tokenizing-assets" target="_blank" rel="noopener noreferrer">$2 trillion</a> in tokenized assets by 2030, spread across many systems. The institutions positioned to capture that market will be the ones built to reach across multiple networks. How much of that an institution can eventually reach will be shaped largely by the interoperability choices it makes today.</p>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../cosmos-coinbax-on-adopting-digital-ledger-infrastructure/"><img src="../art/060c99e51d3d447f.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>Cosmos and Coinbax on Adopting Digital Ledger…</b></span></a>
+    <a class="back" href="../#interoperability-the-next-financial-layer">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/interoperability-the-next-financial-layer" target="_blank" rel="noopener noreferrer">cosmos.network/blog/interoperability-the-next-financial-layer</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

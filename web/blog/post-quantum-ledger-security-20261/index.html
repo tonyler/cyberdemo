@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Post-Quantum Ledger Security 2026.1</title>
+<meta name="description" content="Cosmos released Ledger Security 2026.1 to bring the first native post-quantum secure key option to the Cosmos stack, along with other critical enterprise security features.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Post-Quantum Ledger Security 2026.1">
+<meta property="og:description" content="Cosmos released Ledger Security 2026.1 to bring the first native post-quantum secure key option to the Cosmos stack, along with other critical enterprise security features.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/9e1849523410155a.webp">
+<link rel="canonical" href="https://cosmos.network/blog/post-quantum-ledger-security-20261">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#post-quantum-ledger-security-20261" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="9e1849523410155a.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/9e1849523410155a.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2026-10-08">8 Oct 2026</time></p>
+      <h1>Post-Quantum Ledger Security 2026.1</h1>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p>Cosmos released Ledger Security 2026.1, bringing the first native post-quantum secure key option to the Cosmos stack, along with other critical enterprise security features.</p>
+<p>With recent improvements in AI models, it&#x27;s never been more difficult or more important to secure blockchain applications at every layer. Hackers and their AI models are becoming more capable at finding and exploiting vulnerabilities in their attacks every day. In the longer term, AI will likely accelerate our ability to develop quantum computers that can break traditional encryption, threatening user and asset safety across all types of digital ledgers.</p>
+<p>The release brings the first native <a href="https://docs.cosmos.network/sdk/latest/keys/post-quantum-keys" target="_blank" rel="noopener noreferrer">post-quantum secure key option</a> to the Cosmos stack and is a comprehensive upgrade to its security capabilities. With support for both <a href="https://docs.cosmos.network/sdk/latest/keys/create-ml-dsa-account" target="_blank" rel="noopener noreferrer">user accounts</a> and <a href="https://docs.cosmos.network/sdk/latest/keys/migrate-validator-ml-dsa" target="_blank" rel="noopener noreferrer">consensus signing</a>, a chain can move to a fully quantum-resistant architecture, as defined today. This is just the beginning of our investment in post-quantum. We’ll continue to work with our enterprise users to improve the primitives and stay at the cutting edge of post-quantum cryptography as the field moves forward.</p>
+<p>The release also adds two more validator security enhancements that enterprise operators have requested. First, it introduces native support for signing with keys in remote key management services (KMS) and hardware security modules (HSM). Second, the release adds <a href="https://docs.cosmos.network/sdk/latest/keys/key-rotation" target="_blank" rel="noopener noreferrer">zero-downtime validator key rotation</a>.</p>
+<p>These two enhancements bring FIPS 140-3 validated cryptographic modules to the validator, which is a requirement for FedRAMP-authorized and other US federal deployments. Separately, operators subject to SOC 2, HIPAA, or GDPR can point to this validation as evidence when demonstrating their encryption controls.</p>
+<p>The 2026.1 Ledger Security release ships across four artifacts: Cosmos SDK v0.55.0, CometBFT v0.40.0, the enterprise PoA module v1.1.0, and cosmos/kms v0.1.0. These <a href="https://docs.cosmos.network/sdk/latest/upgrade/v0.55" target="_blank" rel="noopener noreferrer">upgrades are bundled together</a> and join the <a href="https://docs.cosmos.network/sdk/latest/upgrade/v0.55-release" target="_blank" rel="noopener noreferrer">existing 2026.1 release family</a>.</p>
+<h2>Post-quantum signatures (ML-DSA/FIPS 204)</h2>
+<p>Blockchains can now use <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf" target="_blank" rel="noopener noreferrer">ML-DSA</a> signatures for consensus and user-account keys, one of the first native post-quantum secure key options in Cosmos or any open source enterprise blockchain platform. Many enterprises, especially regulated financial businesses, are facing tight timelines to become post-quantum secure in the next 5 to 10 years, as a result of AI progress and standards/regulations, e.g.:</p>
+<ul><li>NIST deprecates RSA-2048 and ECC-256 in 2030 and disallows them outright in 2035</li>
+<li>The G7 Cyber Expert Group&#x27;s January 2026 roadmap asks financial institutions to migrate their most critical systems in 2030–32</li>
+<li>Switzerland&#x27;s FINMA already expects every supervised institution to have a board-approved post-quantum roadmap by mid-2027</li>
+</ul>
+<p>As a result, banks, financial institutions, and large protocols must begin planning their migration to a post-quantum architecture now. That is now possible with Cosmos.</p>
+<h3>Post-Quantum Signatures in Ledger Security 2026.1</h3>
+<p>A ledger engineering team can set the allowed key types through consensus parameters. Existing ledgers can enable ML-DSA keys and migrate one validator or operator at a time, and new ledgers can decide whether to include ML-DSA at the outset. If a ledger allows ML-DSA as a validator key type, each validator can rotate to an ML-DSA key on their own schedule without downtime.</p>
+<p>This means a network can become post-quantum secure without a coordinated network upgrade or even network downtime. A chain reaches post-quantum security once validators holding two-thirds of voting power have rotated to ML-DSA keys. Cosmos-based ledgers connected to the post-quantum secure network over IBC must also support ML-DSA verification to verify CometBFT light client proofs. Because of this, engineers should verify that their Cosmos counterparties are running CometBFT v0.40.0, v0.38.26, or later before upgrading.</p>
+<p>It is important to note that there are some performance tradeoffs when migrating to post-quantum keys. For example, ML-DSA keys are larger than the standard <code>ed25519</code> keys used in Cosmos. Because of this, there is added overhead both in terms of network bandwidth and block size when a chain migrates to these keys. When measuring at the scale of enterprise PoA networks, this impact is negligible.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/8068aeddef507dc96e7b7cdac1beb366df944b3c-1296x711.png" target="_blank" rel="noopener noreferrer"><img src="../pics/8068aeddef507dc9.webp" width="1296" height="711" alt="Cosmos post quantum ledger security" loading="lazy" decoding="async"></a></figure>
+<p>The Cosmos Docs provide several guides on post-quantum keys and how to enable them:</p>
+<ul><li>About <a href="https://docs.cosmos.network/sdk/latest/keys/post-quantum-keys" target="_blank" rel="noopener noreferrer">Post-quantum keys</a></li>
+<li><a href="https://docs.cosmos.network/sdk/latest/keys/enable-ml-dsa-keys" target="_blank" rel="noopener noreferrer">Enable ML-DSA keys</a></li>
+<li><a href="https://docs.cosmos.network/sdk/latest/keys/migrate-validator-ml-dsa" target="_blank" rel="noopener noreferrer">Migrate a validator to ML-DSA</a></li>
+<li><a href="https://docs.cosmos.network/sdk/latest/keys/create-ml-dsa-account" target="_blank" rel="noopener noreferrer">Create an ML-DSA user account</a></li>
+</ul>
+<h2>Validator key rotation with no downtime</h2>
+<p>This release enables staked validators and PoA operators to rotate their consensus keys directly. Implementing cryptoperiods, i.e., using keys for fixed rather than indefinite periods of time, is strongly recommended by NIST and a common regulatory requirement. It’s also a need that arises naturally over time as a result of staffing changes and possible compromises. But before this, rotating a validator’s key meant standing up a new validator entirely. On proof-of-stake networks, this required rebuilding the delegator base. On permissioned operator networks, it required expensive coordination with the admin and/or governance.</p>
+<p>Now a validator can rotate their consensus key directly without coordinating with delegators or network administrators. The rotation keeps the validator&#x27;s identity, voting power, misbehavior, and delegations intact and doesn’t incur any downtime. On permissioned networks, admins can also rotate keys on an operator&#x27;s behalf.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/b064979c56857cda6cb477cdf8ae4f67de0039f0-1296x658.png" target="_blank" rel="noopener noreferrer"><img src="../pics/b064979c56857cda.webp" width="1296" height="658" alt="Cosmos post quantum ledger security" loading="lazy" decoding="async"></a></figure>
+<p>We provide complete guides on rotating keys for both <a href="https://docs.cosmos.network/sdk/latest/keys/rotate-validator-key" target="_blank" rel="noopener noreferrer">PoS</a> and <a href="https://docs.cosmos.network/sdk/latest/keys/rotate-validator-key-poa" target="_blank" rel="noopener noreferrer">PoA</a> validators. To learn more about how key rotation works, visit the <a href="https://docs.cosmos.network/sdk/latest/keys/key-rotation" target="_blank" rel="noopener noreferrer">Cosmos Docs</a>.</p>
+<h2>Remote signing with cosmos/kms</h2>
+<p><code>cosmos/kms</code> introduces native support for remote validator signing via hardware security modules and key management services. Hardware-backed key management is a requirement under many regulatory regimes and a nearly universal best practice for key management in sensitive environments, like validator operation.</p>
+<p>Up to this point, Cosmos has had support for hardware-backed signing through TMKMS, an open source project graciously maintained by <a href="https://iqlusion.io" target="_blank" rel="noopener noreferrer">Iqlusion</a> and included in the bug bounty program Cosmos Labs administers. TMKMS had two major limitations that cosmos/kms addresses.</p>
+<ul><li>First, it only supported three HSMs (<code>fortanix-dsm</code>, <code>yubihsm</code>, and <code>ledger</code>) and no major cloud-based key management services. cosmos/kms introduces support for a much larger set of backends, including all HSMs that support the industry-standard PKCS#11 interface as well as AWS KMS. The release removes support for <code>yubihsm</code> and <code>ledger</code>. <code>fortanix-dsm</code> is supported through PKCS#11.</li>
+<li>TMKMS only supported standard cosmos consensus keys (ed25519), which has become insufficient to support EVM-based and quantum-resistant architectures. cosmos/kms supports <code>ed25519</code>, <code>secp256k1eth</code>, and <code>ml_dsa_65</code> keys through HSM, AWS KMS, and local file-based backends.</li>
+</ul>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/fd3a71b000e3ead5da10f1ddf9b0ef1f50c60ba3-1296x508.png" target="_blank" rel="noopener noreferrer"><img src="../pics/fd3a71b000e3ead5.webp" width="1296" height="508" alt="Cosmos post quantum ledger security" loading="lazy" decoding="async"></a></figure>
+<p>To learn more about <a href="https://docs.cosmos.network/sdk/latest/kms/remote-signing" target="_blank" rel="noopener noreferrer">remote signing</a> and cosmos/kms, check out the <a href="https://docs.cosmos.network/sdk/latest/kms/remote-signing" target="_blank" rel="noopener noreferrer">Cosmos Docs</a>. Follow the <a href="https://docs.cosmos.network/sdk/latest/kms/tutorial-file-backend" target="_blank" rel="noopener noreferrer">hands-on tutorial</a> to learn how to use cosmos/kms as a validator. If you previously used TMKMS for remote signing, follow the <a href="https://docs.cosmos.network/sdk/latest/kms/migrate-from-tmkms" target="_blank" rel="noopener noreferrer">migration guide</a>.</p>
+<h2>TMKMS Migration Timeline</h2>
+<p>As a result of this release, Cosmos Labs will remove TMKMS from the Cosmos Bug Bounty Program at the beginning of 2027Q1. This gives operators about three months to evaluate migrating, decide whether to do so, and perform a migration.</p>
+<h2>Upgrading to v0.55</h2>
+<p>Visit the upgrade guide to learn how to upgrade your chain to <a href="https://docs.cosmos.network/sdk/latest/upgrade/v0.55" target="_blank" rel="noopener noreferrer">v0.55</a>. The guide covers upgrading from Cosmos SDK v0.54 as well as v0.53. Post-quantum functionality is also available in Comet v0.38.26, released on 2026-08-13, which enables backward compatibility for IBC connections to chains using post-quantum secure consensus signing.</p>
+<p>You can read the release notes and changelog for more information on Cosmos SDK v0.55.</p>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../institutional-cybersecurity-evolving-with-digital-asset-infrastructure/"><img src="../art/918d03ec54924907.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>How Institutional Cybersecurity Is Evolving with Digital…</b></span></a>
+    <a class="back" href="../#post-quantum-ledger-security-20261">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/post-quantum-ledger-security-20261" target="_blank" rel="noopener noreferrer">cosmos.network/blog/post-quantum-ledger-security-20261</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>

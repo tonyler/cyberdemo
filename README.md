@@ -3,7 +3,7 @@
 A film of the brand in six scenes, shown as a retro synthwave tech demo in white, grey and black. Only the six networks carry colour (set at the top of `web/film.css`). One small scroll, swipe or arrow key plays one whole scene. Live at https://tonyler.github.io/cyberdemo/
 
 - `web/` is the finished site. It is what the `gh-pages` branch serves.
-- `main.blood` and `mesh.blood` build `web/index.html`, `web/film.bin` (the shard geometry) and `web/blog/shards.bin` (the sheet of shards behind each blog post).
+- `main.blood` and `mesh.blood` build `web/index.html`, `web/film.bin` (the shard geometry) and `web/blog/shards.bin` (the sheet of shards that carries a blog post's picture).
 - `web/film.js` plays the film in the browser with WebGL2.
 - In "We build", `web/film.js` sets the first line beside "WE". All words are in `page.html`.
 - `web/sound.js` plays the dark synthwave soundtrack live. It is on at every visit and starts by itself where the browser allows it, else with the first click, tap or key press anywhere. The button turns it off for that visit.

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Performance Testing In Cosmos</title>
+<meta name="description" content="The first post in an upcoming series that dives into the state of performance optimization in the Cosmos Stack.">
+<meta name="theme-color" content="#080808">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Performance Testing In Cosmos">
+<meta property="og:description" content="The first post in an upcoming series that dives into the state of performance optimization in the Cosmos Stack.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/blog/art/0b077db7dd33edb1.webp">
+<link rel="canonical" href="https://cosmos.network/blog/performance-testing-in-cosmos">
+<link rel="icon" href="../../favicon.png">
+<link rel="preload" href="../../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../film.css?v=17">
+<link rel="stylesheet" href="../blog.css?v=2">
+<script src="../blog.js?v=2" type="module"></script>
+</head>
+<body class="read">
+<header>
+  <a class="home" href="../../" aria-label="The Cybernetics, back to the film"><img src="../../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../../dashboard/">Dashboard</a><a href="../#performance-testing-in-cosmos" aria-current="true">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <article>
+    <div class="hero" data-art="0b077db7dd33edb1.webp">
+      <canvas id="screen" aria-hidden="true"></canvas><img class="plain" src="../art/0b077db7dd33edb1.webp" width="512" height="288" alt="">
+      <div class="top">
+      <p class="by"><time datetime="2026-02-12">12 Feb 2026</time></p>
+      <h1>Performance Testing In Cosmos</h1>
+      </div>
+      <a class="down" href="#text" aria-label="Read the post"></a>
+    </div>
+    <div class="text" id="text">
+<p><em>This is the first post in an upcoming series that dives into the state of performance optimization in the Cosmos blockchain stack. This post will:</em></p>
+<ul><li><em>Show how we got up to 1800 transactions per second by doubling down on our testing infrastructure.</em></li>
+<li><em>Give insights into our testing methodology and benchmarking workloads.</em></li>
+<li><em>Briefly preview the major improvements coming to the Cosmos stack.</em></li>
+</ul>
+<h2>Introduction</h2>
+<p>Last year, our engineering team at Cosmos Labs kicked off a work stream to identify and improve bottlenecks and inefficiencies in the Cosmos stack. Broadly, our mandate was to ensure the stack was both performant and robust enough to support the next generation of financial services being built on top of it via sub-second block times and over 5,000 distributed transactions per second.</p>
+<p>Our first priority in this effort was around testing. Cosmos is one of the most established and battle-tested production blockchain frameworks, and we want to ensure it stays that way, so prioritizing testing is already natural to us. We use it to verify the correctness of our algorithms, and we also add more visibility into our baselines via tests. Over the years, there has been a buildup of knowledge around operators and developers of Cosmos chains, but we wanted to reestablish what we knew from empirical data.</p>
+<p>For those reasons, we spent a large portion of the first few months of 2025 building testing software, establishing dashboards to capture critical runtime metrics, and running simulations on test networks. It has allowed us to become more confident in the safety of changes we’re making, and it has increased the speed of iteration we can achieve when building prototypes.</p>
+<p>If you read the Cosmos Stack roadmap for 2026, you’ll know our current performance goals: <em>500ms</em> block times, <em>5,000</em> transactions per second, and stable performance under load. These reflect what we consider realistic targets based on the results from our live network tests.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/ef10fe2eaaac4c9b70b1a0968cc56943e24b59f0-1920x1080.png" target="_blank" rel="noopener noreferrer"><img src="../pics/ef10fe2eaaac4c9b.webp" width="1920" height="1080" alt="Transaction rate before and after" loading="lazy" decoding="async"></a></figure>
+<p>We can currently run chains consistently with <em>1800 tx/s</em> and can ping much higher in shorter periods while keeping block times under 2 seconds. The above image was generated using our original test application, which includes SDK <em>v0.53</em> and Comet <em>v0.38</em>, while the optimized application is using feature branches that will all be made available in the upcoming Cosmos stack release!</p>
+<p>These tests are all run on production-grade networks. That means:</p>
+<ul><li>Real transactions signed, verified, with gas, balance, and nonce management</li>
+<li>Executed on top of CometBFT with robust, distributed consensus guarantees</li>
+<li>P2P connections on networks between 10 and 50 nodes</li>
+<li>Persistent RPC requests balanced across non-validating nodes</li>
+<li>Reasonable infrastructure requirements (32 vCPUs, 32GB RAM)</li>
+</ul>
+<h2>Initial Tests</h2>
+<p>During our time building protocol-based products in Cosmos, such as the <a href="https://github.com/skip-mev/block-sdk" target="_blank" rel="noopener noreferrer">Block SDK</a> and the <a href="https://github.com/skip-mev/connect" target="_blank" rel="noopener noreferrer">Connect</a> Oracle, we wrote some basic utilities for provisioning and testing generic Cosmos chains called <a href="https://github.com/skip-mev/ironbird/tree/main/petri" target="_blank" rel="noopener noreferrer">Petri</a>. It has useful abstractions and utilities for integrating with infrastructure backends such as Docker or Digital Ocean, and also for formulating the proper configs and genesis files required to start new test networks. We would plug in our chain binary, spin up a new network, and send transactions to it to get a sense of how it was performing, or run end-to-end tests.</p>
+<p>Our first tests consisted of 5, 10, and 50 validator networks with both geo-colocation and geo-distribution across 5 data centers meant to mimic a typical enterprise network. The chain we were testing on was a standard Cosmos EVM chain with mostly default settings and stock SDK modules. We ran load tests consisting of ERC20 transfers, published at rates of 200-400 <em>tx/s</em>.</p>
+<p>The initial results looked like this:</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/ed0cd11f76ad479f9a8792d501206b4d0a892e22-1679x373.png" target="_blank" rel="noopener noreferrer"><img src="../pics/ed0cd11f76ad479f.webp" width="1679" height="373" alt="Block times grew as we could not drain the mempool efficiently." loading="lazy" decoding="async"></a><figcaption>Block times grew as we could not drain the mempool efficiently.</figcaption>
+</figure>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/e824265198052508b6a033914d73603ebfd337bd-1676x371.png" target="_blank" rel="noopener noreferrer"><img src="../pics/e824265198052508.webp" width="1676" height="371" alt="Long execution and proposal times cause consensus round increments which drive block times up." loading="lazy" decoding="async"></a><figcaption>Long execution and proposal times cause consensus round increments which drive block times up.</figcaption>
+</figure>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/871d6eb044d23cb81a638cf231ba7817b9f04307-1671x370.png" target="_blank" rel="noopener noreferrer"><img src="../pics/871d6eb044d23cb8.webp" width="1671" height="370" alt="Eventually we would form a block, but our test networks were struggling under any load at all." loading="lazy" decoding="async"></a><figcaption>Eventually we would form a block, but our test networks were struggling under any load at all.</figcaption>
+</figure>
+<p>Eventually, we would form a block, but our test networks were struggling under any load at all.</p>
+<p>In summary, even what we thought would be achievable in terms of transaction throughput quickly built up in the system and caused timeouts, which ground the chain’s progress to a halt. The team had many ideas about changes they wanted to test. Some of them were small parameter changes in mempool capacity or max block gas, and others were larger in scope, which reached into refactoring the CometBFT Reactor system.</p>
+<p>The fact that each of these tests took about 20-30 minutes to set up and run, just to get roughly 5-10 minutes of data, was becoming a blocker for scaling the team’s effectiveness and output. We lacked a shared knowledge base where we could build up load test scenarios and iterate on different proof-of-concept-level ideas simultaneously in order to compare results across test runs and patches.</p>
+<h2>Test Infrastructure</h2>
+<p>To solve these problems, we built <a href="https://github.com/skip-mev/ironbird" target="_blank" rel="noopener noreferrer">Ironbird</a>.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/973a3526642ec7831de9b5719888a3e4b3c08832-2982x1790.png" target="_blank" rel="noopener noreferrer"><img src="../pics/973a3526642ec783.webp" width="2982" height="1790" alt="IronBird automates test network creation, instrumentation, and persistence." loading="lazy" decoding="async"></a><figcaption>IronBird automates test network creation, instrumentation, and persistence.</figcaption>
+</figure>
+<p>Out of the box, Ironbird orchestrates the creation of the infrastructure backing our test chains and the lifecycle of those chains. It does everything from rebuilding the chain binary container using custom git commits, to providing p2p connection configuration, to funding testing accounts in the chain genesis, to terminating the infrastructure when the load tests are done.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/413bc2339dd4b9d840c74b64866bca10501d0806-2730x760.png" target="_blank" rel="noopener noreferrer"><img src="../pics/413bc2339dd4b9d8.webp" width="2730" height="760" alt="Ironbird orchestration event history" loading="lazy" decoding="async"></a></figure>
+<p>It also manages <a href="https://github.com/skip-mev/catalyst" target="_blank" rel="noopener noreferrer">Catalyst</a>, our load testing tool, which contains configurations for constructing different traffic patterns and transactions to execute on test networks. All of this has telemetry data scraped and put into our Grafana, logging data through Loki, profiling through Pyroscope, and we’re working on integrating tracing through Tempo. All of these tools give us a view of how Cosmos networks perform under repeatable circumstances. That allows us to define scenarios that exercise real-world behavior and iterate on how the Cosmos stack operates under those scenarios.</p>
+<h2>Iterations</h2>
+<p>Using our new infrastructure, we started to tackle the problems that showed up during our tests. We were initially constructing networks purely using validating nodes, which handled all of the transaction broadcasts as well as the RPC calls required to formulate correct transaction data. Our transaction graphs see-sawed up and down like this:</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/97f5ee6637b1abf9e4f6fddf03fe2478af081ced-2924x1476.png" target="_blank" rel="noopener noreferrer"><img src="../pics/97f5ee6637b1abf9.webp" width="2924" height="1476" alt="Seesaw transaction graph" loading="lazy" decoding="async"></a></figure>
+<p>When we started to get a consistent number of transactions in blocks, we ran into another problem. As soon as transactions started accumulating in the mempool, our chain went from a baseline block time of around 2.5 seconds to over 6 seconds to process a few thousand transactions. Our block times increased exponentially with the number of transactions we were able to get into blocks.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/543a62f109fee4586dc7404649fcbed7f3035763-2926x1480.png" target="_blank" rel="noopener noreferrer"><img src="../pics/543a62f109fee458.webp" width="2926" height="1480" alt="average block production rate" loading="lazy" decoding="async"></a></figure>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/e01eed74aecb533e2b4b77c0bcb2c1431d3849f1-2918x1474.png" target="_blank" rel="noopener noreferrer"><img src="../pics/e01eed74aecb533e.webp" width="2918" height="1474" alt="transaction rate" loading="lazy" decoding="async"></a></figure>
+<p>We had a major problem to solve in order to increase the throughput of our consensus and execution engines, but also to stabilize block times under load. We eventually modified our networks to look closer to production systems, where RPC nodes handle queries and ingress transactions to the network via p2p, but these tests showed a large buildup of pending messages in the p2p message queue, which were waiting to be broadcast. If we loosened the limits on the p2p throughput at all, it would effectively DOS our network via p2p storm, but if we kept these same limits, our network would no longer function.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/e0377134e1806522af1fa0a9efdc4b94e664a518-2101x321.png" target="_blank" rel="noopener noreferrer"><img src="../pics/e0377134e1806522.webp" width="2101" height="321" alt="Our p2p layer could not adequately process enough messages in order to handle gossip of hundreds of transactions on a relatively small network." loading="lazy" decoding="async"></a><figcaption>Our p2p layer could not adequately process enough messages in order to handle gossip of hundreds of transactions on a relatively small network.</figcaption>
+</figure>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/e70d5d20f0ca8b21f06d08194d42cd5a73f98305-1677x373.png" target="_blank" rel="noopener noreferrer"><img src="../pics/e70d5d20f0ca8b21.webp" width="1677" height="373" alt="Our nodes were sending reasonable amounts of data, but the network throughput wasn’t being utilized efficiently." loading="lazy" decoding="async"></a><figcaption>Our nodes were sending reasonable amounts of data, but the network throughput wasn’t being utilized efficiently.</figcaption>
+</figure>
+<p>In order to limit the impact of transaction gossip, we imposed limits on the number of peers to which transaction gossip would be broadcast. This provided a temporary solution, which helped us unblock usage of higher transaction rates in our load test scenarios.</p>
+<p>Over the following months, we continued this process of iteration, identifying issues and testing out changes to reduce the impact of the largest performance bottlenecks. We’re currently running load tests using 2,000 tx/s, which produce consistent throughput of around 1,500 tx/s with some spikes higher.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/e2bf6f1007be860f746b41d1a223d06efc52a06f-2560x1440.png" target="_blank" rel="noopener noreferrer"><img src="../pics/e2bf6f1007be860f.webp" width="2560" height="1440" alt="Transaction Rate" loading="lazy" decoding="async"></a></figure>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/03e19ed6314fc4dae3f9f38b4a8be76024a869d9-2560x1440.png" target="_blank" rel="noopener noreferrer"><img src="../pics/03e19ed6314fc4da.webp" width="2560" height="1440" alt="Average block production rate" loading="lazy" decoding="async"></a></figure>
+<h2>Conclusion</h2>
+<p>Since these early tests, we’ve come a long way in understanding the key bottlenecks in the Cosmos stack and have progressed numerous experimental features towards the upcoming release in order to address these. Our investments in testing infrastructure have been an important tool that we’ve used to diagnose problems and rapidly iterate on solutions.</p>
+<p>The workloads we’ve settled on for optimization consist of either ERC20 or gas token sends. Our load testing tool has modes for pre-generating test workloads, in which the entire set of transactions is created and signed before periodically sending out batches of transactions, and a mode for persistent execution in which balances and nonces are queried and put into transactions in real time.</p>
+<p>Both of those test setups spread transactions and queries evenly across a set of RPC nodes (non-validating nodes), which are directly connected to the core set of validators. Our test chains consist of constrained validator sets, generally 5 to 10 validators each with an equal stake.</p>
+<p>In order to evaluate our EVM mempool performance, we vary the number of test wallets used from a couple of thousand to hundreds of thousands. By increasing this number, we reduce the frequency of nonce gaps seen in the mempool, and by keeping it low, we can ensure that pending transaction logic keeps the time to block inclusion low.</p>
+<h2>Our Stack</h2>
+<p>In the next blog posts, we’ll outline the major features we’ve built, the ones we’ve forked from other projects and are now committed to maintaining under the Cosmos umbrella, and some of the surprising and interesting quirks of Cosmos that we’ve found. We’ll address each part of the anatomy of a Cosmos node, its baseline performance, and the features we’re working on to improve performance across the board.</p>
+<figure><a href="https://cdn.sanity.io/images/9xlod89z/production/89bcf323d719bfefc3389325a8031eda66da7d15-892x1156.png" target="_blank" rel="noopener noreferrer"><img src="../pics/89bcf323d719bfef.webp" width="892" height="1156" alt="Anatomy of Cosmos Node" loading="lazy" decoding="async"></a></figure>
+<p>Here is a preview of some of the topics we’re excited to share more about in the future!</p>
+<ul><li>How we’ve rebuilt the peer-to-peer networking stack on top of libp2p in order to remove high tail latencies seen when executing messages in parallel within CometBFT.</li>
+<li>Integrating BlockSTM, originally conceived by the Aptos team and written by the Cronos developers, and how parallel execution of transactions relieved time pressure in block execution and finalization.</li>
+<li>A deep dive into the existing IAVL store, the backing state tree within Cosmos. How the work done in other projects, such as IAVL v2 and MemIAVL, inspired a rewrite, which we’re calling IAVLx, and comparisons in read and write speed at different tree sizes.</li>
+<li>Debugging lock contention within the ABCI client has led us to add new methods to ABCI and a complete overhaul of the EVM mempool to enable high-throughput transaction processing in the execution client while still using the consensus client for p2p messaging.</li>
+<li>A modernization of the telemetry and logging utilities within the SDK, which drives data collection via Open Telemetry collectors.</li>
+</ul>
+<h2>Get Involved</h2>
+<p>We’re forming an open source working group around performance in Cosmos blockchains, including some of the leading teams in the space. Please reach out below to join, and pay attention to the Cosmos blog for more updates!</p>
+<h4><a href="https://docs.google.com/forms/d/e/1FAIpQLScDmsDOvV5wfLtszjHI_IfizyZ6CXcC37Y0pSJXkSOyBlj7rQ/viewform" target="_blank" rel="noopener noreferrer">Join the Performance Working Group</a></h4>
+
+    </div>
+  </article>
+  <nav class="then">
+    <a class="after" href="../ethereum-just-abandoned-its-l2s-heres-what-comes-next/"><img src="../art/718fa5b0b04c83ea.webp" width="512" height="288" alt="" loading="lazy"><span><small>Next post</small><b>Ethereum Just Abandoned Its L2s. Here's What Comes Next.</b></span></a>
+    <a class="back" href="../#performance-testing-in-cosmos">All posts</a>
+  </nav>
+</main>
+<footer class="source"><span>Original source</span> <a href="https://cosmos.network/blog/performance-testing-in-cosmos" target="_blank" rel="noopener noreferrer">cosmos.network/blog/performance-testing-in-cosmos</a></footer>
+<div class="along" aria-hidden="true"></div>
+</body>
+</html>
