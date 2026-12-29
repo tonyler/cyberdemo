@@ -33,12 +33,11 @@ html:not(.film) form p { margin: 0; max-width: none; }
 #amount::selection { background: var(--net); color: #000; }
 #token { color: var(--net); transition: color .5s; }
 .earns { font-size: clamp(22px, min(6.4vw, 4.6svh), 40px); line-height: 1.1; padding-top: .55em; }
-.earns b { font-weight: 700; color: var(--net); font-variant-numeric: tabular-nums; transition: color .5s; }
+.earns b { font-weight: 700; color: var(--net); transition: color .5s; }
 .go { display: inline-block; margin: 1em 0 .7em; padding: .5em .8em .44em; font: 700 clamp(20px, min(7vw, 3.4svh), 32px)/1 Cybernetics, Quicksand, sans-serif; text-transform: uppercase; text-decoration: none; text-shadow: none; background: var(--net); color: #000; transition: background .5s; }
 .go[aria-disabled=true] { opacity: .55; cursor: default; }
 @media (hover: hover) { .go:not([aria-disabled=true]):hover { background: var(--fg); transition: none; } }
 .fine { font-size: 17px; line-height: 1.35; color: #c4c4c0; }
-.fine span { white-space: nowrap; }
 #result { min-height: 1.35em; color: var(--fg); }
 #result button { text-decoration: underline; text-underline-offset: .25em; }
 
