@@ -417,8 +417,6 @@ async function start() {
   root.addEventListener('pointerleave', () => mouse.want = 0);
   // Keyboard users tabbing to the opening's links are taken to it.
   document.querySelector('.open').addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) goTo(0); });
-  const home = document.querySelector('.home');
-  home.addEventListener('click', e => { e.preventDefault(); goTo(0); });
 
   // To the dashboard: the picture breaks up, the floor lights up in six lanes and runs into the dashboard's own.
   let leap = null;
@@ -543,7 +541,6 @@ async function start() {
     const out = ramp(b, 14, LOOP) * (marks.length - 1);
     marks.forEach((m, i) => { const full = i ? ramp(b, SCENES[i - 1][1], SCENES[i][1]) * (1 - clamp(out - i + 1)) : 1; if (m.full !== full) { m.style.setProperty('--full', m.full = full); m.style.setProperty('--from', out ? '100%' : 0); } });
     root.style.setProperty('--low', b > 7.35 && b < 14.6 ? 1 : b > 1.3 && b < 7.35 ? .6 : 0);
-    home.toggleAttribute('data-off', !leap && (b < .5 || b > 15));
     if (q === 1) leave();
   }
   requestAnimationFrame(frame);
