@@ -5,7 +5,7 @@ A film of the brand in six scenes, shown as a retro synthwave tech demo in white
 - `web/` is the finished site. It is what the `gh-pages` branch serves.
 - `main.blood` and `mesh.blood` build `web/index.html` and `web/film.bin` (the shard geometry).
 - `web/film.js` plays the film in the browser with WebGL2.
-- In "We build", the first line sits beside "WE" and the offer to Cosmos builders is painted on the floor. Its words are in `page.html` (read aloud) and in `LINES` in `web/film.js` (painted): change both.
+- In "We build", `web/film.js` sets the first line beside "WE". All words are in `page.html`.
 - `web/sound.js` plays the dark synthwave soundtrack live. It is on at every visit and starts by itself where the browser allows it, else with the first click, tap or key press anywhere. The button turns it off for that visit.
 - `prep/` prepares the artwork. `web/share.jpg` is a screenshot of the opening scene.
 - The film uses the dashboard's fonts: Cybernetics, drawn from the logo by `dashboard/font/make.py`, and Quicksand (`web/dashboard/quicksand-OFL.txt`). `prep/art.py` draws "WE BUILD" with a heavier cut of the same lettering.

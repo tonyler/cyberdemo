@@ -107,8 +107,7 @@ void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec
 // The monitor: the film is drawn small, reduced to five shades with a dot pattern, and shown as fat pixels.
 const CRT = `#version 300 es
 #define HORIZON .36
-#define LEAN .8
-precision highp float; uniform sampler2D film; uniform vec4 hole; uniform vec2 out_; uniform float px, coarse, tear, time, travel, leap, easy; uniform vec4 land; uniform vec3 net[6]; uniform sampler2D say; uniform vec3 row[4]; uniform float rows, ride;   // leap: 0 to 1 on the way to the dashboard; land: where its floor lies
+precision highp float; uniform sampler2D film; uniform vec4 hole; uniform vec2 out_; uniform float px, coarse, tear, time, travel, leap, easy; uniform vec4 land; uniform vec3 net[6];   // leap: 0 to 1 on the way to the dashboard; land: where its floor lies
 out vec4 col;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float bayer(vec2 p){ ivec2 i = ivec2(p) & 3; int m[16] = int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[i.y*4+i.x]) + .5) / 16.; }
@@ -134,14 +133,6 @@ void main(){
     float z = .16/(px*.5/out_.y - sky), w = px/out_.y; vec2 p = vec2((floor(f.x/px)+.5)*px/out_.x-.5, 0.); p.x *= out_.x/out_.y*z*4.; p.y = z*2.2 + time*.35 + travel*2.;
     vec2 d = vec2(abs(fract(p.x)-.5), abs(fract(p.y+.5)-.5)), t = vec2(w*z*4.*max(1., abs(p.x)/.64), w*z*z*13.75)*.55;
     c += (d.x < t.x || d.y < t.y ? .28 : 0.) * smoothstep(0., .07, -sky) * (1.-smoothstep(.1,.46,max(t.x,t.y))) * (1.-smoothstep(0.,.35,leap));
-  }
-  // Words painted on the floor (row: far edge, near edge, half width), riding in from the horizon and out past the viewer.
-  if (sky < 0. && empty) for (int i=0; i<int(rows); i++) {
-    float d = 1./max(-sky, .001) - ride, at = 1./max(d, .001), v = (row[i].y-at)/(row[i].y-row[i].x), x = ((floor(f.x/px)+.5)*px - out_.x*.5)/out_.y * at/-sky / (LEAN+at) / row[i].z;
-    if (d <= 0. || v < 0. || v > 1. || abs(x) > 1.) continue;
-    float lod = max(0., log2(1024.*px/out_.y / (row[i].z * (LEAN-sky))) - .5);
-    vec4 s = textureLod(say, vec2(x*.5+.5, (float(i)+1.-v)/4.), lod);
-    c = mix(c*.45, s.rgb/max(s.a,.01), step(.42, s.a)) ;
   }
   if (empty && abs(sky) < px*.5/out_.y) c += mix(.4 * (1. - abs(uv.x*2.-1.)), .5, smoothstep(.2,.8,leap));
   if (empty && sky > 0.) for (int n=0;n<3;n++) {
@@ -292,43 +283,10 @@ const sound = (() => {
   return me;
 })();
 
-// The offer in the "We build" scene is painted on the film's floor. The page holds the same words for reading aloud.
-const HORIZON = .36, LEAN = .8, FREE = [1130, 20, 1948, 490]; // FREE: the empty corner beside "WE", in the pixels of words.webp
-const lede = document.querySelector('#build .lede');
-const LINES = [['Got an idea', 'for Cosmos?', 'We’ll help', 'you build it'], ['Got an idea for Cosmos?', 'We’ll help you build it']];
-async function signs() {
-  await document.fonts.load('700 120px Cybernetics', 'Got an idea?');
-  return LINES.map(lines => {
-    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 2048; c.height = 640;
-    const wide = lines.map((text, i) => {
-      text = text.toUpperCase(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = '700 150px Cybernetics, Quicksand, sans-serif'; g.letterSpacing = '9px';
-      const w = g.measureText(text).width, cap = g.measureText('H').actualBoundingBoxAscent;
-      g.setTransform(2008 / w, 0, 0, 132 / cap, 20, i * 160 + 146);
-      let x = 0;
-      for (const part of text.split(/(COSMOS)/)) { g.fillStyle = part === 'COSMOS' ? tints[0] : '#f0f0ee'; g.strokeStyle = g.fillStyle; g.lineWidth = 9; g.lineJoin = g.lineCap = 'round'; g.strokeText(part, x, 0); g.fillText(part, x, 0); x += g.measureText(part).width; }
-      return w / cap;
-    });
-    return { c, wide };
-  });
-}
-// Fits the lines between two heights (parts of the screen below the horizon); far lines are smaller, as on a road.
-function lay(wide, top, foot, half) {
-  const n = wide.length;
-  for (let cap = .2; cap > .008; cap *= .97) {
-    const rows = []; let y = foot, ok = true;
-    for (let i = n - 1; i >= 0; i--) {
-      const h = cap * .82 ** (n - 1 - i), near = y, far = y - h, slope = wide[i] * h * .5 / (near + far + 2 * LEAN);   // tall letters, like road paint
-      ok &&= slope * (near + LEAN) <= half; rows[i] = [far, near, slope]; y = far - h * .26;
-    }
-    if (ok && rows[0][0] >= top) return { rows, cap: cap * .82 ** (n - 1) };
-  }
-}
-
 async function start() {
   if (!gl) return;
   const main = program(VS, FS), crt = program(BGV, CRT);
-  const [bin] = await Promise.all([fetch('film.bin' + V).then(r => { if (!r.ok) throw new Error('film.bin'); return r.arrayBuffer(); }), texture('head.webp', 0), texture('words.webp', 1)]), boards = await signs();
-  boards.forEach(b => { b.t = gl.createTexture(); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, b.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b.c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); });
+  const [bin] = await Promise.all([fetch('film.bin' + V).then(r => { if (!r.ok) throw new Error('film.bin'); return r.arrayBuffer(); }), texture('head.webp', 0), texture('words.webp', 1)]);
 
   // film.bin: four shapes, each a run of corners as six 16-bit numbers.
   const src = new Int16Array(bin), corners = src.length / 6 / 4, mid = new Float32Array(src.length / 2);
@@ -433,19 +391,13 @@ async function start() {
     easy = canvas.clientWidth > 1000 && w > h;
     px = Math.max(2, Math.round(Math.min(w, h) / (easy ? 320 : 240))); W = Math.ceil(w / px) * 2; H = Math.ceil(h / px) * 2; screen(W, H);
   };
-  // Where the "We build" words go: the first line beside "WE", the offer on the floor below "BUILD".
-  let sign = null;
+  // The first "We build" line fills the empty corner beside "WE" (its corners, in the pixels of words.webp).
+  const lede = document.querySelector('#build .lede');
   function place() {
     const w = canvas.clientWidth, h = canvas.clientHeight, { vp } = camera(DAY, 2.7, w / h, 0, 0, 0, easy ? 1.22 : 1);
     const at = (u, v) => { const x = (u - 1024) / 488, y = (520 - v) / 488, q = vp[3] * x + vp[7] * y + vp[15]; return [((vp[0] * x + vp[4] * y + vp[12]) / q + 1) / 2 * w, (1 - (vp[1] * x + vp[5] * y + vp[13]) / q) / 2 * h]; };
-    const [l, t] = at(FREE[0], FREE[1]), [r, b] = at(FREE[2], FREE[3]), low = at(1024, 1020)[1];
+    const [l, t] = at(1130, 20), [r, b] = at(1948, 490);
     lede.style.cssText = `left:${l}px;top:${t}px;width:${r - l + 8}px;height:${b - t}px;font-size:${Math.min((r - l) / 9.7, (b - t) / 4.9)}px`;
-    const pad = parseFloat(getComputedStyle(lede.parentElement).left) || 18, foot = document.querySelector('.panel').getBoundingClientRect().top - 14;
-    const top = Math.max(.05, (low + 14) / h - 1 + HORIZON), half = Math.min(w / 2 - pad, 620) / h;
-    sign = null;
-    (w < h ? boards.slice(0, 1) : boards).forEach(o => { const s = lay(o.wide, top, foot / h - 1 + HORIZON, half); if (s && (!sign || s.cap > sign.cap * 1.05)) sign = { ...s, t: o.t }; });
-    if (sign && sign.cap * h < 15) sign = null;   // too small to read as paint: the page shows the line itself
-    document.querySelector('#build').classList.toggle('plain', !sign);
   }
   addEventListener('resize', () => { size(); place(); }); size(); place(); jump(); sound.begin();
   const point = e => {
@@ -573,10 +525,6 @@ async function start() {
     const rush = still ? 0 : clamp(Math.abs(speed) / 2.2 - .12); tear = lerp(tear, rush, k);
     const u = crt.u; gl.uniform1i(u.film, 3); gl.uniform4fv(u.hole, hole); gl.uniform2f(u.out_, OW, OH);
     gl.uniform1f(u.px, px); gl.uniform1f(u.easy, easy ? 1 : 0); gl.uniform1f(u.coarse, 1 + Math.round(tear * (easy ? 1 : 2))); gl.uniform1f(u.tear, Math.max(tear > .08 ? tear * (easy ? .5 : 1) : 0, Math.sin(Math.PI * q) * .5));
-    const come = 1 - ramp(b, 1.75, 2.6), past = ramp(b, 2.8, 3.3), shown = sign && b > 1.75 && b < 3.3;
-    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, (sign || boards[0]).t); gl.activeTexture(gl.TEXTURE3);
-    gl.uniform1i(u.say, 4); gl.uniform1f(u.rows, shown && !leap ? sign.rows.length : 0); gl.uniform1f(u.ride, come ** 2 * 60 - past ** 2 * 24);
-    if (shown) gl.uniform3fv(u.row, sign.rows.flat());
     gl.uniform1f(u.time, still ? 0 : now % 600); gl.uniform1f(u.travel, b + q * q * 2);
     const d = OW / canvas.clientWidth, w = canvas.clientWidth, h = canvas.clientHeight, low = h <= 560 && w > 640 || h <= 500 && w >= 560 || h <= 720 && w > 640 && w < 900, tall = !low && w < 768, short = tall && h <= 600, keys = low ? 48 : short ? 52 : tall ? 84 : 92, side = tall ? 6 : low ? 10 : clamp(w * .032, 16, 52);   // as in dash.css
     gl.uniform1f(u.leap, q); gl.uniform4f(u.land, (keys + (low ? h <= 340 ? 52.5 : 72.5 : short ? 58.5 : Math.max(84, h * .19) + 28.5)) / h, keys * d, (w - side * 2 + 6) / 2 * d, OW / 2);
@@ -585,7 +533,7 @@ async function start() {
     if (b <= 6.45 && flash.textContent) flash.textContent = '';
     captions(b);
     marks.forEach((m, i) => { const full = i ? ramp(b, SCENES[i - 1][1], SCENES[i][1]) : 1; if (m.full !== full) m.style.setProperty('--full', m.full = full); });
-    root.style.setProperty('--low', b > 7.35 && b < 14.6 ? 1 : b > 3.3 && b < 7.35 ? .6 : 0);
+    root.style.setProperty('--low', b > 7.35 && b < 14.6 ? 1 : b > 1.3 && b < 7.35 ? .6 : 0);
     home.toggleAttribute('data-off', !leap && (b < .5 || b > 15));
     if (q === 1) leave();
   }
