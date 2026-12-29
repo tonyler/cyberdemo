@@ -395,7 +395,7 @@ function draw({ sweep = false, lane = null }) {
 function render(before = null, first = false) {
   const view = state.view, moved = !before || before.view !== view;
   body.dataset.view = view;
-  document.querySelectorAll('nav a').forEach(a => a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('header [data-view]').forEach(a => a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   for (const id of ['metric', 'days']) $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === String(state[id]))));
   $('list').hidden = !['explorer', 'inflows'].includes(view); $('stake').hidden = view !== 'stake';
   if (moved && before) { scrollTo(0, 0); shown = NaN; }
@@ -471,7 +471,7 @@ plot.addEventListener('keydown', e => {
 });
 
 /* Controls */
-document.querySelector('nav').addEventListener('click', e => { const a = e.target.closest('a'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); set({ view: a.dataset.view }); } });
+document.querySelector('header').addEventListener('click', e => { const a = e.target.closest('a[data-view]'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); set({ view: a.dataset.view }); } });
 $('metric').addEventListener('click', e => { const b = e.target.closest('button'); if (b) set({ metric: b.dataset.value }); });
 $('days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) set({ days: +b.dataset.value }); });
 $('keys').addEventListener('click', e => { const b = e.target.closest('button'); if (b) set({ chain: state.chain === b.dataset.net ? 'all' : b.dataset.net }); });
