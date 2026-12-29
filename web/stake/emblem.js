@@ -88,7 +88,7 @@ export function createEmblem(canvas, stage, make, hues, first, still) {
 
   const film = gl.createTexture(), soft = gl.createFramebuffer(), flat = gl.createFramebuffer(), ink = gl.createRenderbuffer(), depth = gl.createRenderbuffer(), samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
   const GROUND = -1.2;                                 // the emblem floats a little above the floor
-  let W = 0, H = 0, OW = 0, OH = 0, px = 2, easy = false, at = { dist: 5, x: 0, y: 0, horizon: .3 }, a = first, b = first, T = 1, intro = still ? 1 : 0, last = 0, dirty = true, lost = false, boom = -9;
+  let W = 0, H = 0, OW = 0, OH = 0, px = 2, easy = false, at = { dist: 5, x: 0, y: 0, horizon: .3 }, a = first, b = first, T = 1, intro = still ? 1 : 0, last = 0, usual = .016, dirty = true, lost = false, boom = -9, next = null, haste = 1;
   const mouse = { x: 9, y: 9, tx: 9, ty: 9, on: 0, want: 0 }, ring = { x: 0, y: 0, at: -9, force: 1 };
   bind(a, 0); bind(b, 3);
 
@@ -115,9 +115,16 @@ export function createEmblem(canvas, stage, make, hues, first, still) {
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; canvas.hidden = true; });
   gl.clearColor(.05, .05, .05, 1);
 
+  const fly = n => { if (n === b) return; a = b; b = n; T = still ? 1 : 0; bind(a, 0); bind(b, 3); dirty = true; };
+  // The other emblems are built ahead, one at a time in quiet moments, so the first choice does not wait.
+  const ahead = n => { if (lost || n >= hues.length) return; shapes[n] ||= buffer(make(n)); setTimeout(ahead, 60, n + 1); };
+  setTimeout(ahead, 2200, 0);
+
   function frame(ms) {
     if (lost) return; requestAnimationFrame(frame); if (still && !dirty) return; dirty = false;
-    const now = ms / 1000, dt = Math.min(.25, now - last || .016); last = now; intro = Math.min(1, intro + dt / 1.5); T = still ? 1 : Math.min(1, T + dt / 1.5);
+    const now = ms / 1000, late = Math.min(.25, now - last || .016), dt = Math.min(late, Math.max(.04, usual * 1.5)); last = now; usual = lerp(usual, late, .1); intro = Math.min(1, intro + dt / 1.5);
+    haste = lerp(haste, next == null ? 1 : 3.5, 1 - Math.exp(-dt * 10)); T = still ? 1 : Math.min(1, T + dt / 1.5 * haste);
+    if (T === 1 && next != null) { const n = next; next = null; fly(n); }
     const k = 1 - Math.exp(-dt * 7);
     mouse.x = lerp(mouse.x, mouse.tx, k); mouse.y = lerp(mouse.y, mouse.ty, k); mouse.on = lerp(mouse.on, mouse.want, k);
     const yaw = .18, pit = .06;   // the emblem stands still, turned just enough to show its depth
@@ -133,7 +140,7 @@ export function createEmblem(canvas, stage, make, hues, first, still) {
   }
   requestAnimationFrame(frame);
   return {
-    show(n) { if (n === b) return; a = b; b = n; T = 0; bind(a, 0); bind(b, 3); dirty = true; },
+    show(n) { if (T < 1) next = n === b ? null : n; else fly(n); },   // in mid-flight the shards land first, faster, and then go on
     touch() { Object.assign(ring, { x: at.x, y: at.y, at: performance.now() / 1000, force: .45 }); },   // a small ripple, for a new amount
     cheer() { boom = performance.now() / 1000; },                                                       // staked: apart and together again
   };

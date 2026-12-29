@@ -30,7 +30,7 @@ vec2 wave(vec3 c){                    // how high a block stands, and whether it
   vec2 cell = floor(vec2(c.x + 5., c.z + 3.75) * 2.);
   float n = fract(sin(dot(cell, vec2(12.9, 78.2))) * 43758.5);
   float d = (cell.x + cell.y*.35 + n*1.6) - front;
-  return vec2(exp(-d*d*.16)*.95 + exp(-pow(cell.x+cell.y*.35+n*1.6 - mod(time*7.,58.)+12.,2.)*.12)*.5*life*step(24.,front) + (n-.5)*.12 + sin(time*1.1 + n*6.28)*.03*life, smoothstep(.8,-.8,d));
+  return vec2(exp(-d*d*.16)*.95 + exp(-pow(cell.x+cell.y*.35+n*1.6 - mod(time*7.,58.)+12.,2.)*.12)*.5*life*smoothstep(22.,31.,front) + (n-.5)*.12 + sin(time*1.1 + n*6.28)*.03*life, smoothstep(.8,-.8,d));
 }
 void main(){
   float order = mix(rnd.w, clamp(cA.x*.16+.5,0.,1.), .55);
@@ -109,21 +109,21 @@ void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec
 // The monitor: the film is drawn small, reduced to five shades with a dot pattern, and shown as fat pixels.
 const CRT = `#version 300 es
 #define HORIZON .36
-precision highp float; uniform sampler2D film; uniform vec4 hole; uniform vec2 out_; uniform float px, coarse, tear, time, travel, leap, easy; uniform vec4 land; uniform vec3 net[6];   // leap: 0 to 1 on the way to the dashboard; land: where its floor lies
+precision highp float; uniform sampler2D film; uniform vec4 hole; uniform vec2 out_; uniform float px, tear, time, travel, leap, easy; uniform vec4 land; uniform vec3 net[6];   // leap: 0 to 1 on the way to the dashboard; land: where its floor lies
 out vec4 col;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float bayer(vec2 p){ ivec2 i = ivec2(p) & 3; int m[16] = int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[i.y*4+i.x]) + .5) / 16.; }
 float dim(){ return 1. - smoothstep(.3,.7,leap); }
 float light(vec2 uv, float lod){ vec3 s = textureLod(film, uv, lod).rgb; return clamp((max(s.r,max(s.g,s.b))-.05)/.84, 0., 1.)*dim(); }
 vec3 paint(vec2 uv, vec2 cell){
-  float lod = 1. + log2(coarse), v = light(uv, lod), g = floor(uv.y*14.)/14.;
+  float lod = 1., v = light(uv, lod), g = floor(uv.y*14.)/14.;
   int i = int(clamp(floor(pow(v,.8)*4. + bayer(cell)), 0., 4.));
   // White, grey and black, unless the film itself carries a network's colour.
   vec3 hue = max(textureLod(film, uv, lod).rgb-.05, 0.); hue /= max(max(hue.r,max(hue.g,hue.b)), .001);
   return i==0 ? vec3(.031) : i==1 ? hue*.19 : i==2 ? hue*.42 : i==3 ? hue*mix(.66,.84,smoothstep(.25,.85,g)) : mix(hue, vec3(1.), .3);
 }
 void main(){
-  float size = px*coarse; vec2 f = gl_FragCoord.xy, cell = floor(f/size), uv = (cell+.5)*size/out_;
+  vec2 f = gl_FragCoord.xy, cell = floor(f/px), uv = (cell+.5)*px/out_;
   float band = floor(cell.y/5.), slip = step(.55, hash(vec2(band, floor(time*18.)))) * (hash(vec2(band+9., floor(time*18.)))-.5) * tear;
   uv.x += floor(slip*40.)/160.;
   vec3 c = paint(uv, cell);
@@ -335,7 +335,7 @@ async function start() {
 
   bind(HEAD, 0, 6); bind(WORDS, 3, 7);
   root.classList.add('film');
-  let W = 0, H = 0, OW = 0, OH = 0, px = 3, easy = false, tear = 0, beat = 0, scene = 0, step = 0, trip = { from: 0, to: 0, at: 0, time: 0 }, seen = -1, last = 0, born = 0, intro = still ? 1 : 0, speed = 0, dirty = true;
+  let W = 0, H = 0, OW = 0, OH = 0, px = 3, easy = false, tear = 0, beat = 0, scene = 0, step = 0, trip = { from: 0, to: 0, push: 0, spent: 0, time: 1 }, play = 0, pace = 0, seen = -1, last = 0, usual = .016, intro = still ? 1 : 0, speed = 0, dirty = true;
   const mouse = { x: 9, y: 9, tx: 9, ty: 9, sx: 0, sy: 0, on: 0, want: 0 }, ring = { x: 0, y: 0, at: -9 };
   // ---- One gesture, one scene. The film never rests between scenes. "step" counts scenes from the start and "beat" runs
   // on with it, round after round and also backwards; "scene" and the "b" of each frame are the same within one round.
@@ -348,13 +348,15 @@ async function start() {
   });
   // To a scene by the shorter way round.
   const goTo = i => { const d = wrap(i - scene, SCENES.length); go(step + (d > SCENES.length / 2 ? d - SCENES.length : d)); };
-  function go(to, now = performance.now() / 1000) {
+  function go(to) {
     if (to === step || leap) return;
     // Time for the scenes crossed; a long jump fast-forwards.
     let time = 0; for (let n = Math.min(to, step) + 1; n <= Math.max(to, step); n++) time += SCENES[wrap(n, SCENES.length)][2];
-    const whole = Math.abs(beatAt(to) - beatAt(step)), left = Math.abs(beatAt(to) - beat);
-    sound.go(clamp(time * Math.min(1.3, left / whole), .7, 4));
-    const i = scene = wrap(step = to, SCENES.length); trip = { from: beat, to: beatAt(to), at: now, time: clamp(time * Math.min(1.3, left / whole), .7, 4) };
+    const whole = Math.abs(beatAt(to) - beatAt(step)), left = beatAt(to) - play;
+    time = clamp(time * Math.min(1.3, Math.abs(left) / whole), .7, 4); sound.go(time);
+    // A gesture in mid-flight carries on at the speed the film already has, and never past the scene it goes to.
+    const push = pace * left > 0 ? Math.sign(left) * Math.min(Math.abs(pace * time), Math.abs(left) * 2) : clamp(pace * time, -1.5, 1.5);
+    const i = scene = wrap(step = to, SCENES.length); trip = { from: play, to: beatAt(to), push, spent: 0, time };
     history.replaceState(null, '', i ? '#' + SCENES[i][0] : location.pathname + location.search);
     mark();
   }
@@ -363,7 +365,7 @@ async function start() {
   document.querySelector('.next').addEventListener('click', () => go(step + 1));
   // #staked and #rewards from older links lead to the scenes that now hold them.
   const linked = () => { const id = document.getElementById(location.hash.slice(1))?.closest('.cap')?.id; return SCENES.findIndex(s => s[0] === id); };
-  const jump = () => { step = scene = Math.max(0, linked()); beat = SCENES[scene][1]; trip = { from: beat, to: beat, at: 0, time: 1 }; mark(); };
+  const jump = () => { step = scene = Math.max(0, linked()); beat = play = SCENES[scene][1]; pace = 0; trip = { from: beat, to: beat, push: 0, spent: 1, time: 1 }; mark(); };
   // A wheel notch or trackpad flick counts once: the glide after a flick fades, a new push does not.
   let wheelAt = 0, wheelSize = 0, stepAt = -9e9, pushed = 0;
   addEventListener('wheel', e => {
@@ -469,13 +471,14 @@ async function start() {
   function frame(ms) {
     if (lost) return;
     requestAnimationFrame(frame);
-    const now = ms / 1000, dt = Math.min(.25, now - last || .016); last = now; born ||= now;
-    const part = clamp((now - trip.at) / trip.time), play = lerp(trip.from, trip.to, (1 - Math.cos(Math.PI * part)) / 2);
+    const now = ms / 1000, late = Math.min(.25, now - last || .016), dt = Math.min(late, Math.max(.04, usual * 1.5)); last = now; usual = lerp(usual, late, .1);   // one late frame makes the film wait, not jump; a slow computer still keeps time
+    const part = clamp((trip.spent += dt) / trip.time), then = play;
+    play = part === 1 ? trip.to : lerp(trip.from, trip.to, (1 - Math.cos(Math.PI * part)) / 2) + trip.push * part * (1 - part) ** 2; pace = (play - then) / dt;
     if (still) {
       if (trip.to === seen && !dirty) return;
       beat = trip.to;
     } else {
-      intro = clamp((now - born) / 2.2);
+      intro = clamp(intro + dt / 2.2);
       const was = beat; beat = part === 1 && Math.abs(play - beat) < .002 ? play : lerp(beat, play, 1 - Math.exp(-dt * 14));
       speed = lerp(speed, (beat - was) / dt, 1 - Math.exp(-dt * 5));
     }
@@ -515,8 +518,9 @@ async function start() {
                          : { A: BLOCKS, B: HEAD, T: (b - 13.95) / 1.5, scat: b > 15 ? (1 - intro) ** 3 : 0 };
       s.scat = Math.max(s.scat || 0, apart);
       s.front = -3 + ramp(b, 12.7, 13.9) * 34;
-      const near = clamp(Math.round(cam.x / 1.56 + 2.5), 0, 5), name = b > 7.35 && b < 11.25 ? names[near] : '';
+      const link = cam.x / 1.56 + 2.5, near = clamp(Math.round(link), 0, 5), name = b > 7.35 && b < 11.25 ? names[near] : '';
       if (flash.textContent !== name) { flash.textContent = name; flash.style.color = tints[near]; }
+      if (name) flash.style.opacity = still ? 1 : ramp(.5 - Math.abs(link - near), 0, .12) * ramp(b, 7.35, 7.6) * (1 - ramp(b, 11, 11.25));
       if (b < 7) { gl.clear(gl.DEPTH_BUFFER_BIT); draw(s, cam, now, hole); }
       else draw(s, cam, now, [0, 0, 0, 0]);
     }
@@ -529,7 +533,7 @@ async function start() {
     gl.disable(gl.DEPTH_TEST); gl.useProgram(crt.p);
     const rush = still ? 0 : clamp(Math.abs(speed) / 2.2 - .12); tear = lerp(tear, rush, k);
     const u = crt.u; gl.uniform1i(u.film, 3); gl.uniform4fv(u.hole, hole); gl.uniform2f(u.out_, OW, OH);
-    gl.uniform1f(u.px, px); gl.uniform1f(u.easy, easy ? 1 : 0); gl.uniform1f(u.coarse, 1 + Math.round(tear * (easy ? 1 : 2))); gl.uniform1f(u.tear, Math.max(tear > .08 ? tear * (easy ? .5 : 1) : 0, Math.sin(Math.PI * q) * .5));
+    gl.uniform1f(u.px, px); gl.uniform1f(u.easy, easy ? 1 : 0); gl.uniform1f(u.tear, Math.max(tear > .08 ? (tear - .08) * (easy ? .2 : .35) : 0, Math.sin(Math.PI * q) * .5));
     gl.uniform1f(u.time, still ? 0 : now % 600); gl.uniform1f(u.travel, beat + q * q * 2);
     const d = OW / canvas.clientWidth, w = canvas.clientWidth, h = canvas.clientHeight, low = h <= 560 && w > 640 || h <= 500 && w >= 560 || h <= 720 && w > 640 && w < 900, tall = !low && w < 768, short = tall && h <= 600, keys = low ? 48 : short ? 52 : tall ? 84 : 92, side = tall ? 6 : low ? 10 : clamp(w * .032, 16, 52);   // as in dash.css
     gl.uniform1f(u.leap, q); gl.uniform4f(u.land, (keys + (low ? h <= 340 ? 52.5 : 72.5 : short ? 58.5 : Math.max(84, h * .19) + 28.5)) / h, keys * d, (w - side * 2 + 6) / 2 * d, OW / 2);

@@ -1,12 +1,12 @@
 // The stake page: an amount, a network, one button. The emblems come from stake.wasm, written in Blood.
-import { createEmblem, BYTES, SHARDS } from './emblem.js?v=5';
+import { createEmblem, BYTES, SHARDS } from './emblem.js?v=6';
 
 const LIVE = 'https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json';
 const NETS = ['cosmos', 'osmosis', 'juno', 'nolus', 'dymension', 'chihuahua'];
 const $ = id => document.getElementById(id), plain = (v, max = 2, min = 0) => v.toLocaleString('en-US', { minimumFractionDigits: min, maximumFractionDigits: max });
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 window.CYBERNETICS = { memo: 'Staked with The Cybernetics' };                              // read by wallet.js
-const wallet = window.CyberneticsWallet;
+const wallet = window.CyberneticsWallet, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* The chosen network is kept in the address, so a link can open the page on it. */
 const asked = () => { const id = new URLSearchParams(location.hash.slice(1) || location.search).get('chain'); return NETS.includes(id) ? id : NETS[0]; };
@@ -17,12 +17,12 @@ const mark = () => { document.body.dataset.net = chain; for (const i of $('nets'
 mark();
 
 async function start() {
-  const w = (await WebAssembly.instantiate(await (await fetch('stake.wasm?v=4')).arrayBuffer())).instance.exports;
+  const w = (await WebAssembly.instantiate(await (await fetch('stake.wasm?v=5')).arrayBuffer())).instance.exports;
   w.__wasm_call_ctors?.(); const out = w.blood_alloc(BYTES, 16) >>> 0;
   const make = i => { if (w.emblem(i, out, BYTES) !== SHARDS) throw new Error('emblem ' + i); return new Float32Array(w.memory.buffer.slice(out, out + BYTES)); };
   const probe = document.body.appendChild(el('i', { hidden: true }));
   const hues = NETS.map(id => { probe.dataset.net = id; const c = parseInt(getComputedStyle(probe).getPropertyValue('--net').trim().slice(1), 16); return [c >> 16 & 255, c >> 8 & 255, c & 255].map(x => x / 255); }); probe.remove();
-  emblem = createEmblem($('screen'), $('stage'), make, hues, NETS.indexOf(chain), matchMedia('(prefers-reduced-motion: reduce)').matches);
+  emblem = createEmblem($('screen'), $('stage'), make, hues, NETS.indexOf(chain), still);
 }
 
 async function read(url) {
@@ -37,9 +37,15 @@ async function refresh() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 
 /* The words. The first line is as large as its room allows. */
+// The amount has one size for all six networks: the size at which the longest token name fits. A long amount makes
+// the words smaller, and the line keeps its height, so nothing around it moves.
 function fit() {
-  const line = document.querySelector('.stake'), room = line.clientWidth; $('copy').textContent = $('amount').value || '0';
-  line.style.fontSize = ''; const wide = line.scrollWidth; if (wide > room) line.style.fontSize = parseFloat(getComputedStyle(line).fontSize) * room / wide * .995 + 'px';
+  const line = document.querySelector('.stake'), room = line.clientWidth, token = $('token'), own = token.textContent;
+  $('copy').textContent = $('amount').value || '0'; line.style.fontSize = line.style.paddingTop = '';
+  const tall = line.offsetHeight; let wide = 0;
+  for (const name of [own, ...NETS.map(id => data?.chains[id]?.token).filter(Boolean)]) { token.textContent = name; wide = Math.max(wide, line.scrollWidth); }
+  token.textContent = own; if (wide <= room) return;
+  line.style.fontSize = parseFloat(getComputedStyle(line).fontSize) * room / wide * .995 + 'px'; line.style.paddingTop = tall - line.offsetHeight + 'px';
 }
 function draw() {
   const c = one(); if (!c) return fit();
@@ -51,6 +57,7 @@ function draw() {
 function choose(id, push = true) {
   if (id === chain) return; chain = id; mark(); say();
   if (push) history.replaceState(null, '', id === NETS[0] ? location.pathname : '#chain=' + id); emblem?.show(NETS.indexOf(id)); draw();
+  if (!still) for (const word of ['token', 'yearly']) $(word).animate({ opacity: [0, 1] }, { duration: 450, easing: 'ease-out' });   // the new words come up softly
 }
 $('nets').addEventListener('change', e => choose(e.target.value));
 addEventListener('hashchange', () => choose(asked(), false));

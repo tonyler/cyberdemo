@@ -109,7 +109,7 @@ async function start() {
   }
 
   const film = gl.createTexture(), soft = gl.createFramebuffer(), flat = gl.createFramebuffer(), ink = gl.createRenderbuffer(), depth = gl.createRenderbuffer(), samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
-  let W = 0, H = 0, OW = 0, OH = 0, CW = 0, CH = 0, px = 2, easy = false, dirty = true, horizon = .36, plate = { dist: 5, x: 0, y: 0, slim: 1 }, intro = still ? 1 : 0, last = 0, lost = false;
+  let W = 0, H = 0, OW = 0, OH = 0, CW = 0, CH = 0, px = 2, easy = false, dirty = true, horizon = .36, plate = { dist: 5, x: 0, y: 0, slim: 1 }, intro = still ? 1 : 0, last = 0, usual = .016, lost = false;
   const mouse = { x: 9, y: 9, tx: 0, ty: 0, sx: 0, sy: 0, on: 0, want: 0 }, ring = { x: 0, y: 0, at: -9 };
   root.classList.add('lit');
 
@@ -155,7 +155,7 @@ async function start() {
 
   function frame(ms) {
     if (lost) return; requestAnimationFrame(frame);
-    const now = ms / 1000, dt = Math.min(.25, now - last || .016); last = now;
+    const now = ms / 1000, late = Math.min(.25, now - last || .016), dt = Math.min(late, Math.max(.04, usual * 1.5)); last = now; usual = lerp(usual, late, .1);
     const gone = clamp(scrollY / CH); if (gone === 1 || still && !dirty) return; dirty = false;
     if (ready || now > 4) intro = Math.min(1, intro + dt / 1.6);
     const k = 1 - Math.exp(-dt * 7), slow = 1 - Math.exp(-dt * 2.6);
@@ -186,7 +186,7 @@ if (list) {
   const show = n => { all.forEach((li, i) => { li.hidden = i >= n; }); more.hidden = n >= all.length; history.replaceState({ shown: n }, ''); };
   const linked = () => all.findIndex(li => li.id && li.id === location.hash.slice(1));
   const fresh = !history.state; let n = Math.max(history.state?.shown || STEP, Math.ceil((linked() + 1) / STEP) * STEP); show(n);
-  if (fresh && linked() >= 0) all[linked()].scrollIntoView();
+  if (fresh && linked() >= 0) all[linked()].scrollIntoView({ behavior: 'instant' });
   more.addEventListener('click', () => { const first = all[n]; show(n += STEP); first?.querySelector('a').focus({ preventScroll: true }); });
 }
 

@@ -23,7 +23,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 @media (hover: hover) { .nets label:hover img { filter: none; opacity: 1; } }
 form { padding: 22px var(--side) calc(max(3vh, 16px) + env(safe-area-inset-bottom)); text-shadow: 0 0 .12em var(--screen), 0 0 .3em var(--screen); }
 html:not(.film) form p { margin: 0; max-width: none; }
-.stake { font: 700 min(21vw, 15svh, 150px)/.95 Cybernetics, Quicksand, sans-serif; white-space: nowrap; text-transform: uppercase; width: 100%; }
+.stake { font: 700 min(14vw, 15svh, 150px)/.95 Cybernetics, Quicksand, sans-serif; white-space: nowrap; text-transform: uppercase; width: 100%; }
 .amount { position: relative; display: inline-block; }
 /* The number is an input that is exactly as wide as what is typed; the line under it says it can be changed. */
 .amount { box-shadow: 0 .05em var(--fg); }
@@ -36,7 +36,7 @@ html:not(.film) form p { margin: 0; max-width: none; }
 .earns b { font-weight: 700; color: var(--net); transition: color .5s; }
 .go { display: inline-block; margin: 1em 0 .7em; padding: .5em .8em .44em; font: 700 clamp(20px, min(7vw, 3.4svh), 32px)/1 Cybernetics, Quicksand, sans-serif; text-transform: uppercase; text-decoration: none; text-shadow: none; background: var(--net); color: #000; transition: background .5s; }
 .go[aria-disabled=true] { opacity: .55; cursor: default; }
-@media (hover: hover) { .go:not([aria-disabled=true]):hover { background: var(--fg); transition: none; } }
+@media (hover: hover) { .go:not([aria-disabled=true]):hover { background: var(--fg); transition-duration: .15s; } }
 .fine { font-size: 17px; line-height: 1.35; color: #c4c4c0; }
 #result { min-height: 1.35em; color: var(--fg); }
 #result button { text-decoration: underline; text-underline-offset: .25em; }
@@ -47,6 +47,6 @@ html:not(.film) form p { margin: 0; max-width: none; }
   #stage { margin: 0; }
   .nets { flex: 0 0 21svh; align-items: center; margin: 0; }
   form { flex: 0 0 auto; width: 54vw; align-self: flex-end; padding-right: 3vw; padding-bottom: 9svh; }
-  .stake { font-size: min(10.4vw, 24svh, 190px); }
+  .stake { font-size: min(7.4vw, 24svh, 190px); }
 }
 @media (max-height: 520px) { .nets img { width: 32px; height: 32px; box-shadow: 0 0 0 3px var(--screen); } .nets label::after { width: 32px; margin-left: -16px; } form { padding-bottom: 10px; padding-top: 6px; } .fine { font-size: 14px; } .go { margin: .5em 0 .3em; font-size: 20px; } .earns { padding-top: .35em; } }

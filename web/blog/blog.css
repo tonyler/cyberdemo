@@ -1,4 +1,5 @@
 /* The blog wears the film's clothes: fonts, header and headlines come from ../film.css. */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 .links a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
 /* Both pages open with a post's picture on the film's floor, and scroll on as an ordinary page. */
 .read { --foot: calc(max(3vh, 18px) + env(safe-area-inset-bottom)); --side: max(var(--pad), env(safe-area-inset-left), env(safe-area-inset-right)); --col: min(720px, 100vw - 2 * var(--side)); overflow-x: clip; }
@@ -77,6 +78,8 @@ html:not(.film) .read .text p { max-width: none; margin: 0 0 1.15em; }
 #posts { list-style: none; width: var(--wide); margin: 0 auto; padding: 2.4rem 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3.2rem 20px; }
 #posts li { scroll-margin-top: 24px; }
 #posts li[hidden] { display: none; }
+#posts li { animation: come .5s ease-out; }
+@keyframes come { from { opacity: 0; } }
 #posts a { display: block; height: 100%; text-decoration: none; }
 .face { display: block; position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #111; }
 .face img { --x: 2; position: absolute; left: 50%; top: 50%; max-width: none; width: calc(200px * var(--x)); height: calc(113px * var(--x)); margin: calc(-56.5px * var(--x)) 0 0 calc(-100px * var(--x)); image-rendering: pixelated; }
