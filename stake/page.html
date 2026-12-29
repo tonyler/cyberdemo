@@ -12,11 +12,11 @@
 <link rel="icon" href="../favicon.png">
 <link rel="preload" href="../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="stake.wasm?v=2" as="fetch" crossorigin>
-<link rel="stylesheet" href="../film.css?v=22">
-<link rel="stylesheet" href="stake.css?v=2">
+<link rel="preload" href="stake.wasm?v=3" as="fetch" crossorigin>
+<link rel="stylesheet" href="../film.css?v=23">
+<link rel="stylesheet" href="stake.css?v=3">
 <script src="wallet.js?v=5" defer></script>
-<script src="stake.js?v=2" type="module"></script>
+<script src="stake.js?v=3" type="module"></script>
 </head>
 <body data-net="cosmos">
 <canvas id="screen" aria-hidden="true"></canvas>
@@ -26,10 +26,13 @@
   <a class="stake-go" href="./" aria-current="page">Stake</a>
 </header>
 <main>
-  <div id="stage"></div>
+  <div class="show">
+    <div id="stage"></div>
+    <div class="nets" id="nets" role="radiogroup" aria-label="Network">{{nets}}</div>
+  </div>
   <form id="form">
     <h1 class="unseen">Stake with The Cybernetics</h1>
-    <p class="stake"><span class="amount"><span id="copy" aria-hidden="true">100</span><input id="amount" aria-label="Amount to stake" inputmode="decimal" autocomplete="off" value="100"></span> <span class="token"><span id="token">ATOM</span><select id="net" aria-label="Network">{{options}}</select></span></p>
+    <p class="stake"><span class="amount"><span id="copy" aria-hidden="true">100</span><input id="amount" aria-label="Amount to stake" inputmode="decimal" autocomplete="off" value="100"></span> <span id="token">ATOM</span></p>
     <p class="earns">earns <b id="yearly">{{yearly}}</b> a year</p>
     <a class="go" id="go" href="#" role="button" aria-disabled="true">Connect wallet</a>
     <p class="fine" id="fine">{{rate}} a year after commission. <span>{{unbonding}} days to unstake.</span></p>

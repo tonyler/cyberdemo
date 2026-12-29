@@ -3,7 +3,9 @@
 namespace stake
 
 pub const SHARDS: u64 = 2400
-/// Numbers for one corner: its place, the middle of its shard, and its tone (0 black, 1 the network's colour, 2 white).
+/// Numbers for one corner: its place, the middle of its shard, and its tone:
+/// 0 black, 1 the network's colour, 2 white; 3 to 4 the Osmosis liquid from blue to magenta, 5 to 6 the same in shade;
+/// 7 its glass, 8 its rim, 9 dark fur, 10 a tongue. emblem.js paints them.
 const CORNER: u64 = 7
 pub const BYTES: u64 = SHARDS * 3 * CORNER * 4
 const TAU: f64 = 6.283185307179586
@@ -99,23 +101,42 @@ fn cosmos(mut out: Vec<Shard>) {
     ball(mut out, p(0.0, 0.0, 0.0), p(0.2, 0.2, 0.2), 14, 9, 2.0)
 }
 
-/// Osmosis: the flask, half full.
+/// Osmosis: a glass flask, half full, with the light on its shoulder.
 fn osmosis(mut out: Vec<Shard>) {
-    let glass: Vec<Shard> = []
-    ball(mut glass, p(0.0 - 0.12, 0.0 - 0.2, 0.0), p(0.8, 0.8, 0.8), 30, 22, 1.0)
-    for s in glass {
-        let x = (s.a.x + s.b.x + s.c.x) / 3.0
-        let y = (s.a.y + s.b.y + s.c.y) / 3.0
-        let level = 0.0 - 0.14 + sin(x * 4.2) * 0.07
-        out.push(Shard { tone: if y > level { 1.6 } else { 1.0 }, ..s })
+    let mid = p(0.0 - 0.12, 0.0 - 0.2, 0.0)
+    let r = 0.8
+    // Rows follow the wave of the liquid, so its edges are clean: `surface` rows up is the near edge, two more the far one.
+    let heights: Vec<f64> = [0.0 - 1.0, 0.0 - 0.96, 0.0 - 0.85, 0.0 - 0.7, 0.0 - 0.52, 0.0 - 0.34, 0.0 - 0.18, 0.0 - 0.04, 0.1, 0.26, 0.42, 0.58, 0.73, 0.86, 0.96, 1.0]
+    let cols: u64 = 36
+    let grid: Vec<P> = []
+    for i in 0..heights.len() {
+        for k in 0..cols {
+            let a = k.to_f64() / cols.to_f64() * TAU
+            let h = heights[i]
+            let calm = std.num.max(0.0, 1.0 - h * h * 1.6)
+            let wave = if i == 5 { 0.0 - sin(cos(a) * 2.6 + 0.4) * 0.11 } else { sin(cos(a) * 3.0 - 0.5) * 0.1 }
+            let y = h + wave * calm
+            let w = std.f64.sqrt(std.num.max(0.0, 1.0 - y * y))
+            grid.push(p(mid.x + cos(a) * w * r, mid.y + y * r, sin(a) * w * r))
+        }
     }
-    rod(mut out, p(0.34, 0.36, 0.0), p(0.66, 0.76, 0.0), 0.2, 0.17, 1.0, 14, 1.6)
-    rod(mut out, p(0.64, 0.735, 0.0), p(0.72, 0.835, 0.0), 0.29, 0.29, 1.0, 14, 1.0)
-    let bubbles: Vec<(f64, f64, f64)> = [(0.0 - 0.42, 0.0 - 0.52, 0.09), (0.0 - 0.05, 0.0 - 0.44, 0.06), (0.16, 0.0 - 0.62, 0.11), (0.0 - 0.14, 0.0 - 0.74, 0.05)]
-    for (x, y, r) in bubbles {
-        let dx = x + 0.12
-        let dy = y + 0.2
-        ball(mut out, p(x, y, std.f64.sqrt(0.64 - dx * dx - dy * dy)), p(r, r, r * 0.6), 8, 6, 2.0)
+    let glass: Vec<Shard> = []
+    skin(mut glass, grid, cols, false, 7.0)
+    let n: u64 = 0
+    // The two pointed ends have one shard for each column, the other rows two.
+    for s in glass {
+        let row = if n < cols { 0 } else { (n - cols) / (cols * 2) + 1 }
+        let x = (s.a.x + s.b.x + s.c.x) / 3.0 - mid.x
+        let blend = std.num.min(1.0, std.num.max(0.0, x / r * 0.55 + 0.5))
+        out.push(Shard { tone: if row < 5 { 3.0 + blend } else if row < 7 { 5.0 + blend } else { 7.0 }, ..s })
+        n += 1
+    }
+    rod(mut out, p(0.3, 0.34, 0.0), p(0.64, 0.8, 0.0), 0.2, 0.19, 1.0, 16, 7.0)
+    rod(mut out, p(0.62, 0.77, 0.0), p(0.7, 0.88, 0.0), 0.31, 0.31, 1.0, 18, 8.0)
+    let spots: Vec<(f64, f64, f64, f64)> = [(0.23, 0.46, 0.13, 2.0), (0.42, 0.3, 0.055, 2.0),
+        (0.0 - 0.22, 0.0 - 0.5, 0.075, 1.6), (0.0 - 0.02, 0.0 - 0.56, 0.05, 1.6), (0.18, 0.0 - 0.53, 0.05, 1.6), (0.38, 0.0 - 0.36, 0.08, 1.6)]
+    for (x, y, big, tone) in spots {
+        ball(mut out, p(mid.x + x * r, mid.y + y * r, std.f64.sqrt(1.0 - x * x - y * y) * r), p(big, big, big * 0.5), 10, 6, tone)
     }
 }
 
@@ -164,19 +185,71 @@ fn dymension(mut out: Vec<Shard>) {
     pipe(mut out, path, p(0.0, 0.0, 1.0), 0.115, 8, 1.35)
 }
 
-/// Chihuahua: the dog itself.
+/// A flat shape with an outline, as thick as `deep`, its front at `z`.
+fn plate(mut out: Vec<Shard>, outline: Vec<(f64, f64)>, z: f64, deep: f64, tone: f64) {
+    let x = 0.0
+    let y = 0.0
+    for (a, b) in outline {
+        x += a / outline.len().to_f64()
+        y += b / outline.len().to_f64()
+    }
+    let grid: Vec<P> = []
+    for row in 0..4 {
+        for (a, b) in outline {
+            let at = if row < 2 { z - deep } else { z }
+            grid.push(if row == 0 || row == 3 { p(x, y, at) } else { p(a, b, at) })
+        }
+    }
+    skin(mut out, grid, outline.len(), false, tone)
+}
+
+/// Chihuahua: the black dog with the big eyes, in front of its yellow disc.
 fn chihuahua(mut out: Vec<Shard>) {
-    ball(mut out, p(0.0, 0.0 - 0.16, 0.0), p(0.72, 0.62, 0.55), 24, 16, 1.0)
+    let coin: Vec<P> = []
+    let edge: Vec<(f64, f64)> = [(0.95, 0.0 - 0.4), (0.95, 0.0 - 0.24), (0.52, 0.0 - 0.24), (0.52, 0.0 - 0.4)]
+    for (r, z) in edge {
+        for k in 0..48 {
+            let a = k.to_f64() / 48.0 * TAU
+            coin.push(p(cos(a) * r, sin(a) * r, z))
+        }
+    }
+    skin(mut out, coin, 48, true, 1.0)
+    let head = p(0.66, 0.63, 0.42)
+    ball(mut out, p(0.0, 0.0, 0.0), head, 20, 12, 9.0)
     let sides: Vec<f64> = [0.0 - 1.0, 1.0]
     for side in sides {
-        rod(mut out, p(side * 0.38, 0.12, 0.0 - 0.05), p(side * 0.92, 0.98, 0.0 - 0.05), 0.36, 0.03, 0.4, 8, 1.0)
-        rod(mut out, p(side * 0.46, 0.27, 0.06), p(side * 0.85, 0.86, 0.02), 0.22, 0.02, 0.4, 8, 1.8)
-        ball(mut out, p(side * 0.32, 0.0 - 0.1, 0.4), p(0.19, 0.2, 0.16), 12, 8, 0.12)
-        ball(mut out, p(side * 0.32 - 0.06, 0.0 - 0.02, 0.54), p(0.055, 0.055, 0.04), 6, 5, 2.0)
+        let ear: Vec<(f64, f64)> = [(side * 0.95, 0.84), (side * 0.7, 0.82), (side * 0.46, 0.72), (side * 0.22, 0.5), (side * 0.4, 0.2), (side * 0.62, 0.0 - 0.02), (side * 0.76, 0.14), (side * 0.88, 0.4), (side * 0.95, 0.64)]
+        plate(mut out, ear, 0.02, 0.12, 9.0)
+        let gold: Vec<(f64, f64)> = [(side * 0.86, 0.75), (side * 0.66, 0.72), (side * 0.44, 0.61), (side * 0.34, 0.5), (side * 0.48, 0.3), (side * 0.65, 0.1), (side * 0.77, 0.3), (side * 0.85, 0.55)]
+        plate(mut out, gold, 0.05, 0.03, 1.0)
+        let white: Vec<(f64, f64)> = [(side * 0.81, 0.68), (side * 0.62, 0.62), (side * 0.42, 0.5), (side * 0.52, 0.32), (side * 0.65, 0.17), (side * 0.75, 0.38)]
+        plate(mut out, white, 0.09, 0.04, 2.0)
+        let x = side * 0.38 + 0.03
+        ball(mut out, p(x, 0.0 - 0.11, 0.27), p(0.2, 0.2, 0.13), 14, 6, 0.0)
+        let ring: Vec<P> = []
+        for k in 0..18 {
+            let a = k.to_f64() / 18.0 * TAU
+            ring.push(p(x + cos(a) * 0.215, sin(a) * 0.225 - 0.11, 0.34 - cos(a) * side * 0.09))
+        }
+        pipe(mut out, ring, p(0.0, 0.0, 1.0), 0.032, 4, 1.0)
+        ball(mut out, p(x + 0.055, 0.0 - 0.02, 0.4), p(0.06, 0.06, 0.03), 8, 4, 2.0)
+        ball(mut out, p(x - 0.08, 0.0 - 0.21, 0.37), p(0.032, 0.032, 0.02), 6, 4, 2.0)
     }
-    ball(mut out, p(0.0, 0.0 - 0.16, 0.0), p(0.12, 0.64, 0.57), 10, 16, 2.0)
-    ball(mut out, p(0.0, 0.0 - 0.42, 0.4), p(0.26, 0.2, 0.24), 16, 10, 2.0)
-    ball(mut out, p(0.0, 0.0 - 0.34, 0.61), p(0.1, 0.07, 0.07), 10, 6, 0.12)
+    // The blaze lies on the forehead and widens into the snout.
+    let stripe: Vec<P> = []
+    let widths: Vec<(f64, f64)> = [(0.27, 0.01), (0.25, 0.05), (0.18, 0.07), (0.05, 0.07), (0.0 - 0.1, 0.08), (0.0 - 0.23, 0.12), (0.0 - 0.36, 0.2)]
+    for (y, w) in widths {
+        for k in 0..8 {
+            let a = k.to_f64() / 8.0 * TAU
+            let x = 0.03 + cos(a) * w
+            let up = std.f64.sqrt(1.0 - x * x / (head.x * head.x) - y * y / (head.y * head.y)) * head.z
+            stripe.push(p(x, y, up + 0.02 + sin(a) * 0.04))
+        }
+    }
+    skin(mut out, stripe, 8, false, 2.0)
+    ball(mut out, p(0.04, 0.0 - 0.68, 0.24), p(0.12, 0.1, 0.09), 10, 5, 10.0)
+    ball(mut out, p(0.04, 0.0 - 0.46, 0.28), p(0.28, 0.22, 0.24), 16, 9, 2.0)
+    ball(mut out, p(0.05, 0.0 - 0.4, 0.5), p(0.125, 0.07, 0.07), 10, 5, 0.0)
 }
 
 fn longest(s: Shard) -> f64 {

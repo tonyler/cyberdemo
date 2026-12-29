@@ -12,11 +12,11 @@
 <link rel="icon" href="../favicon.png">
 <link rel="preload" href="../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="stake.wasm?v=2" as="fetch" crossorigin>
-<link rel="stylesheet" href="../film.css?v=22">
-<link rel="stylesheet" href="stake.css?v=2">
+<link rel="preload" href="stake.wasm?v=3" as="fetch" crossorigin>
+<link rel="stylesheet" href="../film.css?v=23">
+<link rel="stylesheet" href="stake.css?v=3">
 <script src="wallet.js?v=5" defer></script>
-<script src="stake.js?v=2" type="module"></script>
+<script src="stake.js?v=3" type="module"></script>
 </head>
 <body data-net="cosmos">
 <canvas id="screen" aria-hidden="true"></canvas>
@@ -26,10 +26,13 @@
   <a class="stake-go" href="./" aria-current="page">Stake</a>
 </header>
 <main>
-  <div id="stage"></div>
+  <div class="show">
+    <div id="stage"></div>
+    <div class="nets" id="nets" role="radiogroup" aria-label="Network"><label data-net="cosmos" title="ATOM"><input type="radio" name="net" value="cosmos" aria-label="ATOM" checked><img src="nets/cosmos.webp" alt="" draggable="false"></label><label data-net="osmosis" title="OSMO"><input type="radio" name="net" value="osmosis" aria-label="OSMO"><img src="nets/osmosis.webp" alt="" draggable="false"></label><label data-net="juno" title="JUNO"><input type="radio" name="net" value="juno" aria-label="JUNO"><img src="nets/juno.webp" alt="" draggable="false"></label><label data-net="nolus" title="NLS"><input type="radio" name="net" value="nolus" aria-label="NLS"><img src="nets/nolus.webp" alt="" draggable="false"></label><label data-net="dymension" title="DYM"><input type="radio" name="net" value="dymension" aria-label="DYM"><img src="nets/dymension.webp" alt="" draggable="false"></label><label data-net="chihuahua" title="HUAHUA"><input type="radio" name="net" value="chihuahua" aria-label="HUAHUA"><img src="nets/chihuahua.webp" alt="" draggable="false"></label></div>
+  </div>
   <form id="form">
     <h1 class="unseen">Stake with The Cybernetics</h1>
-    <p class="stake"><span class="amount"><span id="copy" aria-hidden="true">100</span><input id="amount" aria-label="Amount to stake" inputmode="decimal" autocomplete="off" value="100"></span> <span class="token"><span id="token">ATOM</span><select id="net" aria-label="Network"><option value="cosmos">ATOM, 14.7%</option><option value="osmosis">OSMO, 5.8%</option><option value="juno">JUNO, 22.4%</option><option value="nolus">NLS, 4.6%</option><option value="dymension">DYM, 12.5%</option><option value="chihuahua">HUAHUA, 0.0%</option></select></span></p>
+    <p class="stake"><span class="amount"><span id="copy" aria-hidden="true">100</span><input id="amount" aria-label="Amount to stake" inputmode="decimal" autocomplete="off" value="100"></span> <span id="token">ATOM</span></p>
     <p class="earns">earns <b id="yearly">14.67</b> a year</p>
     <a class="go" id="go" href="#" role="button" aria-disabled="true">Connect wallet</a>
     <p class="fine" id="fine">14.7% a year after commission. <span>21 days to unstake.</span></p>

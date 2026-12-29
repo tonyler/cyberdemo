@@ -30,12 +30,13 @@ fn percent(rate: Option<f64>) -> str {
     if rate is .Some(r) { "${fixed(r, 1)}%" } else { "unknown" }
 }
 
-/// The choices behind the token's name. The first one is chosen.
-fn options(s: Snapshot) -> str {
+/// The network's logos under the emblem. The first one is chosen.
+fn nets(s: Snapshot) -> str {
     let out = ""
     for id in ["cosmos", "osmosis", "juno", "nolus", "dymension", "chihuahua"] {
         let .Some(c) = s.chains.get_view(id) else { continue }
-        out.push("<option value=\"$id\">${c.token}, ${percent(c.apr)}</option>")
+        let on = if id == "cosmos" { " checked" } else { "" }
+        out.push("<label data-net=\"$id\" title=\"${c.token}\"><input type=\"radio\" name=\"net\" value=\"$id\" aria-label=\"${c.token}\"$on><img src=\"nets/$id.webp\" alt=\"\" draggable=\"false\"></label>")
     }
     out
 }
@@ -47,7 +48,7 @@ fn page(template: str, s: Snapshot) -> str {
         .replace("{{rate}}", percent(c.apr))
         .replace("{{unbonding}}", "${c.unbonding}")
         .replace("{{keplr}}", c.keplrUrl.replace("&", "&amp;"))
-        .replace("{{options}}", options(s))
+        .replace("{{nets}}", nets(s))
 }
 
 pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
