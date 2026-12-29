@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Cybernetics · Stake</title>
+<meta name="description" content="Stake with The Cybernetics validator on six Cosmos networks, straight from your wallet.">
+<meta name="theme-color" content="#080808">
+<meta property="og:title" content="Stake with The Cybernetics">
+<meta property="og:description" content="Six Cosmos networks, straight from your wallet.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/share.jpg?v=14">
+<link rel="icon" href="../favicon.png">
+<link rel="preload" href="../dashboard/cybernetics.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="../dashboard/screen.js?v=4">
+<link rel="preload" href="https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="../dashboard/dash.css?v=11">
+<link rel="stylesheet" href="stake.css?v=1">
+</head>
+<body data-view="stake" data-any>
+<header>
+  <a class="brand" href="../" aria-label="The Cybernetics, back to the film">The Cybernetics</a>
+  <nav aria-label="Site"><a href="../dashboard/">Dashboard</a><a href="../blog/">Blog</a><a href="https://x.com/CyberneticsOrg" aria-label="The Cybernetics on X">X</a></nav>
+  <a class="stake-go" href="./" aria-current="page">Stake</a>
+</header>
+<canvas id="screen" aria-hidden="true"></canvas>
+<main>
+  <h1 class="sr">Stake with The Cybernetics</h1>
+  <section class="scene" data-net="cosmos" aria-label="What it earns">
+    <div class="lead">
+      <p class="big"><span id="big">{{yearly}}</span> <small id="unit">ATOM a year</small></p>
+      <p class="note"><span id="note">Worth {{worth}}</span></p>
+    </div>
+    <div id="plot" tabindex="0" role="application" aria-label="Your stake over one year">
+      <div id="ticks" aria-hidden="true"></div>
+      <div id="tip" role="status" hidden></div>
+    </div>
+    <p class="dates"><span id="from">Today</span><span id="status" role="status"></span><span id="to">1 year</span></p>
+  </section>
+  <section class="panel" id="stake" data-net="cosmos" aria-label="Stake">
+    <form id="form">
+      <label for="amount">Amount to stake</label>
+      <div class="amount"><input id="amount" inputmode="decimal" autocomplete="off" value="100"><span id="token">ATOM</span></div>
+      <p class="wallet" id="wallet" hidden><span id="address"></span><span id="balance"></span><button type="button" id="max">Max</button></p>
+      <dl id="facts">
+        <div><dt>Yearly rate, after commission</dt><dd id="rate">{{rate}}</dd></div>
+        <div><dt>Commission</dt><dd id="commission">{{commission}}</dd></div>
+        <div><dt>Time to unstake</dt><dd id="unbonding">{{unbonding}}</dd></div>
+      </dl>
+      <a class="solid" id="go" href="#" role="button" aria-disabled="true">Connect wallet</a>
+      <p id="result" role="status"></p>
+      <noscript><p>Staking here needs JavaScript. You can also <a href="{{keplr}}">stake ATOM on Keplr</a>.</p></noscript>
+    </form>
+  </section>
+</main>
+<div class="road" id="road"></div>
+<div class="keys" id="keys" role="group" aria-label="Networks">
+{{keys}}</div>
+<p class="sr" id="say" aria-live="polite"></p>
+<script src="wallet.js?v=5" defer></script>
+<script src="stake.js?v=1" type="module"></script>
+</body>
+</html>

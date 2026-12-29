@@ -1,6 +1,6 @@
 # The Cybernetics dashboard, in Blood
 
-A pixel-screen dashboard for The Cybernetics validator on six Cosmos networks: total staked, rewards, transactions, inflows, uptime and staking.
+A pixel-screen dashboard for The Cybernetics validator on six Cosmos networks: total staked, rewards, transactions, inflows and uptime. Staking has its own page, see `../stake/`.
 
 ## Build
 
@@ -20,7 +20,7 @@ Before you publish a change, raise every `?v=` number in `page.html` and in `das
 - `crunch.blood`: works out 90 days of stake, inflows and rewards for each network. The same code runs during the build and, as WebAssembly, in the visitor's browser.
 - `main.blood`: writes `index.html` with the last built numbers, and `last.json`, which is used when live data fails.
 - `page.html`: the page template.
-- `screen.js`: draws the pixel screen (WebGL 2, with a plain 2D fallback). `dash.js`: live data, controls and views. `wallet.js`: Keplr and Leap staking, unchanged from the first dashboard.
+- `screen.js`: draws the pixel screen (WebGL 2, with a plain 2D fallback). `dash.js`: live data, controls and views.
 - `prep/compare.mjs`: compares the Blood numbers with the first dashboard's own code. Usage: `node prep/compare.mjs FOLDER`, where the folder has its `data.js`, `config.js` and `snapshot.json`.
 
 ## Live data
@@ -29,6 +29,6 @@ The page reads `https://tonyler.github.io/cybernetics-dashboard/data/snapshot.js
 
 ## Blood limits
 
-Blood 0.0.22 has no browser drawing, clicks, network requests in the page or wallet access, so those parts are hand-written JavaScript.
+Blood 0.0.22 has no browser drawing, clicks, network requests in the page, so those parts are hand-written JavaScript.
 
 Fonts: big numbers and the desktop menu use our own drawing of the logo lettering (`font/make.py` writes `cybernetics.woff2` and `cybernetics-bold.woff2`). Small text is Quicksand, SIL Open Font License (`quicksand-OFL.txt`).

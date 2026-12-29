@@ -12,8 +12,9 @@
 <link rel="preload" href="quicksand.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="screen.js?v=4">
 <link rel="preload" href="https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="dash.css?v=10">
-<script>if (/view=blog/.test(location.hash)) location.replace("../blog/");   // where the blog used to be
+<link rel="stylesheet" href="dash.css?v=11">
+<script>if (/view=blog/.test(location.hash)) location.replace("../blog/");   // where the blog and the staking used to be
+if (/view=stake/.test(location.hash + location.search)) { const c = /chain=(\w+)/.exec(location.hash + location.search); location.replace("../stake/" + (c ? "#chain=" + c[1] : "")); }
 try { if (Date.now() - sessionStorage.leap < 1e4) document.documentElement.className = "arrive"; delete sessionStorage.leap; } catch {}</script>
 </head>
 <body data-view="charts" data-built="29 Dec 2026">
@@ -25,7 +26,7 @@ try { if (Date.now() - sessionStorage.leap < 1e4) document.documentElement.class
     <a href="#view=inflows" data-view="inflows">Inflows</a>
     <a href="#view=uptime" data-view="uptime">Uptime</a>
   </nav>
-  <a class="stake-go" href="#view=stake" data-view="stake">Stake</a>
+  <a class="stake-go" href="../stake/">Stake</a>
 </header>
 <canvas id="screen" aria-hidden="true"></canvas>
 <main>
@@ -70,16 +71,6 @@ try { if (Date.now() - sessionStorage.leap < 1e4) document.documentElement.class
       <button type="button" data-go="last" aria-label="Last page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l7 7-7 7"/></svg></button>
     </div>
   </section>
-  <section class="panel" id="stake" aria-label="Stake" hidden>
-    <form id="form">
-      <label for="amount">Amount to stake</label>
-      <div class="amount"><input id="amount" inputmode="decimal" autocomplete="off" value="100"><span id="token"></span></div>
-      <p class="wallet" id="wallet" hidden><span id="address"></span><span id="balance"></span><button type="button" id="max">Max</button></p>
-      <dl id="facts"></dl>
-      <a class="solid" id="go" href="#" role="button">Choose a network</a>
-      <p id="result" role="status"></p>
-    </form>
-  </section>
   <noscript>
     <section class="plain">
       <h2>Numbers from 29 Dec 2026</h2>
@@ -108,7 +99,6 @@ try { if (Date.now() - sessionStorage.leap < 1e4) document.documentElement.class
       <button type="button" data-net="chihuahua" aria-pressed="false"><img src="nets/chihuahua.webp" width="64" height="64" alt=""><span class="k-name">Chihuahua</span><span class="k-token">HUAHUA</span><b>$5.6K</b></button>
 </div>
 <p class="sr" id="say" aria-live="polite"></p>
-<script src="wallet.js?v=4" defer></script>
-<script src="dash.js?v=9" type="module"></script>
+<script src="dash.js?v=10" type="module"></script>
 </body>
 </html>

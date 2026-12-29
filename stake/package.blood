@@ -1,0 +1,6 @@
+Package {
+    name: "stake"
+    version: "0.1.0"
+    entry: "stake.main"
+    ffi: Ffi { symbols: ["growth"] }
+}

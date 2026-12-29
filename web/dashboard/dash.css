@@ -101,6 +101,7 @@ main { position: relative; flex: 1 0 auto; display: flex; flex-direction: column
 .keys [data-net][aria-pressed=true] img { filter: none; }
 body[data-any] .keys [aria-pressed=false]:not(:hover, :focus-visible) { opacity: .78; }
 
+/* The stake page, ../stake/, uses this file too: its rules are the ones for [data-view=stake] and #form. */
 /* Lists and the stake form stand beside the scene, or under it on a phone. */
 .panel { background: var(--veil); padding: 0 var(--pad) 10px 0; min-width: 0; display: flex; flex-direction: column; }
 #list { flex: 1 0 auto; }

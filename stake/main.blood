@@ -1,0 +1,87 @@
+// Builds the stake page: fills page.html with the networks and rates of the dashboard's saved numbers,
+// so the page is complete before the live data arrives.
+namespace stake
+
+@derive(std.Json)
+pub struct Chain {
+    pub id: str
+    pub name: str
+    pub token: str
+    pub commission: f64
+    @std.Json(omit_empty) pub apr: Option<f64>
+    pub price: f64
+    pub unbonding: u64
+    pub keplrUrl: str
+}
+
+@derive(std.Json)
+pub struct Snapshot { pub generatedAt: str, pub chains: Map<str, Chain> }
+
+/// A positive number with a fixed count of decimals: 14.6685, 1 -> 14.7
+fn fixed(x: f64, places: u64) -> str {
+    let scale: u64 = 1
+    for _ in 0..places { scale *= 10 }
+    let units = (x * scale.to_f64() + 0.5).to_u64()
+    if places == 0 { return "$units" }
+    let rest = "${units % scale}"
+    let zeros = ""
+    for _ in rest.len()..places { zeros.push("0") }
+    "${units / scale}.$zeros$rest"
+}
+
+fn percent(rate: Option<f64>) -> str {
+    if rate is .Some(r) { "${fixed(r, 1)}%" } else { "unknown" }
+}
+
+/// The six networks, in the order of the road's lanes. The first one is chosen.
+fn keys(s: Snapshot) -> str {
+    let out = ""
+    for id in ["cosmos", "osmosis", "juno", "nolus", "dymension", "chihuahua"] {
+        let .Some(c) = s.chains.get_view(id) else { continue }
+        out.push("  <button type=\"button\" data-net=\"$id\" aria-pressed=\"${id == "cosmos"}\"><img src=\"../dashboard/nets/$id.webp\" width=\"64\" height=\"64\" alt=\"\"><span class=\"k-name\">${c.name}</span><span class=\"k-token\">${c.token}</span><b>${percent(c.apr)}</b></button>\n")
+    }
+    out
+}
+
+fn page(template: str, s: Snapshot) -> str {
+    let .Some(c) = s.chains.get_view("cosmos") else { return template.clone() }
+    let g = grow(100.0, c.apr ?? 0.0, c.price)
+    template
+        .replace("{{yearly}}", fixed(g.yearly, 2))
+        .replace("{{worth}}", "$$${fixed(g.worth, 2)}")
+        .replace("{{rate}}", percent(c.apr))
+        .replace("{{commission}}", "${fixed(c.commission * 100.0, 0)}%")
+        .replace("{{unbonding}}", "${c.unbonding} days")
+        .replace("{{keplr}}", c.keplrUrl.replace("&", "&amp;"))
+        .replace("{{keys}}", keys(s))
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    try {
+        let s = std.json.decode_bytes<Snapshot>(std.sys.Fs.read("../web/dashboard/last.json")?)?
+        std.sys.write_text("../web/stake/index.html", page(std.sys.Fs.read_text("page.html")?, s))?
+        std.sys.Stdio.write_out("built web/stake/index.html from ${s.generatedAt}\n")?
+        0
+    } catch {
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("cannot read or write $path")
+            1
+        }
+        std.json.Bad { .. } => {
+            std.sys.Stdio.eprintln("last.json is not in the expected shape")
+            1
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("a text file could not be read")
+            1
+        }
+    }
+}
+
+test "numbers are written the way people read them" {
+    assert fixed(14.6685, 1) == "14.7"
+    assert fixed(3.05, 2) == "3.05"
+    assert fixed(5.0, 0) == "5"
+    assert percent(.Some(0.0)) == "0.0%"
+    assert percent(.None) == "unknown"
+}

@@ -1,0 +1,15 @@
+/* The stake page wears the dashboard's clothes: everything but these few lines comes from ../dashboard/dash.css. */
+.scene { padding-bottom: 8px; }
+main { min-height: 0; }
+.road, body[data-view=stake] .road { height: 17svh; min-height: 64px; }
+noscript a { text-decoration: underline; }
+@media (max-height: 680px) { .road, body[data-view=stake] .road { height: 11svh; min-height: 0; } }
+@media (max-width: 899px) and (min-height: 721px) { .road, body[data-view=stake] .road { height: 9svh; } }   /* a tablet: more of the height for the ridge */
+/* A phone: the menu starts under the logo, as on the blog, and the road is a strip above the networks. */
+@media (max-width: 640px) and (min-height: 501px), (max-width: 559px), (max-width: 767px) and (min-height: 721px) {
+  nav { margin: 0; gap: min(1.5em, 5.4vw); } nav a { flex: none; padding-inline: 0; font-size: min(18px, 4.8vw); }
+  nav a:last-child { padding-inline: .7em; margin-inline: -.7em; }
+  .scene { padding-bottom: 0; }
+  .road, body[data-view=stake] .road { height: 7svh; min-height: 0; }
+}
+@media (max-height: 600px) { .road, body[data-view=stake] .road { height: 10px; } }
