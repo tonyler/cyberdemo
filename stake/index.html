@@ -12,11 +12,11 @@
 <link rel="icon" href="../favicon.png">
 <link rel="preload" href="../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="stake.wasm?v=5" as="fetch" crossorigin>
+<link rel="preload" href="stake.wasm?v=6" as="fetch" crossorigin>
 <link rel="stylesheet" href="../film.css?v=24">
-<link rel="stylesheet" href="stake.css?v=5">
+<link rel="stylesheet" href="stake.css?v=6">
 <script src="wallet.js?v=5" defer></script>
-<script src="stake.js?v=6" type="module"></script>
+<script src="stake.js?v=7" type="module"></script>
 </head>
 <body data-net="cosmos">
 <canvas id="screen" aria-hidden="true"></canvas>
@@ -28,7 +28,7 @@
 <main>
   <div class="show">
     <div id="stage"></div>
-    <div class="nets" id="nets" role="radiogroup" aria-label="Network"><label data-net="cosmos" title="ATOM"><input type="radio" name="net" value="cosmos" aria-label="ATOM" checked><img src="nets/cosmos.webp" alt="" draggable="false"></label><label data-net="osmosis" title="OSMO"><input type="radio" name="net" value="osmosis" aria-label="OSMO"><img src="nets/osmosis.webp" alt="" draggable="false"></label><label data-net="juno" title="JUNO"><input type="radio" name="net" value="juno" aria-label="JUNO"><img src="nets/juno.webp" alt="" draggable="false"></label><label data-net="nolus" title="NLS"><input type="radio" name="net" value="nolus" aria-label="NLS"><img src="nets/nolus.webp" alt="" draggable="false"></label><label data-net="dymension" title="DYM"><input type="radio" name="net" value="dymension" aria-label="DYM"><img src="nets/dymension.webp" alt="" draggable="false"></label><label data-net="chihuahua" title="HUAHUA"><input type="radio" name="net" value="chihuahua" aria-label="HUAHUA"><img src="nets/chihuahua.webp" alt="" draggable="false"></label></div>
+    <div class="nets" id="nets" role="radiogroup" aria-label="Network"><label data-net="cosmos" title="ATOM"><input type="radio" name="net" value="cosmos" aria-label="ATOM" checked><span aria-hidden="true">ATOM</span></label><label data-net="osmosis" title="OSMO"><input type="radio" name="net" value="osmosis" aria-label="OSMO"><span aria-hidden="true">OSMO</span></label><label data-net="juno" title="JUNO"><input type="radio" name="net" value="juno" aria-label="JUNO"><span aria-hidden="true">JUNO</span></label><label data-net="nolus" title="NLS"><input type="radio" name="net" value="nolus" aria-label="NLS"><span aria-hidden="true">NLS</span></label><label data-net="dymension" title="DYM"><input type="radio" name="net" value="dymension" aria-label="DYM"><span aria-hidden="true">DYM</span></label><label data-net="chihuahua" title="HUAHUA"><input type="radio" name="net" value="chihuahua" aria-label="HUAHUA"><span aria-hidden="true">HUAHUA</span></label></div>
   </div>
   <form id="form">
     <h1 class="unseen">Stake with The Cybernetics</h1>
