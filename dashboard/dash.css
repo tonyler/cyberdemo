@@ -35,14 +35,21 @@ header {
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
 }
 .brand { font: 700 24px/22px Cybernetics, Quicksand, sans-serif; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
-nav { display: flex; gap: 4px; margin-right: -14px; }
+nav { display: flex; gap: 4px; margin-left: auto; }
 nav a { padding: 9px 13px; font: 700 21px/1 Cybernetics, Quicksand, sans-serif; }
 .seg { display: flex; background: rgb(8 8 8 / .7); }
 .seg button, .filters button { padding: 6px 11px; font-size: 16px; line-height: 1; min-height: 36px; color: var(--dim); }
 @media (hover: hover) {
   nav a:hover, .seg button:hover, .filters button:hover, .legend button:hover { color: var(--fg); box-shadow: inset 0 0 0 2px var(--line); }
 }
-nav a[aria-current], .seg button[aria-pressed=true], .filters button[aria-pressed=true] { background: var(--fg); color: #000; box-shadow: none; }
+nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .3em; }
+/* The one button of the site: solid, in the same corner on every page. The clear edge around it is for the finger. */
+.stake-go { position: relative; padding: .4em .65em .36em; font: 700 24px/1 Cybernetics, Quicksand, sans-serif; text-transform: uppercase; text-decoration: none; background: var(--fg); color: #000; }
+@media (max-width: 1000px) { header { gap: 14px; } nav a { padding-inline: 8px; } }
+.stake-go::after { content: ""; position: absolute; inset: -9px -8px; }
+.stake-go[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; }
+@media (hover: hover) { .stake-go:hover { background: #000; color: var(--fg); box-shadow: inset 0 0 0 2px var(--fg); } }
+.seg button[aria-pressed=true], .filters button[aria-pressed=true] { background: var(--fg); color: #000; box-shadow: none; }
 
 /* The scene: everything drawn on the pixel screen, from the big number to the road. */
 main { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; }
@@ -177,7 +184,7 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
 }
 
 @media (max-width: 899px) and (min-height: 721px), (max-width: 640px) and (min-height: 501px), (max-width: 559px) {
-  nav a { font-size: 17px; padding: 8px 9px; }
+  header { gap: 12px; } nav { gap: 0; } nav a { font-size: 17px; padding: 8px 9px; } .stake-go { font-size: 19px; }
   .keys button { grid-template-columns: 28px 1fr; column-gap: 8px; padding: 8px; }
   .keys img { width: 28px; height: 28px; }
   .keys b { font-size: 19px; }
@@ -200,10 +207,11 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
 @media (max-width: 640px) and (min-height: 501px), (max-width: 559px), (max-width: 767px) and (min-height: 721px) {
   :root { --head: 80px; --keys: 84px; }
   body { font-size: 16px; }
-  header { flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 0; }
-  .brand { align-self: flex-start; padding: 12px 0 2px; }
-  nav { margin: 0 calc(var(--pad) * -.5); gap: 0; }
-  nav a { flex: 1 1 auto; text-align: center; padding: 10px 2px; height: 44px; border: solid transparent; border-width: 4px 0; background-clip: padding-box !important; font: 600 clamp(14px, 4.3vw, 18px)/1 Quicksand, sans-serif; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; }
+  .brand { padding: 12px 0 2px; font-size: min(24px, 6.2vw); }
+  .stake-go { margin: 8px 0 -4px; font-size: min(19px, 5vw); }
+  nav { grid-area: 2 / 1 / 3 / 3; margin: 0 calc(var(--pad) * -.5); gap: 0; }
+  nav a { flex: 1 1 auto; text-align: center; padding: 10px 2px; height: 44px; border: solid transparent; border-width: 4px 0; background-clip: padding-box !important; font-size: clamp(13px, 4.2vw, 19px); }
   .scene { display: grid; grid-template: "metric metric" auto "big big" auto "note days" auto "legend legend" auto "plot plot" minmax(48px, 1fr) "dates dates" auto "road road" auto / 1fr auto; }
   .controls, .lead { display: contents; }
   #metric { grid-area: metric; flex-wrap: wrap; margin: 0 calc(var(--pad) - 8px); } #days { grid-area: days; align-self: center; margin-right: calc(var(--pad) - 8px); }
@@ -241,7 +249,8 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
 @media (min-width: 641px) and (max-height: 560px), (min-width: 560px) and (max-height: 500px), (min-width: 641px) and (max-width: 899px) and (max-height: 720px) {
   :root { --head: 48px; --keys: 48px; }
   body { font-size: 15px; }
-  .brand { padding: 13px 0; } .brand { font-size: clamp(14.4px, 2.16vw, 18.5px); line-height: 18px; }
+  .brand { padding: 13px 0; } .brand { font-size: clamp(14.4px, 2.16vw, 18.5px); line-height: 18px; } .stake-go { font-size: clamp(14px, 2.1vw, 18px); }
+  header { gap: 12px; }
   nav a { font-size: clamp(13px, 2vw, 17px); padding: 10px clamp(5px, 1.1vw, 9px); height: 44px; border: solid transparent; border-width: 4px 0; background-clip: padding-box !important; }
   .controls { flex-wrap: nowrap; }
   .seg { background: none; }
@@ -302,7 +311,7 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
 /* A short phone: the logos on the keys go, and the label stands beside the amount. */
 @media (max-width: 640px) and (min-height: 501px) and (max-height: 600px), (max-width: 559px) and (max-height: 600px) {
   :root { --head: 72px; --keys: 52px; }
-  .brand { padding: 7px 0 2px; } .brand { font-size: 20.4px; line-height: 19px; }
+  .brand { padding: 7px 0 2px; } .brand { font-size: min(20.4px, 6.2vw); line-height: 19px; } .stake-go { margin: 6px 0 -6px; font-size: 16px; }
   .big { font-size: 48px; } body:not([data-view=charts]) .big { font-size: 42px; line-height: 40px; }
   #plot { margin-top: 6px; } body[data-view] #plot { margin-top: 6px; }
   .dates, body[data-view] .dates { padding-top: 2px; line-height: 20px; font-size: 13px; }
@@ -326,7 +335,7 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   ::view-transition-group(*) { animation-duration: .35s; }
-  .brand { view-transition-name: brand; }
+  .brand { view-transition-name: brand; } .stake-go { view-transition-name: stake; }
 }
 .arrive :is(nav, .controls, .lead, #ticks, .dates) { animation: come .5s .15s ease-out backwards; }
 .arrive .keys button { transform-origin: bottom; animation: up .45s cubic-bezier(.2, .8, .3, 1) backwards; }
