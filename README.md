@@ -9,6 +9,7 @@ A film of the brand in six scenes, shown as a retro synthwave tech demo in white
 - `prep/` prepares the artwork. `web/share.jpg` is a screenshot of the opening scene.
 - The film uses the dashboard's fonts: Cybernetics, drawn from the logo by `dashboard/font/make.py`, and Quicksand (`web/dashboard/quicksand-OFL.txt`). `prep/art.py` draws "WE BUILD" with a heavier cut of the same lettering.
 - `dashboard/` is the Blood source of the validator dashboard. Its finished files are in `web/dashboard/`, live at https://tonyler.github.io/cyberdemo/dashboard/. See `dashboard/README.md`.
+- `blog/` is the Blood program that makes `web/dashboard/blog.json`, the list of posts in the dashboard's Blog tab, from the public page https://cosmos.network/blog.
 
 Build: `blood build -o build-film && ./build-film`
 

@@ -1,0 +1,31 @@
+namespace feed
+
+const PAGE: str = r#"<script>self.__next_f.push([1,"a:[{\"_id\":\"1\",\"_type\":\"post\",\"category\":{\"_id\":\"c\",\"_type\":\"category\",\"name\":\"Technical\"},\"featuredImage\":{\"asset\":{\"url\":\"https://cdn.sanity.io/images/9xlod89z/production/ab-1x1.png\"}},\"publishedDate\":\"2026-01-02\",\"slug\":\"old-one\",\"subtitle\":null,\"title\":\"Old \\\"one\\\" } <b>\"},{\"_id\":\"2\",\"_ty"])</script><script>self.__next_f.push([1,"pe\":\"post\",\"category\":null,\"publishedDate\":\"2026-03-01\",\"slug\":\"new-one\",\"subtitle\":\"$$5 a day \",\"title\":\"New\"},{\"_id\":\"3\",\"_type\":\"post\",\"hideFromBlog\":true,\"publishedDate\":\"2026-04-01\",\"slug\":\"hidden\",\"title\":\"Hidden\"},{\"_id\":\"4\",\"_type\":\"tag\",\"title\":\"No post\"}]"])</script>"#
+
+test "posts are read across pieces, newest first, without hidden ones" {
+    let list = posts(pieces(PAGE)?)?
+    assert list.len() == 2
+    assert list[0].slug == "new-one"
+    assert list[0].text == "$$5 a day"
+    assert list[0].topic == ""
+    assert list[1].title == "Old \"one\" } <b>"
+    assert list[1].topic == "Technical"
+    assert list[1].text == ""
+    assert list[1].image == "ab-1x1.png"
+}
+
+test "only the expected forms pass" {
+    assert is_date("2026-12-29")
+    assert !is_date("2026-12-2x")
+    assert !is_date("29 Dec 2026")
+    assert picture("https://example.com/a.png") == ""
+    assert picture("https://cdn.sanity.io/images/9xlod89z/production/../a.png?x=\"") == ""
+    assert words("$$L3a") == ""
+}
+
+test "an empty or much shorter list is not believed" {
+    assert !believable(0, 0)
+    assert !believable(7, 68)
+    assert believable(66, 68)
+    assert believable(1, 0)
+}

@@ -1,0 +1,192 @@
+// Reads the saved page of the Cosmos blog and writes the list of posts that the dashboard's Blog tab shows.
+// The page carries its data as text pieces, `self.__next_f.push([1,"..."])`. Put together, they hold one
+// JSON object for every post. Everything in the page is untrusted: only plain text, dates, post names and
+// picture names of the expected form are kept, and anything unexpected stops the update.
+namespace feed
+
+const PIECE: str = "self.__next_f.push([1,"
+const PICTURES: str = "https://cdn.sanity.io/images/9xlod89z/production/"
+
+@derive(std.Json)
+pub struct Topic { pub name: str }
+
+@derive(std.Json)
+pub struct Asset { pub url: str }
+
+@derive(std.Json)
+pub struct Picture { @std.Json(omit_empty) pub asset: Option<Asset> }
+
+/// A post as the blog's page describes it.
+@derive(std.Json)
+pub struct Source {
+    pub slug: str
+    pub title: str
+    pub publishedDate: str
+    @std.Json(omit_empty) pub subtitle: Option<str>
+    @std.Json(omit_empty) pub category: Option<Topic>
+    @std.Json(omit_empty) pub featuredImage: Option<Picture>
+    @std.Json(omit_empty) pub hideFromBlog: Option<bool>
+}
+
+/// A post as the dashboard reads it. A field the blog does not give is left empty.
+@derive(std.Json)
+pub struct Post { pub slug: str, pub title: str, pub date: str, pub topic: str, pub text: str, pub image: str }
+
+@derive(std.Json)
+pub struct List { pub source: str, pub updated: str, pub posts: Vec<Post> }
+
+pub struct Unexpected { pub what: str }
+
+/// The place just after the string that opens at `at`, which must be a quote mark.
+fn string_end(s: str, at: u64) -> u64 fails { Unexpected } {
+    let i = at + 1
+    while i < s.len() {
+        let c = s.byte(i)
+        if c == 92 { i += 2; continue }
+        if c == 34 { return i + 1 }
+        i += 1
+    }
+    fail Unexpected { what: "a text in the page has no end" }
+}
+
+/// The place just after the object that opens at `at`.
+fn object_end(s: str, at: u64) -> u64 fails { Unexpected } {
+    let i = at
+    let depth: u64 = 0
+    while i < s.len() {
+        let c = s.byte(i)
+        if c == 34 { i = string_end(s, i)?; continue }
+        if c == 123 { depth += 1 }
+        if c == 125 {
+            depth -= 1
+            if depth == 0 { return i + 1 }
+        }
+        i += 1
+    }
+    fail Unexpected { what: "a post in the page has no end" }
+}
+
+fn next(s: str, what: str, from: u64) -> u64 {
+    try { s.find_from(what, from)? } catch { NotFound => s.len() }
+}
+
+/// The page's data pieces, put together.
+pub fn pieces(page: str) -> str fails { Unexpected, std.json.Bad } {
+    let out = ""
+    let at = next(page, PIECE, 0)
+    while at < page.len() {
+        let open = at + PIECE.len()
+        if open >= page.len() || page.byte(open) != 34 { fail Unexpected { what: "a data piece is not a text" } }
+        let end = string_end(page, open)?
+        out.push(std.json.decode<str>(page[open..end])?)
+        at = next(page, PIECE, end)
+    }
+    out
+}
+
+fn every(s: str, ok: u8 -> bool) -> bool {
+    for i in 0..s.len() { if !ok(s.byte(i)) { return false } }
+    !s.is_empty()
+}
+fn digit(c: u8) -> bool { c >= 48 && c <= 57 }
+fn word(c: u8) -> bool { digit(c) || c >= 97 && c <= 122 || c >= 65 && c <= 90 || c == 45 }
+
+pub fn is_date(s: str) -> bool {
+    s.len() == 10 && s.byte(4) == 45 && s.byte(7) == 45 && every(s[0..4], digit) && every(s[5..7], digit) && every(s[8..10], digit)
+}
+
+/// The page writes a leading $ twice; a single one is a pointer to somewhere else, not a text.
+pub fn words(s: str) -> str {
+    if s.starts_with("$$$$") { return s[1..].trim().clone() }
+    if s.starts_with("$$") { return "" }
+    s.trim().clone()
+}
+
+/// The picture's file name, or nothing when it is not one of the blog's own pictures.
+pub fn picture(url: str) -> str {
+    if !url.starts_with(PICTURES) { return "" }
+    let name = url[PICTURES.len()..]
+    if every(name, { c => word(c) || c == 46 }) { name.clone() } else { "" }
+}
+
+pub fn posts(data: str) -> Vec<Post> fails { Unexpected, std.json.Bad } {
+    let out: Vec<Post> = []
+    let seen = Set.new<str>()
+    let open = "{\"_id\":"
+    let at = next(data, open, 0)
+    while at < data.len() {
+        let id = at + open.len()
+        let after = if id < data.len() && data.byte(id) == 34 { string_end(data, id)? } else { id }
+        if !data[after..].starts_with(",\"_type\":\"post\",") { at = next(data, open, id); continue }
+        let end = object_end(data, at)?
+        let p = std.json.decode<Source>(data[at..end])?
+        at = next(data, open, end)
+        if p.hideFromBlog ?? false { continue }
+        let title = words(p.title)
+        if !every(p.slug, word) || title.is_empty() || !is_date(p.publishedDate) {
+            fail Unexpected { what: "a post has no usable address, title or date" }
+        }
+        if !seen.insert(p.slug.clone()) { continue }
+        let topic = ""
+        if p.category is .Some(c) { topic = words(c.name) }
+        let text = ""
+        if p.subtitle is .Some(t) { text = words(t) }
+        let image = ""
+        if p.featuredImage is .Some(f) { if f.asset is .Some(a) { image = picture(a.url) } }
+        out.push(Post { slug: p.slug.clone(), title: title, date: p.publishedDate.clone(), topic: topic, text: text, image: image })
+    }
+    newest_first(mut out)
+    out
+}
+
+/// Posts of the same day keep the blog's order.
+fn newest_first(mut list: Vec<Post>) {
+    for i in 1..list.len() {
+        let j = i
+        while j > 0 && later(list[j].date, list[j - 1].date) {
+            list.swap(j, j - 1)
+            j -= 1
+        }
+    }
+}
+fn later(a: str, b: str) -> bool {
+    for i in 0..10 { if a.byte(i) != b.byte(i) { return a.byte(i) > b.byte(i) } }
+    false
+}
+
+/// A list that lost more than a fifth of its posts is a sign that the page changed, not the blog.
+pub fn believable(now: u64, before: u64) -> bool { now > 0 && now * 5 >= before * 4 }
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let args = std.os.args()
+    if args.len() != 4 {
+        std.sys.Stdio.eprintln("usage: feed PAGE.html LIST.json NEW.json TIME")
+        return 2
+    }
+    try {
+        let found = posts(pieces(std.sys.Fs.read_text(args[0])?)?)?
+        let before = if std.sys.Fs.exists(args[1])? {
+            std.json.decode<List>(std.sys.Fs.read_text(args[1])?)?.posts
+        } else { [] }
+        if !believable(found.len(), before.len()) {
+            std.sys.Stdio.eprintln("found ${found.len()} posts, but the last list has ${before.len()}")
+            return 1
+        }
+        let count = found.len()
+        if std.json.encode(found) == std.json.encode(before) {
+            std.sys.Stdio.write_out("same $count\n")?
+            return 0
+        }
+        let list = List { source: "https://cosmos.network/blog", updated: args[3].clone(), posts: found }
+        let out = std.json.format_pretty(std.json.encode(list))?
+        out.push("\n")
+        std.sys.write_text(args[2], out)?
+        std.sys.Stdio.write_out("changed $count\n")?
+        0
+    } catch {
+        std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("cannot read or write $path"); 1 }
+        std.json.Bad { .. } => { std.sys.Stdio.eprintln("the page's data is not in the expected shape"); 1 }
+        std.Malformed { .. } => { std.sys.Stdio.eprintln("a file is not readable text"); 1 }
+        Unexpected { what } => { std.sys.Stdio.eprintln(what); 1 }
+    }
+}
