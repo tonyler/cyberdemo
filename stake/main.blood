@@ -5,11 +5,8 @@ namespace stake
 @derive(std.Json)
 pub struct Chain {
     pub id: str
-    pub name: str
     pub token: str
-    pub commission: f64
     @std.Json(omit_empty) pub apr: Option<f64>
-    pub price: f64
     pub unbonding: u64
     pub keplrUrl: str
 }
@@ -33,27 +30,24 @@ fn percent(rate: Option<f64>) -> str {
     if rate is .Some(r) { "${fixed(r, 1)}%" } else { "unknown" }
 }
 
-/// The six networks, in the order of the road's lanes. The first one is chosen.
-fn keys(s: Snapshot) -> str {
+/// The choices behind the token's name. The first one is chosen.
+fn options(s: Snapshot) -> str {
     let out = ""
     for id in ["cosmos", "osmosis", "juno", "nolus", "dymension", "chihuahua"] {
         let .Some(c) = s.chains.get_view(id) else { continue }
-        out.push("  <button type=\"button\" data-net=\"$id\" aria-pressed=\"${id == "cosmos"}\"><img src=\"../dashboard/nets/$id.webp\" width=\"64\" height=\"64\" alt=\"\"><span class=\"k-name\">${c.name}</span><span class=\"k-token\">${c.token}</span><b>${percent(c.apr)}</b></button>\n")
+        out.push("<option value=\"$id\">${c.token}, ${percent(c.apr)}</option>")
     }
     out
 }
 
 fn page(template: str, s: Snapshot) -> str {
     let .Some(c) = s.chains.get_view("cosmos") else { return template.clone() }
-    let g = grow(100.0, c.apr ?? 0.0, c.price)
     template
-        .replace("{{yearly}}", fixed(g.yearly, 2))
-        .replace("{{worth}}", "$$${fixed(g.worth, 2)}")
+        .replace("{{yearly}}", fixed(earn(100.0, c.apr ?? 0.0), 2))
         .replace("{{rate}}", percent(c.apr))
-        .replace("{{commission}}", "${fixed(c.commission * 100.0, 0)}%")
-        .replace("{{unbonding}}", "${c.unbonding} days")
+        .replace("{{unbonding}}", "${c.unbonding}")
         .replace("{{keplr}}", c.keplrUrl.replace("&", "&amp;"))
-        .replace("{{keys}}", keys(s))
+        .replace("{{options}}", options(s))
 }
 
 pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {

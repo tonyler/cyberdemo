@@ -101,8 +101,7 @@ main { position: relative; flex: 1 0 auto; display: flex; flex-direction: column
 .keys [data-net][aria-pressed=true] img { filter: none; }
 body[data-any] .keys [aria-pressed=false]:not(:hover, :focus-visible) { opacity: .78; }
 
-/* The stake page, ../stake/, uses this file too: its rules are the ones for [data-view=stake] and #form. */
-/* Lists and the stake form stand beside the scene, or under it on a phone. */
+/* Lists stand beside the scene, or under it on a phone. */
 .panel { background: var(--veil); padding: 0 var(--pad) 10px 0; min-width: 0; display: flex; flex-direction: column; }
 #list { flex: 1 0 auto; }
 .filters { display: flex; flex-wrap: wrap; margin: 0 -11px 8px; }
@@ -127,7 +126,6 @@ body[data-any] .keys [aria-pressed=false]:not(:hover, :focus-visible) { opacity:
 }
 #rows a:focus-visible { outline-offset: -3px; }
 #empty { padding: 28px 0; font-size: 19px; color: var(--dim); }
-.solid { display: block; width: 100%; text-align: center; background: var(--fg); color: #000; font-size: 21px; line-height: 1; padding: 15px 16px 18px; margin-top: 18px; }
 .pager { flex: none; display: flex; align-items: center; justify-content: center; border-top: 2px solid #1d1d1c; padding-top: 4px; }
 .pager span { min-width: 190px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
 .pager button { width: 56px; height: 44px; display: grid; place-items: center; }
@@ -136,22 +134,8 @@ body[data-any] .keys [aria-pressed=false]:not(:hover, :focus-visible) { opacity:
 @media (hover: hover) { .pager button:not([aria-disabled=true]):hover { background: var(--fg); color: #000; } }
 .pager button:focus-visible { outline-offset: -3px; }
 
-#form { max-width: 560px; padding-top: 8px; }
-#form label { font-size: 17px; color: var(--dim); }
-.amount { display: flex; align-items: baseline; gap: 14px; border-bottom: 4px solid var(--net); font-size: 25px; }
-.amount input { flex: 1; min-width: 0; width: 100%; font: 400 66px/1 Cybernetics, Quicksand, sans-serif; height: 88px; outline: 0; caret-color: var(--net); }
-.amount:focus-within { border-color: var(--fg); }
-.wallet { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin-top: 12px; }
-#balance { color: var(--dim); }
-#max { box-shadow: inset 0 0 0 2px var(--line); padding: 5px 12px 7px; margin-left: auto; }
-#facts { margin-top: 18px; }
-#facts div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0 9px; border-bottom: 2px solid #1d1d1c; font-size: 17px; }
-#facts dt { color: var(--dim); } #facts dd { text-align: right; }
-#go { background: var(--net); }
-#go[aria-disabled=true] { background: #2a2a29; color: var(--dim); cursor: default; }
-#result { min-height: 30px; margin-top: 12px; font-size: 17px; } #result a { text-decoration: underline; text-underline-offset: 3px; }
 
-body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-view=uptime] #days, body[data-view=stake] #days { display: none; }
+body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-view=uptime] #days { display: none; }
 
 /* Uptime: the road stands up and becomes a panel of lamps. */
 [data-view=uptime] #plot { margin-right: 0; margin-top: 12px; }
@@ -165,13 +149,13 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
   body:is([data-view=charts], [data-view=uptime]) .big { grid-area: 1 / 1 / 4 / 2; }
   body:is([data-view=charts], [data-view=uptime]) :is(.note, .legend) { grid-column: 2; margin-top: 0; }
   .note { grid-row: 2; } .legend { grid-row: 3; }
-  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) main { display: grid; grid-template-columns: 1.08fr 1fr; }
-  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .road { height: 16px; min-height: 0; }
-  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) header { background: var(--veil); }
-  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) #plot { margin-right: 84px; }
-  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .dates { padding-right: 84px; }
-  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .controls { padding-right: 84px; }
-  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .big { font-size: clamp(60px, min(6.6vw, 16svh), 112px); }
+  body:is([data-view=explorer], [data-view=inflows]) main { display: grid; grid-template-columns: 1.08fr 1fr; }
+  body:is([data-view=explorer], [data-view=inflows]) .road { height: 16px; min-height: 0; }
+  body:is([data-view=explorer], [data-view=inflows]) header { background: var(--veil); }
+  body:is([data-view=explorer], [data-view=inflows]) #plot { margin-right: 84px; }
+  body:is([data-view=explorer], [data-view=inflows]) .dates { padding-right: 84px; }
+  body:is([data-view=explorer], [data-view=inflows]) .controls { padding-right: 84px; }
+  body:is([data-view=explorer], [data-view=inflows]) .big { font-size: clamp(60px, min(6.6vw, 16svh), 112px); }
   .panel { padding-left: 24px; }
 }
 @media (max-height: 800px) {                         /* a laptop: tighter rows, so more of them fit */
@@ -180,8 +164,6 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
 }
 @media (max-height: 680px) {
   .lead { padding-top: 6px; } #plot { margin-top: 14px; }
-  .amount { border-bottom-width: 3px; } .amount input { font-size: 50px; height: 62px; }
-  #facts { margin-top: 10px; } #facts div { padding: 5px 0 6px; } .solid { margin-top: 12px; padding: 13px 16px 15px; } #result { min-height: 22px; margin-top: 8px; }
 }
 
 @media (max-width: 899px) and (min-height: 721px), (max-width: 640px) and (min-height: 501px), (max-width: 559px) {
@@ -195,8 +177,6 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
   body:is([data-view=explorer], [data-view=inflows]) .scene { flex: none; }
   body:is([data-view=explorer], [data-view=inflows]) #plot { flex: none; height: clamp(72px, 16svh, 170px); }
   body:is([data-view=explorer], [data-view=inflows]) .road { height: 20px; min-height: 0; }
-  body[data-view=stake] #plot { min-height: 48px; margin-top: 12px; }
-  body[data-view=stake] .road { height: 14px; min-height: 0; }
 }
 
 @media (min-width: 768px) and (max-width: 820px) and (min-height: 721px) {   /* a narrow tablet: the logo stands above its number */
@@ -233,10 +213,8 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
   body:not([data-view=charts]) .big { font-size: 46px; line-height: 44px; padding-top: 0; }
   body:not([data-view=charts]) .note { font-size: 14px; line-height: 17px; margin: 0 var(--pad) 0 14px; justify-content: flex-end; text-align: right; }
   body:is([data-view=explorer], [data-view=inflows]) #plot { height: 12svh; min-height: 56px; margin-top: 8px; }
-  body[data-view=stake] #plot { margin-top: 8px; }
-  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .dates { padding-top: 2px; }
-  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .road { height: 6px; }
-  body[data-view=stake] .dates:not(:has(#from:not(:empty))) { display: none; }
+  body:is([data-view=explorer], [data-view=inflows]) .dates { padding-top: 2px; }
+  body:is([data-view=explorer], [data-view=inflows]) .road { height: 6px; }
 
   .keys { padding-inline: 6px; gap: 3px; }
   .keys button { grid-template: 24px 18px 20px / 1fr; justify-items: center; text-align: center; padding: 5px 0 6px; gap: 2px; border-top-width: 5px; }
@@ -265,8 +243,8 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
   #ticks span { font-size: 13px; margin-left: 11px; }
   .dates { padding-top: 4px; font-size: 13px; line-height: 20px; }
   .road { height: 52px; min-height: 0; }
-  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .road { height: 6px; }
-  body:is([data-view=explorer], [data-view=inflows], [data-view=stake]) .controls { justify-content: flex-start; }
+  body:is([data-view=explorer], [data-view=inflows]) .road { height: 6px; }
+  body:is([data-view=explorer], [data-view=inflows]) .controls { justify-content: flex-start; }
   body[data-view] .panel { padding-left: 8px; }
   .keys { padding-inline: 10px; }
   .keys button { grid-template: 15px 18px / 24px auto; justify-content: center; align-content: center; column-gap: 8px; padding: 2px 0 4px; }
@@ -279,7 +257,7 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
 }
 @media (min-width: 900px) and (max-width: 1000px) { .keys .k-name { display: none; } .keys .k-token { display: block; } .keys b { font-size: 18px; } }
 
-/* Lists and the stake form, on a phone held either way. */
+/* Lists, on a phone held either way. */
 @media (max-width: 640px), (max-width: 767px) and (min-height: 721px), (min-width: 641px) and (max-height: 560px), (min-width: 560px) and (max-height: 500px), (min-width: 641px) and (max-width: 899px) and (max-height: 720px) {
   :root { --row: 46px; }
   .panel { padding-bottom: 4px; }
@@ -296,17 +274,8 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
   #rows b, #rows .sum { font-size: 15px; line-height: 20px; }
   #rows small { font-size: 12.5px; line-height: 16px; }
   #empty { padding: 14px 0; font-size: 16px; }
-  .solid { font-size: 18px; padding: 13px 12px; margin-top: 10px; }
   .pager { border-top-width: 1px; padding-top: 0; } .pager span { font-size: 15px; min-width: 150px; }
 
-  #form { padding-top: 2px; }
-  #form label { font-size: 14px; line-height: 18px; display: block; }
-  .amount { font-size: 16px; border-bottom-width: 3px; } .amount input { font-size: 40px; height: 50px; }
-  .wallet { margin-top: 2px; font-size: 14px; line-height: 18px; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; } #max { grid-area: 1 / 2 / 3 / 3; min-height: 44px; padding: 0 14px; border: solid var(--screen); border-width: 4px 0; }
-  #facts { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px; margin-top: 8px; }
-  #facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1px; padding: 0; border: 0; font-size: 17px; line-height: 22px; }
-  #facts dt { font-size: 12.5px; line-height: 15px; } #facts dd { text-align: left; }
-  #result { min-height: 0; margin-top: 4px; font-size: 15px; }
 }
 
 /* A short phone: the logos on the keys go, and the label stands beside the amount. */
@@ -318,12 +287,8 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
   .dates, body[data-view] .dates { padding-top: 2px; line-height: 20px; font-size: 13px; }
   .road { height: 40px; min-height: 0; }
   .keys button { grid-template: 17px 20px / 1fr; padding: 4px 0 5px; gap: 0; } .keys img { display: none; }
-  .solid { margin-top: 6px; }
 }
 @media (max-width: 640px) and (min-height: 501px) and (max-height: 600px), (max-width: 559px) and (max-height: 600px), (min-width: 641px) and (max-height: 560px), (min-width: 560px) and (max-height: 500px), (min-width: 641px) and (max-width: 899px) and (max-height: 720px) {
-  #form { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; } #form > * { grid-column: 1 / -1; }
-  #form > label { grid-column: 1; } #form > .amount { grid-column: 2; } .amount input { font-size: 34px; height: 44px; }
-  #facts { margin-top: 6px; }
 }
 
 @media (max-width: 360px) { .seg button { padding-inline: 5px; } .keys { padding-inline: 4px; gap: 2px; } .keys b { font-size: 12.5px; letter-spacing: -.03em; } .keys span { font-size: 12px; letter-spacing: -.04em; } }

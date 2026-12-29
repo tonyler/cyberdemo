@@ -1,0 +1,254 @@
+// The networks' emblems as solid objects, each cut into the same number of shards, so the shards of one can fly
+// together as the next. This runs in the visitor's browser, as WebAssembly: no model files are downloaded.
+namespace stake
+
+pub const SHARDS: u64 = 2400
+/// Numbers for one corner: its place, the middle of its shard, and its tone (0 black, 1 the network's colour, 2 white).
+const CORNER: u64 = 7
+pub const BYTES: u64 = SHARDS * 3 * CORNER * 4
+const TAU: f64 = 6.283185307179586
+
+@derive(Copy)
+pub struct P { x: f64, y: f64, z: f64 }
+
+@derive(Copy)
+pub struct Shard { a: P, b: P, c: P, tone: f64 }
+
+fn p(x: f64, y: f64, z: f64) -> P { P { x, y, z } }
+fn add(a: P, b: P, k: f64) -> P { p(a.x + b.x * k, a.y + b.y * k, a.z + b.z * k) }
+fn cross(a: P, b: P) -> P { p(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x) }
+fn size(a: P) -> f64 { std.f64.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) }
+fn unit(a: P) -> P { add(p(0.0, 0.0, 0.0), a, 1.0 / std.num.max(size(a), 0.000001)) }
+fn cos(a: f64) -> f64 { std.f64.cos(a) }
+fn sin(a: f64) -> f64 { std.f64.sin(a) }
+
+/// Covers a grid of points with shards. Each row is a closed loop; `closed` joins the last row to the first.
+fn skin(mut out: Vec<Shard>, grid: Vec<P>, cols: u64, closed: bool, tone: f64) {
+    let rows = grid.len() / cols
+    let last = if closed { rows } else { rows - 1 }
+    for r in 0..last {
+        for c in 0..cols {
+            let a = grid[r * cols + c]
+            let b = grid[r * cols + (c + 1) % cols]
+            let d = grid[(r + 1) % rows * cols + c]
+            let e = grid[(r + 1) % rows * cols + (c + 1) % cols]
+            if size(add(a, b, 0.0 - 1.0)) > 0.0001 { out.push(Shard { a, b, c: e, tone }) }
+            if size(add(d, e, 0.0 - 1.0)) > 0.0001 { out.push(Shard { a, b: e, c: d, tone }) }
+        }
+    }
+}
+
+/// A bent pipe along a closed path. `up` is any direction the path never follows.
+fn pipe(mut out: Vec<Shard>, path: Vec<P>, up: P, radius: f64, sides: u64, tone: f64) {
+    let n = path.len()
+    let grid: Vec<P> = []
+    for i in 0..n {
+        let along = unit(add(path[(i + 1) % n], path[(i + n - 1) % n], 0.0 - 1.0))
+        let side = unit(cross(up, along))
+        let top = cross(along, side)
+        for k in 0..sides {
+            let a = k.to_f64() / sides.to_f64() * TAU
+            grid.push(add(add(path[i], side, cos(a) * radius), top, sin(a) * radius))
+        }
+    }
+    skin(mut out, grid, sides, true, tone)
+}
+
+fn ball(mut out: Vec<Shard>, at: P, r: P, cols: u64, rows: u64, tone: f64) {
+    let grid: Vec<P> = []
+    for i in 0..=rows {
+        let up = (i.to_f64() / rows.to_f64() - 0.5) * TAU / 2.0
+        for k in 0..cols {
+            let a = k.to_f64() / cols.to_f64() * TAU
+            grid.push(p(at.x + cos(up) * cos(a) * r.x, at.y + sin(up) * r.y, at.z + cos(up) * sin(a) * r.z))
+        }
+    }
+    skin(mut out, grid, cols, false, tone)
+}
+
+/// A rod or cone from `from` to `to`, closed at both ends. `flat` squeezes it front to back.
+fn rod(mut out: Vec<Shard>, from: P, to: P, r0: f64, r1: f64, flat: f64, sides: u64, tone: f64) {
+    let along = unit(add(to, from, 0.0 - 1.0))
+    let side = unit(cross(p(0.0, 0.0, 1.0), along))
+    let grid: Vec<P> = []
+    let ends: Vec<(P, f64)> = [(from, 0.0), (from, r0), (to, r1), (to, 0.0)]
+    for (at, r) in ends {
+        for k in 0..sides {
+            let a = (k.to_f64() + 0.5) / sides.to_f64() * TAU
+            grid.push(add(add(at, side, cos(a) * r), p(0.0, 0.0, 1.0), sin(a) * r * flat))
+        }
+    }
+    skin(mut out, grid, sides, false, tone)
+}
+
+/// Cosmos: three orbits around a core, each with its electron.
+fn cosmos(mut out: Vec<Shard>) {
+    for i in 0..3 {
+        let turn = i.to_f64() / 3.0 * TAU / 2.0 + TAU / 4.0
+        let path: Vec<P> = []
+        for k in 0..52 {
+            let a = k.to_f64() / 52.0 * TAU
+            let x = cos(a)
+            let y = sin(a) * 0.36
+            path.push(p(x * cos(turn) - y * sin(turn), x * sin(turn) + y * cos(turn), sin(a) * 0.93))
+        }
+        let up = p(sin(turn) * 0.93, 0.0 - cos(turn) * 0.93, 0.36)
+        pipe(mut out, path, up, 0.042, 5, 1.0)
+        ball(mut out, path[6 + i * 17 % 52], p(0.095, 0.095, 0.095), 8, 6, 2.0)
+    }
+    ball(mut out, p(0.0, 0.0, 0.0), p(0.2, 0.2, 0.2), 14, 9, 2.0)
+}
+
+/// Osmosis: the flask, half full.
+fn osmosis(mut out: Vec<Shard>) {
+    let glass: Vec<Shard> = []
+    ball(mut glass, p(0.0 - 0.12, 0.0 - 0.2, 0.0), p(0.8, 0.8, 0.8), 30, 22, 1.0)
+    for s in glass {
+        let x = (s.a.x + s.b.x + s.c.x) / 3.0
+        let y = (s.a.y + s.b.y + s.c.y) / 3.0
+        let level = 0.0 - 0.14 + sin(x * 4.2) * 0.07
+        out.push(Shard { tone: if y > level { 1.6 } else { 1.0 }, ..s })
+    }
+    rod(mut out, p(0.34, 0.36, 0.0), p(0.66, 0.76, 0.0), 0.2, 0.17, 1.0, 14, 1.6)
+    rod(mut out, p(0.64, 0.735, 0.0), p(0.72, 0.835, 0.0), 0.29, 0.29, 1.0, 14, 1.0)
+    let bubbles: Vec<(f64, f64, f64)> = [(0.0 - 0.42, 0.0 - 0.52, 0.09), (0.0 - 0.05, 0.0 - 0.44, 0.06), (0.16, 0.0 - 0.62, 0.11), (0.0 - 0.14, 0.0 - 0.74, 0.05)]
+    for (x, y, r) in bubbles {
+        let dx = x + 0.12
+        let dy = y + 0.2
+        ball(mut out, p(x, y, std.f64.sqrt(0.64 - dx * dx - dy * dy)), p(r, r, r * 0.6), 8, 6, 2.0)
+    }
+}
+
+/// Juno: the starred key in its ring.
+fn juno(mut out: Vec<Shard>) {
+    let path: Vec<P> = []
+    for k in 0..64 {
+        let a = k.to_f64() / 64.0 * TAU
+        path.push(p(cos(a), sin(a), 0.0))
+    }
+    pipe(mut out, path, p(0.0, 0.0, 1.0), 0.075, 8, 1.0)
+    let mid = p(0.0, 0.16, 0.0)
+    for k in 0..8 {
+        let a = k.to_f64() / 8.0 * TAU
+        if k != 6 { rod(mut out, mid, p(cos(a) * 0.4, 0.16 + sin(a) * 0.4, 0.0), 0.085, 0.085, 1.0, 4, 1.85) }
+    }
+    rod(mut out, mid, p(0.0, 0.0 - 0.7, 0.0), 0.085, 0.085, 1.0, 4, 1.85)
+    rod(mut out, p(0.0 - 0.24, 0.0 - 0.46, 0.0), p(0.24, 0.0 - 0.46, 0.0), 0.085, 0.085, 1.0, 4, 1.85)
+}
+
+/// Nolus: the coin with a square window.
+fn nolus(mut out: Vec<Shard>) {
+    let grid: Vec<P> = []
+    let edge: Vec<(bool, f64, f64)> = [(true, 1.0, 0.0 - 0.13), (true, 1.0, 0.13), (true, 0.92, 0.21), (false, 1.16, 0.21),
+        (false, 1.0, 0.13), (false, 1.0, 0.0 - 0.13), (false, 1.16, 0.0 - 0.21), (true, 0.92, 0.0 - 0.21)]
+    for (rim, k, z) in edge {
+        for i in 0..64 {
+            let a = i.to_f64() / 64.0 * TAU
+            let c = std.f64.abs(cos(a))
+            let s = std.f64.abs(sin(a))
+            let square = 0.44 / std.f64.pow(std.f64.pow(c, 9.0) + std.f64.pow(s, 9.0), 1.0 / 9.0)
+            let r = if rim { k } else { k * square }
+            grid.push(p(cos(a) * r, sin(a) * r, z))
+        }
+    }
+    skin(mut out, grid, 64, true, 1.0)
+}
+
+/// Dymension: one line that crosses itself four times.
+fn dymension(mut out: Vec<Shard>) {
+    let path: Vec<P> = []
+    for k in 0..132 {
+        let a = k.to_f64() / 132.0 * TAU
+        path.push(p(sin(a) * 0.58 - sin(a * 3.0) * 0.41, cos(a) * 0.58 + cos(a * 3.0) * 0.41, sin(a * 4.0) * 0.13))
+    }
+    pipe(mut out, path, p(0.0, 0.0, 1.0), 0.115, 8, 1.35)
+}
+
+/// Chihuahua: the dog itself.
+fn chihuahua(mut out: Vec<Shard>) {
+    ball(mut out, p(0.0, 0.0 - 0.16, 0.0), p(0.72, 0.62, 0.55), 24, 16, 1.0)
+    let sides: Vec<f64> = [0.0 - 1.0, 1.0]
+    for side in sides {
+        rod(mut out, p(side * 0.38, 0.12, 0.0 - 0.05), p(side * 0.92, 0.98, 0.0 - 0.05), 0.36, 0.03, 0.4, 8, 1.0)
+        rod(mut out, p(side * 0.46, 0.27, 0.06), p(side * 0.85, 0.86, 0.02), 0.22, 0.02, 0.4, 8, 1.8)
+        ball(mut out, p(side * 0.32, 0.0 - 0.1, 0.4), p(0.19, 0.2, 0.16), 12, 8, 0.12)
+        ball(mut out, p(side * 0.32 - 0.06, 0.0 - 0.02, 0.54), p(0.055, 0.055, 0.04), 6, 5, 2.0)
+    }
+    ball(mut out, p(0.0, 0.0 - 0.16, 0.0), p(0.12, 0.64, 0.57), 10, 16, 2.0)
+    ball(mut out, p(0.0, 0.0 - 0.42, 0.4), p(0.26, 0.2, 0.24), 16, 10, 2.0)
+    ball(mut out, p(0.0, 0.0 - 0.34, 0.61), p(0.1, 0.07, 0.07), 10, 6, 0.12)
+}
+
+fn longest(s: Shard) -> f64 {
+    let back = 0.0 - 1.0
+    std.num.max(size(add(s.a, s.b, back)), std.num.max(size(add(s.b, s.c, back)), size(add(s.c, s.a, back))))
+}
+
+/// Cuts the largest shards in two until there are exactly as many as every emblem has.
+fn cut(mut out: Vec<Shard>) {
+    while out.len() > 0 && out.len() < SHARDS {
+        let top: f64 = 0.0
+        for s in out { top = std.num.max(top, longest(s)) }
+        for i in 0..out.len() {
+            if out.len() == SHARDS { break }
+            let s = out[i]
+            let ab = size(add(s.a, s.b, 0.0 - 1.0))
+            let bc = size(add(s.b, s.c, 0.0 - 1.0))
+            let ca = size(add(s.c, s.a, 0.0 - 1.0))
+            if longest(s) < top * 0.8 { continue }
+            // Turn the shard so its longest edge is a to b.
+            let t = if ab >= bc && ab >= ca { s } else if bc >= ca { Shard { a: s.b, b: s.c, c: s.a, ..s } } else { Shard { a: s.c, b: s.a, c: s.b, ..s } }
+            let m = add(add(p(0.0, 0.0, 0.0), t.a, 0.5), t.b, 0.5)
+            out[i] = Shard { b: m, ..t }
+            out.push(Shard { a: m, ..t })
+        }
+    }
+}
+
+pub fn build(which: u64) -> Vec<Shard> {
+    let out: Vec<Shard> = []
+    if which == 0 { cosmos(mut out) } else if which == 1 { osmosis(mut out) } else if which == 2 { juno(mut out) }
+    else if which == 3 { nolus(mut out) } else if which == 4 { dymension(mut out) } else { chihuahua(mut out) }
+    cut(mut out)
+    // Left to right, so the shards stream to their new places instead of crossing the whole picture.
+    out.sort_by({ (a: Shard, b: Shard) -> Ordering => (a.a.x * 100000.0).to_i64().cmp((b.a.x * 100000.0).to_i64()) })
+    out
+}
+
+fn put(mut out: [u8], at: u64, x: f64) {
+    let bits = x.to_f32().to_bits()
+    for i in 0..4 { out[at * 4 + i] = (bits >> (i.to_u32() * 8)).to_u8() }
+}
+
+/// Called from the browser. Returns the number of shards, or -1 when there is no room for them.
+@export("emblem")
+pub fn emblem(which: u32, mut out: [u8]) -> i32 {
+    if out.len() < BYTES { return 0 - 1 }
+    let at: u64 = 0
+    for s in build(which.to_u64()) {
+        let m = p((s.a.x + s.b.x + s.c.x) / 3.0, (s.a.y + s.b.y + s.c.y) / 3.0, (s.a.z + s.b.z + s.c.z) / 3.0)
+        for v in [s.a, s.b, s.c] {
+            for x in [v.x, v.y, v.z, m.x, m.y, m.z, s.tone] {
+                put(mut out, at, x)
+                at += 1
+            }
+        }
+    }
+    SHARDS.to_i32()
+}
+
+test "every emblem is exactly as many shards, and fits the stage" {
+    for which in 0..6 {
+        let all = build(which)
+        assert all.len() == SHARDS
+        for s in all {
+            assert size(s.a) < 1.4
+            assert longest(s) < 0.5
+        }
+    }
+}
+
+test "a small buffer is refused" {
+    let out: Vec<u8> = [0, 0, 0, 0]
+    assert emblem(0, mut out.view_of_mut()) == 0 - 1
+}

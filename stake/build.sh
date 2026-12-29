@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 export PATH="$HOME/.blood/bin:$PATH"
 export BLOOD_WASM_LD="${BLOOD_WASM_LD:-$HOME/.local/wasm-tools/wasm-ld.sh}"
 mkdir -p build
-blood build --target wasm32-unknown-unknown --emit cdylib --opt s -o ../web/stake/growth.wasm
+blood build --target wasm32-unknown-unknown --emit cdylib --opt s -o ../web/stake/stake.wasm
 blood build -o build/stake
-chmod 644 ../web/stake/growth.wasm
+chmod 644 ../web/stake/stake.wasm
 ./build/stake
