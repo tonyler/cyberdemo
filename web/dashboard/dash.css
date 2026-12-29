@@ -34,7 +34,7 @@ header {
   position: relative; z-index: 5; flex: none; min-height: var(--head); padding: 0 var(--pad);
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
 }
-.brand img { display: block; width: 232px; height: auto; filter: invert(1); }
+.brand { font: 700 24px/22px Cybernetics, Quicksand, sans-serif; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
 nav { display: flex; gap: 4px; margin-right: -14px; }
 nav a { padding: 9px 13px; font: 700 21px/1 Cybernetics, Quicksand, sans-serif; }
 .seg { display: flex; background: rgb(8 8 8 / .7); }
@@ -241,7 +241,7 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
 @media (min-width: 641px) and (max-height: 560px), (min-width: 560px) and (max-height: 500px), (min-width: 641px) and (max-width: 899px) and (max-height: 720px) {
   :root { --head: 48px; --keys: 48px; }
   body { font-size: 15px; }
-  .brand { padding: 13px 0; } .brand img { width: clamp(140px, 21vw, 180px); }
+  .brand { padding: 13px 0; } .brand { font-size: clamp(14.4px, 2.16vw, 18.5px); line-height: 18px; }
   nav a { font-size: clamp(13px, 2vw, 17px); padding: 10px clamp(5px, 1.1vw, 9px); height: 44px; border: solid transparent; border-width: 4px 0; background-clip: padding-box !important; }
   .controls { flex-wrap: nowrap; }
   .seg { background: none; }
@@ -302,7 +302,7 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
 /* A short phone: the logos on the keys go, and the label stands beside the amount. */
 @media (max-width: 640px) and (min-height: 501px) and (max-height: 600px), (max-width: 559px) and (max-height: 600px) {
   :root { --head: 72px; --keys: 52px; }
-  .brand { padding: 7px 0 2px; } .brand img { width: 198px; }
+  .brand { padding: 7px 0 2px; } .brand { font-size: 20.4px; line-height: 19px; }
   .big { font-size: 48px; } body:not([data-view=charts]) .big { font-size: 42px; line-height: 40px; }
   #plot { margin-top: 6px; } body[data-view] #plot { margin-top: 6px; }
   .dates, body[data-view] .dates { padding-top: 2px; line-height: 20px; font-size: 13px; }
@@ -326,7 +326,7 @@ body[data-view=explorer] #days, body:not([data-view=charts]) #metric, body[data-
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   ::view-transition-group(*) { animation-duration: .35s; }
-  .brand img { view-transition-name: brand; }
+  .brand { view-transition-name: brand; }
 }
 .arrive :is(nav, .controls, .lead, #ticks, .dates) { animation: come .5s .15s ease-out backwards; }
 .arrive .keys button { transform-origin: bottom; animation: up .45s cubic-bezier(.2, .8, .3, 1) backwards; }

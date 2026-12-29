@@ -24,12 +24,14 @@ h3 { font-size: 4.2vw; }
 #screen { display: none; }
 
 /* Plain reading version: no script, or no 3D graphics. */
-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px var(--pad); }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 20px var(--pad); }
 @media (min-width: 761px) { .film header { padding-top: calc(9px + env(safe-area-inset-top)) !important; } }
-header img { width: 232px; filter: invert(1); }
+/* The logo in the corner is set in the same letters as the menu, so both have one size, weight and baseline. */
+.home { font: 700 1.25em/1 Cybernetics, Quicksand, sans-serif; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
 .links { display: flex; gap: 1.2em; }
 .links a { padding: .6em 0; text-decoration: none; }
 @media (min-width: 761px) { .links a { font: 700 1.25em/1 Cybernetics, Quicksand, sans-serif; text-transform: uppercase; } }
+.links a:last-child { padding-inline: .7em; margin-inline: -.7em; }   /* one letter, so a wider place to press */
 .links a:hover { text-decoration: underline; }
 html:not(.film) .open h1, html:not(.film) .cue, html:not(.film) .flash, html:not(.film) .panel { display: none; }
 html:not(.film) .still { filter: invert(1); width: min(100%, 860px); margin: auto; }
@@ -99,8 +101,9 @@ html:not(.film) .blocks div + div { margin-top: 2.5rem; }
 .sound { min-height: 34px; min-width: 4.4em; text-align: right; }
 .sound:hover { text-decoration: underline; text-underline-offset: .25em; }
 @media (max-width: 760px) {
-  header img { width: 124px; }
-  .links { gap: 1.1em; }
+  header { font-size: min(17px, (100vw - 2 * var(--pad)) / 20.8); gap: .8em; }   /* logo and menu fill one line on a phone */
+  .home { font-size: .98em; }
+  .links { gap: .95em; }
 }
 @media (max-aspect-ratio: 1) {
   h2, h3 { font-size: 11vw; }
@@ -129,7 +132,6 @@ html:not(.film) .blocks div + div { margin-top: 2.5rem; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   ::view-transition-group(*) { animation-duration: .35s; }
-  .home img { view-transition-name: brand; }
+  .home { view-transition-name: brand; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-@media (max-width: 380px) { .links { gap: .75em; font-size: .86rem; } }

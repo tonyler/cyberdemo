@@ -12,13 +12,13 @@
 <link rel="preload" href="quicksand.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="screen.js?v=4">
 <link rel="preload" href="https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="dash.css?v=8">
+<link rel="stylesheet" href="dash.css?v=9">
 <script>if (/view=blog/.test(location.hash)) location.replace("../blog/");   // where the blog used to be
 try { if (Date.now() - sessionStorage.leap < 1e4) document.documentElement.className = "arrive"; delete sessionStorage.leap; } catch {}</script>
 </head>
-<body data-view="charts" data-built="28 Dec 2026">
+<body data-view="charts" data-built="29 Dec 2026">
 <header>
-  <a class="brand" href="../" aria-label="The Cybernetics, back to the film"><img src="wordmark.webp" width="416" height="40" alt="The Cybernetics"></a>
+  <a class="brand" href="../" aria-label="The Cybernetics, back to the film">The Cybernetics</a>
   <nav aria-label="Dashboard">
     <a href="#" data-view="charts" aria-current="page">Charts</a>
     <a href="#view=explorer" data-view="explorer">Explorer</a>
@@ -44,8 +44,8 @@ try { if (Date.now() - sessionStorage.leap < 1e4) document.documentElement.class
       </div>
     </div>
     <div class="lead">
-      <p class="big"><span id="big">$1.82M</span> <small id="unit"></small></p>
-      <p class="note"><span id="note">-19.62%</span></p>
+      <p class="big"><span id="big">$1.81M</span> <small id="unit"></small></p>
+      <p class="note"><span id="note">-21.53%</span></p>
       <div class="legend" id="legend" role="group" aria-label="Lines" hidden>
         <button type="button" data-line="value" aria-pressed="true"><i></i>Value</button>
         <button type="button" data-line="tokens" aria-pressed="false"><i class="dash"></i>Tokens</button>
@@ -55,7 +55,7 @@ try { if (Date.now() - sessionStorage.leap < 1e4) document.documentElement.class
       <div id="ticks" aria-hidden="true"></div>
       <div id="tip" role="status" hidden></div>
     </div>
-    <p class="dates"><span id="from">29 Nov</span><span id="status" role="status"></span><span id="to">28 Dec</span></p>
+    <p class="dates"><span id="from">30 Nov</span><span id="status" role="status"></span><span id="to">29 Dec</span></p>
     <div class="road"></div>
   </section>
   <section class="panel" id="list" aria-label="Transactions" hidden>
@@ -82,17 +82,17 @@ try { if (Date.now() - sessionStorage.leap < 1e4) document.documentElement.class
   </section>
   <noscript>
     <section class="plain">
-      <h2>Numbers from 28 Dec 2026</h2>
-      <svg viewBox="0 0 600 200" role="img" aria-label="Total staked, last 30 days"><polyline points="0,35 21,20 41,23 62,41 83,61 103,175 124,140 145,107 166,104 186,118 207,118 228,129 248,122 269,126 290,135 310,156 331,161 352,162 372,159 393,143 414,131 434,156 455,180 476,143 497,149 517,148 538,145 559,159 579,171 600,172 " fill="none" stroke="#f4f4f2" stroke-width="4"/></svg>
+      <h2>Numbers from 29 Dec 2026</h2>
+      <svg viewBox="0 0 600 200" role="img" aria-label="Total staked, last 30 days"><polyline points="0,20 21,23 41,41 62,61 83,175 103,140 124,107 145,104 166,118 186,118 207,129 228,122 248,126 269,135 290,156 310,161 331,162 352,159 372,143 393,131 414,156 434,180 455,143 476,149 497,148 517,145 538,159 559,171 579,180 600,174 " fill="none" stroke="#f4f4f2" stroke-width="4"/></svg>
       <table>
         <thead><tr><th scope="col">Network</th><th scope="col">Staked</th><th scope="col">Value</th><th scope="col">Yearly rate</th><th scope="col">Blocks signed</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Cosmos Hub</th><td>1,708,292 ATOM</td><td>$1.57M</td><td>14.7%</td><td>100.00% (0 missed in 10,000)</td></tr>
-          <tr><th scope="row">Osmosis</th><td>8,585,297 OSMO</td><td>$191.9K</td><td>5.8%</td><td>100.00% (2 missed in 80,000)</td></tr>
-          <tr><th scope="row">Juno</th><td>8,075,385 JUNO</td><td>$31.2K</td><td>22.7%</td><td>99.85% (30 missed in 20,000)</td></tr>
-          <tr><th scope="row">Nolus</th><td>12,281,212 NLS</td><td>$23.2K</td><td>4.6%</td><td>100.00% (0 missed in 10,000)</td></tr>
-          <tr><th scope="row">Dymension</th><td>248,921 DYM</td><td>$2.1K</td><td>12.6%</td><td>99.88% (70 missed in 60,000)</td></tr>
-          <tr><th scope="row">Chihuahua</th><td>4,219,801,071 HUAHUA</td><td>$5.7K</td><td>0.0%</td><td>100.00% (0 missed in 10,000)</td></tr>
+          <tr><th scope="row">Cosmos Hub</th><td>1,711,518 ATOM</td><td>$1.56M</td><td>14.7%</td><td>100.00% (0 missed in 10,000)</td></tr>
+          <tr><th scope="row">Osmosis</th><td>8,609,406 OSMO</td><td>$193.4K</td><td>5.8%</td><td>100.00% (3 missed in 80,000)</td></tr>
+          <tr><th scope="row">Juno</th><td>8,308,493 JUNO</td><td>$32.4K</td><td>22.4%</td><td>98.98% (204 missed in 20,000)</td></tr>
+          <tr><th scope="row">Nolus</th><td>12,281,212 NLS</td><td>$21.0K</td><td>4.6%</td><td>100.00% (0 missed in 10,000)</td></tr>
+          <tr><th scope="row">Dymension</th><td>249,821 DYM</td><td>$2.0K</td><td>12.5%</td><td>99.89% (66 missed in 60,000)</td></tr>
+          <tr><th scope="row">Chihuahua</th><td>4,219,801,071 HUAHUA</td><td>$5.6K</td><td>0.0%</td><td>100.00% (0 missed in 10,000)</td></tr>
         </tbody>
       </table>
       <p>Turn on JavaScript for live numbers.</p>
@@ -100,12 +100,12 @@ try { if (Date.now() - sessionStorage.leap < 1e4) document.documentElement.class
   </noscript>
 </main>
 <div class="keys" id="keys" role="group" aria-label="Networks">
-      <button type="button" data-net="cosmos" aria-pressed="false"><img src="nets/cosmos.webp" width="64" height="64" alt=""><span class="k-name">Cosmos Hub</span><span class="k-token">ATOM</span><b>$1.57M</b></button>
-      <button type="button" data-net="osmosis" aria-pressed="false"><img src="nets/osmosis.webp" width="64" height="64" alt=""><span class="k-name">Osmosis</span><span class="k-token">OSMO</span><b>$191.9K</b></button>
-      <button type="button" data-net="juno" aria-pressed="false"><img src="nets/juno.webp" width="64" height="64" alt=""><span class="k-name">Juno</span><span class="k-token">JUNO</span><b>$31.2K</b></button>
-      <button type="button" data-net="nolus" aria-pressed="false"><img src="nets/nolus.webp" width="64" height="64" alt=""><span class="k-name">Nolus</span><span class="k-token">NLS</span><b>$23.2K</b></button>
-      <button type="button" data-net="dymension" aria-pressed="false"><img src="nets/dymension.webp" width="64" height="64" alt=""><span class="k-name">Dymension</span><span class="k-token">DYM</span><b>$2.1K</b></button>
-      <button type="button" data-net="chihuahua" aria-pressed="false"><img src="nets/chihuahua.webp" width="64" height="64" alt=""><span class="k-name">Chihuahua</span><span class="k-token">HUAHUA</span><b>$5.7K</b></button>
+      <button type="button" data-net="cosmos" aria-pressed="false"><img src="nets/cosmos.webp" width="64" height="64" alt=""><span class="k-name">Cosmos Hub</span><span class="k-token">ATOM</span><b>$1.56M</b></button>
+      <button type="button" data-net="osmosis" aria-pressed="false"><img src="nets/osmosis.webp" width="64" height="64" alt=""><span class="k-name">Osmosis</span><span class="k-token">OSMO</span><b>$193.4K</b></button>
+      <button type="button" data-net="juno" aria-pressed="false"><img src="nets/juno.webp" width="64" height="64" alt=""><span class="k-name">Juno</span><span class="k-token">JUNO</span><b>$32.4K</b></button>
+      <button type="button" data-net="nolus" aria-pressed="false"><img src="nets/nolus.webp" width="64" height="64" alt=""><span class="k-name">Nolus</span><span class="k-token">NLS</span><b>$21.0K</b></button>
+      <button type="button" data-net="dymension" aria-pressed="false"><img src="nets/dymension.webp" width="64" height="64" alt=""><span class="k-name">Dymension</span><span class="k-token">DYM</span><b>$2.0K</b></button>
+      <button type="button" data-net="chihuahua" aria-pressed="false"><img src="nets/chihuahua.webp" width="64" height="64" alt=""><span class="k-name">Chihuahua</span><span class="k-token">HUAHUA</span><b>$5.6K</b></button>
 </div>
 <p class="sr" id="say" aria-live="polite"></p>
 <script src="wallet.js?v=4" defer></script>
