@@ -1,6 +1,6 @@
 # The Cybernetics
 
-A film of the brand in six scenes, shown as a retro synthwave tech demo in white, grey and black. Only the six networks carry colour (set at the top of `web/film.css`). One small scroll, swipe or arrow key plays one whole scene. Live at https://tonyler.github.io/cyberdemo/
+A film of the brand in five scenes that runs as a loop, shown as a retro synthwave tech demo in white, grey and black. Only the six networks carry colour (set at the top of `web/film.css`). One small scroll, swipe or arrow key plays one whole scene, and the last one leads back into the first. Live at https://tonyler.github.io/cyberdemo/
 
 - `web/` is the finished site. It is what the `gh-pages` branch serves.
 - `main.blood` and `mesh.blood` build `web/index.html`, `web/film.bin` (the shard geometry) and `web/blog/shards.bin` (the sheet of shards that carries a blog post's picture).
