@@ -1,6 +1,6 @@
 // The dashboard's controls and numbers. The daily series are worked out by crunch.wasm, which is
 // written in Blood; this file asks for live data, puts numbers on the page and steers the pixel screen.
-import { createScreen, COLOURS } from './screen.js?v=5';
+import { createScreen, COLOURS } from './screen.js?v=6';
 
 const LIVE = 'https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json';
 const NETS = ['cosmos', 'osmosis', 'juno', 'nolus', 'dymension', 'chihuahua'];

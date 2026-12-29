@@ -220,10 +220,10 @@ export function createScreen(canvas, { still }) {
 
   function loop(t) {
     raf = 0; if (document.hidden || !shape) return;
-    if (!still && t - last < (moving ? 30 : 60)) return void (raf = requestAnimationFrame(loop));   // calm when nothing changes
+    if (!still && !moving && t - last < 30) return void (raf = requestAnimationFrame(loop));   // every frame while something changes, calm when nothing does
     const dt = Math.min(.4, (t - last) / 1000); last = t; drag = drag * .8 + dt * .2;                               // a slow computer skips ahead, never drags
     if (size()) columns(false);
-    moving = step(dt, t); draw(t);
+    moving = step(Math.min(.1, dt), t); draw(t);
     const off = canvas.getBoundingClientRect().bottom < 0;
     if (!off && (moving || !still && drag < .15)) raf = requestAnimationFrame(loop);
   }
