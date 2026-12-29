@@ -29,3 +29,17 @@ test "an empty or much shorter list is not believed" {
     assert believable(66, 68)
     assert believable(1, 0)
 }
+
+test "a post becomes a headline and a small line, with its words made safe" {
+    let p = Post { slug: "a-b", title: "Pax <b>: Fast & safe", date: "2026-03-01", topic: "Technical", text: "", image: "0123456789abcdef01-1x1.png" }
+    let html = entry(p)
+    assert html.contains("<span>Pax &lt;b&gt;</span></h2>")
+    assert html.contains("<span>Fast &amp; safe</span></p>")
+    assert html.contains("1 Mar 2026 · Technical")
+    assert html.contains("data-art=\"0123456789abcdef.webp\"")
+}
+
+test "a long headline stops at a whole word" {
+    assert short("Cosmos 2026 Year in Review") == "Cosmos 2026 Year in Review"
+    assert short("Cosmos Labs, Peersyst y LNET se asocian en CBWeb3 para impulsar las finanzas tokenizadas") == "Cosmos Labs, Peersyst y LNET se asocian en CBWeb3 para…"
+}

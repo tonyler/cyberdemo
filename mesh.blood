@@ -177,6 +177,47 @@ pub fn from_picture(m: Map4, pts: Vec<Pt>, unit: f64, depth: f64) -> Vec<Tri> {
     out
 }
 
+/// A corner of a shard that came loose: smaller, and moved away from its place around (x, y).
+fn loosen(v: V, x: f64, y: f64, size: f64, mx: f64, my: f64, mz: f64) -> V {
+    V { x: x + (v.x - x) * size + mx, y: y + (v.y - y) * size + my, z: mz, core: 0.0, ..v }
+}
+
+/// The blog's picture frame: a 16:9 sheet cut into shards that come loose along its edge. Every picture uses it.
+pub fn plate() -> Vec<Tri> {
+    let w: u64 = 512
+    let h: u64 = 288
+    let px: Vec<u8> = []
+    for _ in 0..w * h {
+        px.push(110)
+        px.push(255)
+        px.push(0)
+        px.push(255)
+    }
+    let m = Map4 { w, h, px: move px }
+    let pts = scatter(m, 5.0, 12.0, 60000, 4711)
+    let sheet = from_picture(m, pts, 160.0, 0.0)
+    let r = Rand { s: 99 }
+    let out: Vec<Tri> = []
+    for t in sheet {
+        let x = (t.a.x + t.b.x + t.c.x) / 3.0
+        let y = (t.a.y + t.b.y + t.c.y) / 3.0
+        let edge = std.num.min(1.6 - std.f64.abs(x), 0.9 - std.f64.abs(y))
+        let worn = std.num.max(0.0, 1.0 - edge / 0.2)
+        let luck = r.next()
+        let far = r.next()
+        let lift = r.next()
+        if luck > worn * 0.8 { out.push(t); continue }
+        if luck > worn * 0.4 { continue }
+        let go = 0.05 + far * far * 0.5
+        let mx = x * go * 0.55
+        let my = y * go * 0.9
+        let mz = (lift - 0.4) * 0.5
+        let size = 0.9 - far * 0.45
+        out.push(Tri { a: loosen(t.a, x, y, size, mx, my, mz), b: loosen(t.b, x, y, size, mx, my, mz), c: loosen(t.c, x, y, size, mx, my, mz) })
+    }
+    out
+}
+
 fn ring_point(turn: f64, around: f64, upright: bool, shift: f64, id: f64) -> V {
     let tau = 6.283185307179586
     let half = 0.46

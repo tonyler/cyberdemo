@@ -73,6 +73,15 @@ pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
         cybernetics.mesh.put_scene(mut film, cybernetics.mesh.chain(), true)
         cybernetics.mesh.put_scene(mut film, cybernetics.mesh.blocks(), false)
         std.sys.Fs.write("web/film.bin", std.bytes.Bytes.into_vec(move film))?
+        let plate = cybernetics.mesh.plate()
+        if plate.len() > cybernetics.mesh.SHARDS {
+            std.sys.Stdio.eprintln("too many shards in the blog's picture frame")
+            return 1
+        }
+        std.sys.Stdio.write_out("blog ${plate.len()} shards\n")?
+        let frame = std.bytes.Bytes.new()
+        cybernetics.mesh.put_scene(mut frame, move plate, true)
+        std.sys.Fs.write("web/blog/shards.bin", std.bytes.Bytes.into_vec(move frame))?
         let nets = load_networks("data/networks.json")?
         std.sys.write_text("web/index.html", page(std.sys.Fs.read_text("page.html")?, nets))?
         std.sys.Stdio.write_out("built web/index.html and web/film.bin\n")?

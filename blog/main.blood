@@ -1,4 +1,4 @@
-// Reads the saved page of the Cosmos blog and writes the list of posts that the dashboard's Blog tab shows.
+// Reads the saved page of the Cosmos blog and writes the list of posts, and the blog page made from it.
 // The page carries its data as text pieces, `self.__next_f.push([1,"..."])`. Put together, they hold one
 // JSON object for every post. Everything in the page is untrusted: only plain text, dates, post names and
 // picture names of the expected form are kept, and anything unexpected stops the update.
@@ -28,7 +28,7 @@ pub struct Source {
     @std.Json(omit_empty) pub hideFromBlog: Option<bool>
 }
 
-/// A post as the dashboard reads it. A field the blog does not give is left empty.
+/// A post as the list keeps it. A field the blog does not give is left empty.
 @derive(std.Json)
 pub struct Post { pub slug: str, pub title: str, pub date: str, pub topic: str, pub text: str, pub image: str }
 
@@ -157,10 +157,68 @@ fn later(a: str, b: str) -> bool {
 /// A list that lost more than a fifth of its posts is a sign that the page changed, not the blog.
 pub fn believable(now: u64, before: u64) -> bool { now > 0 && now * 5 >= before * 4 }
 
+const MONTHS: Vec<str> = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+pub fn safe(s: str) -> str {
+    s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+}
+
+/// 2026-03-01 -> 1 Mar 2026
+pub fn day(date: str) -> str {
+    let m = ((date.byte(5) - 48) * 10 + date.byte(6) - 48).to_u64()
+    let name = if m >= 1 && m <= 12 { MONTHS[m - 1].clone() } else { "" }
+    let d = if date.byte(8) == 48 { date[9..10] } else { date[8..10] }
+    "$d $name ${date[0..4]}"
+}
+
+/// A long headline stops at a whole word. The link still names the full title.
+pub fn short(s: str) -> str {
+    if s.len() <= 72 { return s.clone() }
+    let at = 0
+    for i in 0..60 { if s.byte(i) == 32 { at = i } }
+    if at == 0 { return s.clone() }
+    if s.byte(at - 1) == 44 { at -= 1 }
+    "${s[0..at]}…"
+}
+
+/// A post on the page: a picture, a date and a headline. What follows a colon in the title becomes the small line.
+pub fn entry(p: Post) -> str {
+    let cut = next(p.title, ": ", 0)
+    let head = p.title[0..cut].clone()
+    let rest = if cut < p.title.len() { "\n      <p class=\"rise\"><span>${safe(p.title[cut + 2..].clone())}</span></p>" } else { "" }
+    let art = if p.image.len() > 16 { " data-art=\"${p.image[0..16]}.webp\"" } else { "" }
+    let kind = if p.topic.is_empty() { "" } else { " · ${safe(p.topic)}" }
+    "    <li id=\"${p.slug}\" data-topic=\"${safe(p.topic)}\"$art><a href=\"https://cosmos.network/blog/${p.slug}\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"${safe(p.title)}\">
+      <div class=\"rise\"><span><time datetime=\"${p.date}\">Cosmos blog · ${day(p.date)}$kind</time></span></div>
+      <h2 class=\"rise\"><span>${safe(short(head))}</span></h2>$rest
+    </a></li>
+"
+}
+
+pub fn page(template: str, list: Vec<Post>) -> str {
+    let all = ""
+    let topics = ""
+    let seen = Set.new<str>()
+    for p in list {
+        all.push(entry(p))
+        if !p.topic.is_empty() && seen.insert(p.topic.clone()) { topics.push("<option>${safe(p.topic)}</option>\n") }
+    }
+    template.replace("{{topics}}", topics).replace("{{posts}}", all)
+}
+
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
     let args = std.os.args()
+    if args.len() == 4 && args[0] == "page" {
+        return try {
+            let list = std.json.decode<List>(std.sys.Fs.read_text(args[1])?)?
+            std.sys.write_text(args[3], page(std.sys.Fs.read_text(args[2])?, list.posts))?
+            0
+        } catch {
+            _ => { std.sys.Stdio.eprintln("the blog page could not be made"); 1 }
+        }
+    }
     if args.len() != 4 {
-        std.sys.Stdio.eprintln("usage: feed PAGE.html LIST.json NEW.json TIME")
+        std.sys.Stdio.eprintln("usage: feed PAGE.html LIST.json NEW.json TIME, or feed page LIST.json TEMPLATE.html OUT.html")
         return 2
     }
     try {

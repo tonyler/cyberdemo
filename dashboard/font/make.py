@@ -75,7 +75,13 @@ G = {
  '.': [[(0, H-1), (0, H)]], ',': [[(5, H-1), (0, H+18)]], ':': [[(0, 40), (0, 41)], [(0, H-1), (0, H)]],
  '-': [[(0, 57.5), (50, 57.5)]], '+': [[(0, 57.5), (62, 57.5)], [(31, 26.5), (31, 88.5)]],
  '/': [[(52, 0), (0, H)]], '(': [arc(60, 57.5, 80, 228, 132)], ')': [arc(-34, 57.5, 80, -48, 48)],
+ '’': [[(8, 0), (0, 24)]], '“': [[(8, 0), (0, 24)], [(30, 0), (22, 24)]], '”': [[(8, 0), (0, 24)], [(30, 0), (22, 24)]],
+ '…': [[(x, H-1), (x, H)] for x in (0, 26, 52)], '!': [[(0, 0), (0, 80)], [(0, H-1), (0, H)]],
+ '?': [P([(0, 26), (0, 0, 26), (74, 0, 30), (74, 60, 24), (37, 60, 8), (37, 82)]), [(37, H-1), (37, H)]],
+ '&': [P([(92, H), (12, 26, 10), (12, 0, 20), (66, 0, 20), (66, 44, 14), (0, 62, 24), (0, H, 26), (74, H, 30), (88, 66)])],
 }
+for ch, mid in ('ÁA', 50), ('ÉE', 49), ('ÍI', 0), ('ÓO', 57.5), ('ÚU', 47): G[ch[0]] = G[ch[1]] + [[(mid-6, -17), (mid+12, -31)]]
+G['Ñ'] = G['N'] + [[(28, -22), (72, -22)]]
 def build(stroke, weight, name, out):
     order, cmap, glyphs, metrics = ['.notdef', 'space'], {32: 'space', 160: 'space'}, {}, {}
     def pen_for(shape):
@@ -89,14 +95,14 @@ def build(stroke, weight, name, out):
     glyphs['.notdef'] = TTGlyphPen(None).glyph(); glyphs['space'] = TTGlyphPen(None).glyph()
     metrics['.notdef'] = (500, 0); metrics['space'] = (270, 0)
     for ch, lines in G.items():
-        shape = unary_union([LineString(l).buffer(stroke/2*(1.35 if ch in '.,:' else 1), quad_segs=10) for l in lines]).simplify(.04)
+        shape = unary_union([LineString(l).buffer(stroke/2*(1.35 if ch in '.,:…' else 1), quad_segs=10) for l in lines]).simplify(.04)
         x0, _, x1, _ = shape.bounds; side = SIDE
         if ch.isdigit(): side = (82 + stroke + 2*SIDE - (x1-x0))/2 - (9 if ch == '1' else 0)     # equal widths keep a rolling number still; only the thin 1 is narrower
         from shapely.affinity import translate
         gname = 'u%04X' % ord(ch); order.append(gname); glyphs[gname] = pen_for(translate(shape, side-x0, 0))
         metrics[gname] = (round((x1-x0+2*side)*SCALE), round(side*SCALE))
         for c in {ch, ch.lower()}: cmap[ord(c)] = gname
-    cmap[0x2212] = cmap[ord('-')]
+    cmap[0x2212] = cmap[ord('-')]; cmap[ord("'")] = cmap[ord('’')]
     fb = FontBuilder(1000, isTTF=True); fb.setupGlyphOrder(order); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics(metrics); fb.setupHorizontalHeader(ascent=830, descent=-170)
     fb.setupNameTable({'familyName': 'Cybernetics Display', 'styleName': name})

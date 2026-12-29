@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Cybernetics: blog</title>
+<meta name="description" content="The latest posts from the Cosmos blog, on The Cybernetics.">
+<meta name="theme-color" content="#080808">
+<meta property="og:title" content="The Cybernetics: blog">
+<meta property="og:description" content="The latest posts from the Cosmos blog.">
+<meta property="og:image" content="https://tonyler.github.io/cyberdemo/share.jpg?v=14">
+<link rel="icon" href="../favicon.png">
+<link rel="preload" href="../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../film.css?v=17">
+<link rel="stylesheet" href="blog.css?v=1">
+<script src="blog.js?v=1" type="module"></script>
+</head>
+<body class="blog">
+<canvas id="screen" aria-hidden="true"></canvas>
+<header>
+  <a class="home" href="../" aria-label="The Cybernetics, back to the film"><img src="../wordmark.webp" width="1664" height="160" alt="The Cybernetics"></a>
+  <nav class="links"><a href="../dashboard/">Dashboard</a><a href="./" aria-current="page">Blog</a><a href="https://twitter.com/CyberneticsOrg">Twitter</a></nav>
+</header>
+<main>
+  <h1>Posts from the <a href="https://cosmos.network/blog">Cosmos blog</a></h1>
+  <ol id="posts">
+{{posts}}  </ol>
+</main>
+<div class="panel"><span class="count" aria-hidden="true"></span><input class="reel" type="range" min="1" value="1" aria-label="Post"><select class="topics" aria-label="Kind of post"><option value="">All posts</option>
+{{topics}}</select></div>
+</body>
+</html>

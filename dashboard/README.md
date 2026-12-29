@@ -27,20 +27,6 @@ Before you publish a change, raise every `?v=` number in `page.html` and in `das
 
 The page reads `https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json` and checks it every 5 minutes, or 30 seconds after a failure. **That file is made by the first dashboard's repository. Keep that repository and its data job running.**
 
-## The Blog tab
-
-`../web/dashboard/blog.js` shows the list in `../web/dashboard/blog.json`: title, date, kind, summary and picture address of each post on https://cosmos.network/blog, newest first. Each entry opens the original there. Article texts are not copied, and a field that the source does not have stays empty.
-
-The list is made by `../blog/main.blood`:
-
-```
-cd ../blog && blood build -o build/feed && blood test
-curl -fsS https://cosmos.network/blog -o page.html
-./build/feed page.html ../web/dashboard/blog.json new.json "$(date -u +%FT%TZ)"   # prints "same 68" or "changed 69"
-```
-
-It stops with a reason, and writes nothing, when the page has no posts, far fewer posts than the last list, or an entry it does not understand. A scheduled job outside this repository runs it a few times a day and publishes `blog.json` only, and only when the posts changed.
-
 ## Blood limits
 
 Blood 0.0.22 has no browser drawing, clicks, network requests in the page or wallet access, so those parts are hand-written JavaScript.
