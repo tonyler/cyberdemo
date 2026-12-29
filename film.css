@@ -132,3 +132,4 @@ html:not(.film) .blocks div + div { margin-top: 2.5rem; }
   .home img { view-transition-name: brand; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 380px) { .links { gap: .75em; font-size: .86rem; } }

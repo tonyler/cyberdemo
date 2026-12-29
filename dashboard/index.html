@@ -11,10 +11,10 @@
 <link rel="preload" href="cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="quicksand.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="screen.js?v=4">
-<link rel="modulepreload" href="blog.js?v=1">
 <link rel="preload" href="https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="dash.css?v=7">
-<script>try { if (Date.now() - sessionStorage.leap < 1e4) document.documentElement.className = "arrive"; delete sessionStorage.leap; } catch {}</script>
+<link rel="stylesheet" href="dash.css?v=8">
+<script>if (/view=blog/.test(location.hash)) location.replace("../blog/");   // where the blog used to be
+try { if (Date.now() - sessionStorage.leap < 1e4) document.documentElement.className = "arrive"; delete sessionStorage.leap; } catch {}</script>
 </head>
 <body data-view="charts" data-built="28 Dec 2026">
 <header>
@@ -25,7 +25,6 @@
     <a href="#view=inflows" data-view="inflows">Inflows</a>
     <a href="#view=uptime" data-view="uptime">Uptime</a>
     <a href="#view=stake" data-view="stake">Stake</a>
-    <a href="#view=blog" data-view="blog">Blog</a>
   </nav>
 </header>
 <canvas id="screen" aria-hidden="true"></canvas>
@@ -81,15 +80,6 @@
       <p id="result" role="status"></p>
     </form>
   </section>
-  <section class="panel" id="blog" aria-label="Blog" hidden>
-    <div class="blog-head">
-      <h2 class="big">Blog</h2>
-      <p>From the <a href="https://cosmos.network/blog" target="_blank" rel="noopener noreferrer">Cosmos blog</a> <span id="blog-date"></span></p>
-      <div class="filters" id="topics" role="group" aria-label="Kind of post"></div>
-    </div>
-    <ol id="posts"></ol>
-    <p id="blog-note" role="status" hidden></p>
-  </section>
   <noscript>
     <section class="plain">
       <h2>Numbers from 28 Dec 2026</h2>
@@ -119,6 +109,6 @@
 </div>
 <p class="sr" id="say" aria-live="polite"></p>
 <script src="wallet.js?v=4" defer></script>
-<script src="dash.js?v=7" type="module"></script>
+<script src="dash.js?v=8" type="module"></script>
 </body>
 </html>

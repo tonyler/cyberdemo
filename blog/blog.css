@@ -1,0 +1,40 @@
+/* The blog wears the film's clothes: fonts, header, captions and bottom line come from ../film.css. */
+.links a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
+.blog h1 { font-size: 1rem; font-weight: 600; padding: 0 var(--pad); }
+.blog li a { text-decoration: none; }
+.blog time { font-size: clamp(.95rem, .9rem + .25vw, 1.15rem); }
+html:not(.film) #posts { padding: 0 var(--pad); }
+html:not(.film) #posts h2 { font-size: clamp(1.6rem, 4vw, 3rem); margin: .2em 0; }
+html:not(.film) #posts li { padding: 1.6em 0; border-top: 1px solid rgb(255 255 255 / .3); }
+
+.film .blog { cursor: default; }
+.film .blog h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.film .blog main::after { opacity: 1; height: 50vh; }
+#posts { list-style: none; padding: 0; }
+.film #posts li { position: fixed; z-index: 2; left: var(--side); right: var(--side); bottom: calc(var(--foot) + 46px); visibility: hidden; }
+.film #posts li[data-on] { visibility: visible; }
+.film #posts li a { display: block; width: fit-content; max-width: 100%; }
+.film #posts li a::before { content: ""; position: fixed; left: var(--l); top: var(--t); width: var(--w); height: var(--h); }   /* the picture opens the post too */
+.film #posts h2 { font-size: var(--size, 5vw); line-height: 1.04; margin-top: .22em; text-wrap: balance; }
+.film #posts p { margin-top: .5em; font-size: clamp(1rem, .9rem + .5vw, 1.45rem); line-height: 1.25; max-width: 44em; text-wrap: balance; }
+.film #posts .rise > span { transform: none; will-change: auto; }
+.film #posts [data-on=in] .rise > span { animation: come .55s .42s cubic-bezier(.2, .7, .2, 1) backwards; }
+.film #posts [data-on=in] h2.rise > span { animation-delay: .47s; }
+.film #posts [data-on=in] p.rise > span { animation-delay: .54s; }
+.film #posts [data-on=out] .rise > span { animation: gone .3s ease-in forwards; }
+.film #posts [data-back] { --from: -110%; --to: 110%; }
+@keyframes come { from { transform: translateY(var(--from, 110%)); } }
+@keyframes gone { to { transform: translateY(var(--to, -110%)); } }
+@media (hover: hover) { .film #posts li a:hover h2 { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .14em; } }
+
+.blog .reel { -webkit-appearance: none; appearance: none; height: 34px; margin: 0; min-width: 0; background: none; cursor: pointer; }
+.blog .reel::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(var(--fg) 0 0) 0 / calc(var(--full, 0) * 100%) 100% no-repeat, rgb(255 255 255 / .2); }
+.blog .reel::-moz-range-track { height: 3px; background: linear-gradient(var(--fg) 0 0) 0 / calc(var(--full, 0) * 100%) 100% no-repeat, rgb(255 255 255 / .2); }
+.blog .reel::-webkit-slider-thumb { -webkit-appearance: none; width: 5px; height: 19px; margin-top: -8px; background: var(--fg); }
+.blog .reel::-moz-range-thumb { width: 5px; height: 19px; border: 0; border-radius: 0; background: var(--fg); }
+.topics { field-sizing: content; -webkit-appearance: none; appearance: none; font: inherit; font-size: max(16px, 1em); color: var(--fg); background: none; border: 0; border-radius: 0; min-height: 34px; padding: 0 1.15em 0 0; text-align: right; text-align-last: right; cursor: pointer;
+  background: linear-gradient(45deg, transparent 50%, var(--fg) 50%) right .36em center / .36em .36em no-repeat, linear-gradient(-45deg, transparent 50%, var(--fg) 50%) right 0 center / .36em .36em no-repeat; }
+.topics option { background: #111; color: var(--fg); }
+@media (max-aspect-ratio: 1) { .film .blog main::after { height: 62vh; } }
+@media (max-height: 520px) { .film #posts li { bottom: calc(var(--foot) + 28px); } .film #posts p { display: none; } }
+@media (max-width: 380px) { .film #posts time { font-size: .8rem; } }
