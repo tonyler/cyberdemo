@@ -7,7 +7,7 @@
   --sat: env(safe-area-inset-top, 0px); --sar: env(safe-area-inset-right, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px);   /* a phone's notch and home bar */
   color-scheme: dark;
 }
-[data-net=cosmos] { --net: #9d6bff; } [data-net=osmosis] { --net: #ff9a2e; } [data-net=juno] { --net: #ff7b7c; }
+[data-net=cosmos] { --net: #9d6bff; } [data-net=osmosis] { --net: #e84df0; } [data-net=juno] { --net: #ff7b7c; }
 [data-net=nolus] { --net: #ff6d1a; } [data-net=dymension] { --net: #a9acb0; } [data-net=chihuahua] { --net: #ffd92e; }
 *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }

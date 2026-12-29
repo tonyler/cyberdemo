@@ -5,7 +5,7 @@
 :root { color-scheme: dark; --screen: #080808; --fg: #f4f4f2; --bg: 8 8 8; --pad: clamp(18px, 3.2vw, 52px); }
 /* The only colours on the site: one per network. film.js reads them for the chain links too. */
 [data-net=cosmos] { --net: #9d6bff; }
-[data-net=osmosis] { --net: #ff9a2e; }
+[data-net=osmosis] { --net: #e84df0; }
 [data-net=juno] { --net: #ff7b7c; }
 [data-net=nolus] { --net: #ff6d1a; }
 [data-net=dymension] { --net: #a9acb0; }

@@ -24,12 +24,18 @@ void main(){
 }`;
 const FS = `#version 300 es
 precision highp float; in vec3 wp; in float t, low; flat in float a_, b_; uniform vec3 from, to; uniform float mirror, dist; out vec4 col;
-vec3 paint(vec3 hue, float tone){ return tone < 1. ? hue*tone : mix(hue, vec3(1.), tone-1.); }
+// The tones are listed in stake/emblem.blood.
+vec3 paint(vec3 hue, float tone){
+  if (tone < 2.5) return tone < 1. ? hue*tone : mix(hue, vec3(1.), tone-1.);
+  if (tone < 6.5) { float x = tone < 4.5 ? tone-3. : tone-5.; return mix(vec3(.25,.15,1.), vec3(1.,.08,.82), x) * (tone < 4.5 ? 1. : .55); }
+  return tone < 7.5 ? vec3(.68,.56,.92) : tone < 8.5 ? vec3(.56,.2,.9) : tone < 9.5 ? vec3(.3,.3,.31) : vec3(1.,.5,.38);
+}
 void main(){
   vec3 n = normalize(cross(dFdx(wp), dFdy(wp))), e = normalize(vec3(0.,0.,dist)-wp); n *= sign(dot(n,e));
   float light = clamp(dot(n, normalize(vec3(-.45,.6,.8))),0.,1.), face = .13 + pow(light,1.5)*.8 + pow(1.-abs(dot(n,e)),3.)*.16;
   if (mirror > 0.) { if (low < 0.) discard; face *= .5*exp(-low*1.7); }
-  col = vec4(max(paint(mix(from,to,smoothstep(.3,.7,t)), mix(a_,b_,step(.5,t)))*face, vec3(.05)) + (mirror > 0. ? 0. : .035), 1.);
+  float tone = mix(a_,b_,step(.5,t)); if (tone > 2.5 && tone < 6.5) face = mix(face, mirror > 0. ? .2 : 1., .55);   // the liquid glows
+  col = vec4(max(paint(mix(from,to,smoothstep(.3,.7,t)), tone)*face, vec3(.05)) + (mirror > 0. ? 0. : .035), 1.);
 }`;
 const BGV = `#version 300 es
 void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(p*2.-1.,0.,1.); }`;

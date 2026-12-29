@@ -1,5 +1,5 @@
 // The stake page: an amount, a network, one button. What a stake earns and the emblems come from stake.wasm, written in Blood.
-import { createEmblem, BYTES, SHARDS } from './emblem.js?v=2';
+import { createEmblem, BYTES, SHARDS } from './emblem.js?v=3';
 
 const LIVE = 'https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json';
 const NETS = ['cosmos', 'osmosis', 'juno', 'nolus', 'dymension', 'chihuahua'];
@@ -13,10 +13,11 @@ const asked = () => { const id = new URLSearchParams(location.hash.slice(1) || l
 let chain = asked(), data = null, blood = null, emblem = null, timer = 0, reading = false;
 const one = () => data?.chains[chain], typed = () => Math.max(0, parseFloat($('amount').value.replace(/,/g, '')) || 0);
 const say = (...what) => $('result').replaceChildren(...what);
-document.body.dataset.net = $('net').value = chain;
+const mark = () => { document.body.dataset.net = chain; for (const i of $('nets').querySelectorAll('input')) i.checked = i.value === chain; };
+mark();
 
 async function start() {
-  const w = (await WebAssembly.instantiate(await (await fetch('stake.wasm?v=2')).arrayBuffer())).instance.exports;
+  const w = (await WebAssembly.instantiate(await (await fetch('stake.wasm?v=3')).arrayBuffer())).instance.exports;
   w.__wasm_call_ctors?.(); const out = w.blood_alloc(BYTES, 16) >>> 0; blood = w; draw();
   const make = i => { if (w.emblem(i, out, BYTES) !== SHARDS) throw new Error('emblem ' + i); return new Float32Array(w.memory.buffer.slice(out, out + BYTES)); };
   const probe = document.body.appendChild(el('i', { hidden: true }));
@@ -42,17 +43,17 @@ function fit() {
 }
 function draw() {
   const c = one(); if (!c) return fit();
-  for (const o of $('net').options) { const k = data.chains[o.value]; o.disabled = !k; if (k) o.textContent = `${k.token}, ${k.apr == null ? 'rate unknown' : k.apr.toFixed(1) + '%'}`; }
+  for (const i of $('nets').querySelectorAll('input')) i.disabled = !data.chains[i.value];
   $('token').textContent = c.token; const many = typed(), y = c.apr == null || !blood ? NaN : blood.yearly(many, c.apr);
   if (y === y) $('yearly').textContent = plain(y, y >= 1e4 ? 0 : y && y < 1 ? 4 : 2); else if (c.apr == null) $('yearly').textContent = '?';
   $('fine').replaceChildren(c.apr == null ? 'Yearly rate unavailable. ' : `${c.apr.toFixed(1)}% a year after commission. `, el('span', { textContent: `${c.unbonding} days to unstake.` }));
   button(c, many); fit();
 }
 function choose(id, push = true) {
-  if (id === chain) return; chain = id; document.body.dataset.net = $('net').value = id; say();
+  if (id === chain) return; chain = id; mark(); say();
   if (push) history.replaceState(null, '', id === NETS[0] ? location.pathname : '#chain=' + id); emblem?.show(NETS.indexOf(id)); draw();
 }
-$('net').addEventListener('change', e => choose(e.target.value));
+$('nets').addEventListener('change', e => choose(e.target.value));
 addEventListener('hashchange', () => choose(asked(), false));
 $('amount').addEventListener('input', () => { say(); draw(); emblem?.touch(); });
 $('amount').addEventListener('focus', e => e.target.select());

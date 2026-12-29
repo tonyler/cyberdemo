@@ -1,6 +1,6 @@
 // The pixel screen behind the numbers. The scene is drawn small, one dot per fat pixel, then shown
 // large with scan lines and a soft glow. dash.js says what to draw; this file only draws it.
-export const COLOURS = [[.616, .42, 1], [1, .604, .18], [1, .482, .486], [1, .427, .102], [.663, .675, .69], [1, .851, .18]];
+export const COLOURS = [[.616, .42, 1], [.91, .302, .941], [1, .482, .486], [1, .427, .102], [.663, .675, .69], [1, .851, .18]];
 const WHITE = [.957, .957, .949];
 const VERT = `#version 300 es
 void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(p*2.-1.,0.,1.); }`;
