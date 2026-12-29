@@ -27,7 +27,7 @@ fn fixed(x: f64, places: u64) -> str {
 }
 
 fn percent(rate: Option<f64>) -> str {
-    if rate is .Some(r) { "${fixed(r, 1)}%" } else { "unknown" }
+    if rate is .Some(r) { "${fixed(r, 2)}%" } else { "unknown" }
 }
 
 /// The network's logos under the emblem. The first one is chosen.
@@ -44,7 +44,6 @@ fn nets(s: Snapshot) -> str {
 fn page(template: str, s: Snapshot) -> str {
     let .Some(c) = s.chains.get_view("cosmos") else { return template.clone() }
     template
-        .replace("{{yearly}}", fixed(earn(100.0, c.apr ?? 0.0), 2))
         .replace("{{rate}}", percent(c.apr))
         .replace("{{unbonding}}", "${c.unbonding}")
         .replace("{{keplr}}", c.keplrUrl.replace("&", "&amp;"))
@@ -77,6 +76,6 @@ test "numbers are written the way people read them" {
     assert fixed(14.6685, 1) == "14.7"
     assert fixed(3.05, 2) == "3.05"
     assert fixed(5.0, 0) == "5"
-    assert percent(.Some(0.0)) == "0.0%"
+    assert percent(.Some(0.0)) == "0.00%"
     assert percent(.None) == "unknown"
 }

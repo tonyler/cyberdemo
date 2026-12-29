@@ -1,0 +1,267 @@
+// Three emblems made from the networks' official logos. Every outline below is copied from the logo's own drawing
+// (github.com/cosmos/chain-registry), so the shapes are exact; the layers only add depth.
+namespace stake
+
+/// How a logo's drawing lies on the stage: the point that is the middle, its scale, and how far the middle bulges out.
+@derive(Copy)
+struct Logo { x: f64, y: f64, k: f64, bulge: f64 }
+
+const VIOLET: u32 = 0x5e12a0
+const ORANGE: u32 = 0xf0a841
+const YELLOW: u32 = 0xfed62e
+const FUR: u32 = 0x373636
+const WHITE: u32 = 0xffffff
+const CREAM: u32 = 0xfffedf
+
+fn place(on: Logo, x: f64, y: f64, lift: f64) -> P {
+    let a = (x - on.x) * on.k
+    let b = (on.y - y) * on.k
+    p(a, b, lift + on.bulge * (0.6 - a * a - b * b))
+}
+
+fn oval(x: f64, y: f64, rx: f64, ry: f64) -> Vec<(f64, f64)> {
+    let out: Vec<(f64, f64)> = []
+    for i in 0..64 {
+        let a = i.to_f64() / 64.0 * TAU
+        out.push((x + cos(a) * rx, y + sin(a) * ry))
+    }
+    out
+}
+
+/// The next number of a drawing, from `at`, which moves behind it.
+fn number(d: str, mut at: u64) -> f64 {
+    while at < d.len() && (d.byte(at) == 32 || d.byte(at) == 44) { at += 1 }
+    let minus = at < d.len() && d.byte(at) == 45
+    if minus { at += 1 }
+    let x: f64 = 0.0
+    let part: f64 = 0.0
+    while at < d.len() {
+        let c = d.byte(at)
+        if c == 46 && part == 0.0 { part = 1.0 }
+        else if c >= 48 && c <= 57 {
+            x = x * 10.0 + (c - 48).to_f64()
+            part *= 10.0
+        } else { break }
+        at += 1
+    }
+    if part > 0.0 { x /= part }
+    if minus { 0.0 - x } else { x }
+}
+
+fn bend(t: f64, a: f64, b: f64, c: f64, d: f64) -> f64 {
+    let u = 1.0 - t
+    a * u * u * u + b * u * u * t * 3.0 + c * u * t * t * 3.0 + d * t * t * t
+}
+
+/// Follows one closed outline of a drawing, written the way SVG files write it, with M, C, S, H and L; small letters are relative.
+fn trace(d: str) -> Vec<(f64, f64)> {
+    let out: Vec<(f64, f64)> = []
+    let at: u64 = 0
+    let x = 0.0
+    let y = 0.0
+    // The last bend, which S mirrors.
+    let bx = 0.0
+    let by = 0.0
+    let verb: u8 = 0
+    while at < d.len() {
+        let c = d.byte(at)
+        if c == 90 || c == 122 { break }
+        if c >= 65 {
+            verb = c
+            at += 1
+        }
+        let small = verb >= 97
+        let ox = if small { x } else { 0.0 }
+        let oy = if small { y } else { 0.0 }
+        let kind = if small { verb - 32 } else { verb }
+        if kind == 67 || kind == 83 {
+            let ax = x * 2.0 - bx
+            let ay = y * 2.0 - by
+            if kind == 67 {
+                ax = ox + number(d, mut at)
+                ay = oy + number(d, mut at)
+            }
+            bx = ox + number(d, mut at)
+            by = oy + number(d, mut at)
+            let ex = ox + number(d, mut at)
+            let ey = oy + number(d, mut at)
+            for i in 1..=10 {
+                let t = i.to_f64() / 10.0
+                out.push((bend(t, x, ax, bx, ex), bend(t, y, ay, by, ey)))
+            }
+            x = ex
+            y = ey
+        } else {
+            x = ox + number(d, mut at)
+            if kind != 72 { y = oy + number(d, mut at) }
+            bx = x
+            by = y
+            out.push((x, y))
+        }
+    }
+    out
+}
+
+fn side(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> f64 { (b.0 - a.0) * (c.1 - a.1) - (b.1 - a.1) * (c.0 - a.0) }
+
+/// Cuts a flat outline into triangles, by taking off one corner at a time.
+fn corners(outline: Vec<(f64, f64)>) -> Vec<((f64, f64), (f64, f64), (f64, f64))> {
+    let left: Vec<(f64, f64)> = []
+    for q in outline {
+        // Points on top of each other would leave corners with no size.
+        let twin = false
+        for o in left { if std.f64.abs(o.0 - q.0) + std.f64.abs(o.1 - q.1) < 0.01 { twin = true } }
+        if !twin { left.push(q) }
+    }
+    let area = 0.0
+    for i in 0..left.len() { area += side((0.0, 0.0), left[i], left[(i + 1) % left.len()]) }
+    let way = if area > 0.0 { 1.0 } else { 0.0 - 1.0 }
+    let out: Vec<((f64, f64), (f64, f64), (f64, f64))> = []
+    while left.len() > 2 {
+        let n = left.len()
+        let best: u64 = n
+        let score = 0.0
+        for i in 0..n {
+            let a = left[(i + n - 1) % n]
+            let b = left[i]
+            let c = left[(i + 1) % n]
+            let big = side(a, b, c) * way
+            if big <= 0.0 { continue }
+            let free = true
+            for q in left {
+                if q == a || q == b || q == c { continue }
+                if side(a, b, q) * way >= 0.0 && side(b, c, q) * way >= 0.0 && side(c, a, q) * way >= 0.0 { free = false }
+            }
+            // The corner with the shortest cut first, so the triangles stay compact.
+            let good = 1.0 / ((a.0 - c.0) * (a.0 - c.0) + (a.1 - c.1) * (a.1 - c.1) + 0.0001)
+            if free && good > score {
+                score = good
+                best = i
+            }
+        }
+        if best == n { break }
+        out.push((left[(best + n - 1) % n], left[best], left[(best + 1) % n]))
+        let rest: Vec<(f64, f64)> = []
+        for i in 0..n { if i != best { rest.push(left[i]) } }
+        left = rest
+    }
+    out
+}
+
+/// A colour between two, as a tone.
+fn blend(from: u32, to: u32, t: f64) -> f64 {
+    let sum: f64 = 0.0
+    for shift in [16u32, 8, 0] {
+        let a = (from >> shift & 255).to_f64()
+        let b = (to >> shift & 255).to_f64()
+        let value: f64 = a + (b - a) * t + 0.5
+        sum = sum * 256.0 + std.f64.floor(value)
+    }
+    0.0 - sum
+}
+
+/// One shape of a logo, `lift` above the logo's back, with an edge `deep` thick. Its colour runs from left to right.
+fn layer(mut out: Vec<Shard>, on: Logo, outline: Vec<(f64, f64)>, lift: f64, deep: f64, from: u32, to: u32) {
+    let low = 100000.0
+    let high = 0.0 - 100000.0
+    for q in outline {
+        low = std.num.min(low, q.0)
+        high = std.num.max(high, q.0)
+    }
+    let todo: Vec<Shard> = []
+    for (a, b, c) in corners(outline) { todo.push(Shard { a: p(a.0, a.1, 0.0), b: p(b.0, b.1, 0.0), c: p(c.0, c.1, 0.0), tone: 0.0 }) }
+    let at: u64 = 0
+    while at < todo.len() {
+        // Small enough to follow the bulge, and the colour.
+        if longest(todo[at]) * on.k > 0.2 {
+            let (one, two) = halves(todo[at])
+            todo[at] = one
+            todo.push(two)
+            continue
+        }
+        let s = todo[at]
+        let tone = blend(from, to, ((s.a.x + s.b.x + s.c.x) / 3.0 - low) / (high - low))
+        out.push(Shard { a: place(on, s.a.x, s.a.y, lift), b: place(on, s.b.x, s.b.y, lift), c: place(on, s.c.x, s.c.y, lift), tone })
+        at += 1
+    }
+    if deep == 0.0 { return }
+    let n = outline.len()
+    let grid: Vec<P> = []
+    for down in [0.0f64, deep] { for q in outline { grid.push(place(on, q.0, q.1, lift - down)) } }
+    skin(mut out, grid, n, false, blend(from, to, 0.0))
+}
+
+/// Cosmos: three orbits around a core on a dark coin, each with its electron. The logo's colours are drawn a little
+/// further apart, because the page's screen has only five shades.
+pub fn cosmos(mut out: Vec<Shard>) {
+    let coin = Logo { x: 400.0, y: 400.0, k: 1.12 / 399.0, bulge: 0.12 }
+    layer(mut out, coin, oval(400.0, 400.0, 399.0, 399.0), 0.0, 0.2, 0x343958, 0x343958)
+    layer(mut out, coin, oval(399.2, 400.0, 230.3, 230.3), 0.03, 0.0, 0x14172e, 0x14172e)
+    for d in ["M401.2 58.3C394.3 58.3 386.1 65.8 377.8 81.6C369 98.4 360.8 123.3 353.8 154.5C339.5 219 331.3 306.6 331.3 400C331.3 493.4 339.5 580.9 353.8 645.4C360.8 676.7 369 701.5 377.8 718.4C386.1 734.1 394.3 741.7 401.2 741.7C408 741.7 416.2 734.1 424.5 718.4C433.4 701.5 441.6 676.7 448.5 645.4C462.9 580.9 471.1 493.4 471.1 400C471.1 306.6 462.9 219 448.5 154.5C441.6 123.3 433.4 98.4 424.5 81.6C416.2 65.8 408 58.3 401.2 58.3Z",
+        "M697.3 229.1C693.9 223.2 683.2 219.9 665.4 220.6C646.4 221.4 620.8 226.7 590.2 236.3C527.1 256.2 447.2 292.8 366.2 339.5C285.3 386.2 213.5 437.1 164.8 481.8C141.2 503.4 123.7 522.9 113.6 539C104.1 554.1 101.6 564.9 105 570.9C108.5 576.8 119.1 580.1 136.9 579.4C155.9 578.7 181.6 573.3 212.1 563.7C275.2 543.9 355.2 507.2 436.1 460.5C517.1 413.8 588.8 362.9 637.5 318.2C661.1 296.6 678.6 277.1 688.8 261C698.3 245.9 700.7 235.1 697.3 229.1",
+        "M697.3 570.9L697.3 570.9C700.7 564.9 698.3 554.1 688.8 539C678.6 522.9 661.1 503.4 637.5 481.8C588.8 437.1 517.1 386.2 436.1 339.5C355.2 292.8 275.2 256.2 212.1 236.3C181.6 226.7 155.9 221.4 136.9 220.6C119.1 219.9 108.5 223.2 105 229.1C101.6 235.1 104.1 245.9 113.6 261C123.7 277.1 141.2 296.6 164.8 318.2C213.5 362.9 285.3 413.8 366.2 460.5C447.2 507.2 527.1 543.9 590.2 563.7C620.8 573.3 646.4 578.7 665.4 579.4C683.2 580.1 693.9 576.8 697.3 570.9Z"] {
+        let path: Vec<P> = []
+        for q in trace(d) { path.push(place(coin, q.0, q.1, 0.07)) }
+        pipe(mut out, path, p(0.0, 0.0, 1.0), 0.024, 4, blend(0x8a8eae, 0x8a8eae, 0.0))
+    }
+    let balls: Vec<(f64, f64, f64)> = [(177.8, 326.7, 24.6), (568.5, 242.5, 24.6), (351.6, 628.5, 24.6), (399.8, 399.8, 41.6)]
+    for (x, y, r) in balls { ball(mut out, place(coin, x, y, 0.09), p(r * coin.k, r * coin.k, r * coin.k), 16, 8, blend(0xc8cadb, 0xc8cadb, 0.0)) }
+}
+
+/// Osmosis: the flask, half full.
+pub fn osmosis(mut out: Vec<Shard>) {
+    let glass = Logo { x: 100.0, y: 100.0, k: 1.0 / 87.0, bulge: 0.3 }
+    // The neck, behind the ball.
+    layer(mut out, glass, trace("M191.1 35.4C189.1 27.5 182.6 19.7 170.8 10.9C161.3 4 151.3 0 143.3 0C141.7 0 140.2 0.1 138.8 0.4C135.1 1.2 131.9 3.8 129.9 7.8C127.4 12.6 126.9 18.9 128.5 22.8C129 24 129.8 25.4 130.6 26.8C122.9 31.5 118.6 32.8 118 33C138.1 39.8 154.8 54 165.2 72.5L165.4 70.7C165.8 65.8 167.3 60.2 169.3 54.4C171.4 55 173.4 55.3 175.4 55.3C180.8 55.3 185.5 53.1 188.4 49.1C191.3 45.1 192.4 39.8 191.1 35.4Z"), 0.0, 0.2, VIOLET, VIOLET)
+    layer(mut out, glass, trace("M170.2 50.1C183.4 53.8 188.8 43.5 187.1 36.5C185.2 29.6 179.1 22.5 168.3 14.5C157.5 6.5 146.6 3.3 139.7 4.7C132.7 6.2 130.6 17 132.4 21.2C133.1 22.8 134.7 25.1 136.9 27.8C134.1 29.7 131.5 31.2 129.3 32.5C142.7 38.6 154.3 48.1 163.1 59.9C164.1 55.9 165.5 52.4 166.9 49.3C167.9 49.4 169 49.7 170.2 50.1Z"), 0.03, 0.0, 0xa98fd2, 0xb89ad8)
+    layer(mut out, glass, trace("M148.7 19.4C151.6 20.6 155.4 22.6 160 25.7C165.5 29.4 170.3 33.6 173.4 36.8C168.3 43.6 165 53 162.9 59.5C163.9 60.9 165.1 62.4 166.1 63.9C167.1 60.2 168.9 54.7 171.2 49.3C171.8 49.4 172.5 49.4 173.2 49.4C175 49.4 177 49.1 178.6 47.8C179.8 46.9 181.1 45.3 181 42.3C181 39.5 178.8 36 174.3 31.7C171.1 28.6 166.7 25.2 162.3 22C149.8 13.6 141.1 11.2 137.2 15.2C134.6 17.9 134.9 21.2 135.7 23.5C131.1 26.6 127.2 28.9 124.5 30.3C126.3 30.9 127.9 31.7 129.6 32.4C134.3 29.9 141 25.6 148.7 19.4Z"), 0.06, 0.0, VIOLET, VIOLET)
+    layer(mut out, glass, trace("M176.2 40.5C176.6 41.3 176.7 42 176.7 42.5C176.7 43.8 176.3 44.2 176 44.5C175.4 45 174.3 45.3 173.2 45.3C174.1 43.5 175.1 42 176.2 40.5Z"), 0.08, 0.0, 0xb89ad8, 0xb89ad8)
+    layer(mut out, glass, trace("M140.2 18.5C140.7 18.1 141.8 17.8 143.7 18.1C142.3 19.2 140.8 20.3 139.4 21.3C139.2 20.3 139.4 19.2 140.2 18.5Z"), 0.08, 0.0, 0xb89ad8, 0xb89ad8)
+    layer(mut out, glass, trace("M160.9 51.2C160.7 51.2 160.6 51.2 160.6 51.2C159.7 51.1 159.1 50.2 159.3 49.1C160.6 42.3 166.1 35.8 166.4 35.5C167 34.8 168.2 34.8 168.7 35.4C169.5 36 169.5 37.2 168.9 37.7C168.7 37.9 163.6 44 162.5 49.9C162.3 50.8 161.6 51.2 160.9 51.2Z"), 0.08, 0.0, 0xe6dcf4, 0xe6dcf4)
+    // The ball: its outline, its rim, the glass and the shade on its left.
+    layer(mut out, glass, oval(94.4, 112.4, 86.1, 87.6), 0.1, 0.3, VIOLET, VIOLET)
+    layer(mut out, glass, oval(94.4, 112.4, 81.3, 82.7), 0.12, 0.0, 0x8f7894, 0xe4dce8)
+    layer(mut out, glass, oval(94.4, 111.7, 77.3, 78.5), 0.14, 0.0, 0xa285cc, 0xb3a6b8)
+    layer(mut out, glass, trace("M93.9 185.1C49.5 177.8 19.4 135.4 26.7 90.2C29.9 70.3 39.8 53.3 53.7 41C33.4 53 18.2 73.8 14.2 99.3C7 144.4 37.1 186.8 81.3 194.1C106.1 198.2 129.9 190.4 147.5 175C132 184.2 113 188.2 93.9 185.1Z"), 0.16, 0.0, 0x947898, 0x947898)
+    // The liquid, darker at its left edge and lighter at its right, and its surface.
+    layer(mut out, glass, trace("M171.6 111.7C171.6 155 137 190.2 94.4 190.2C51.8 190.2 17.1 155 17.1 111.7H171.6Z"), 0.18, 0.0, 0x0002e9, 0xff00c7)
+    layer(mut out, glass, trace("M28 111.7H17.1C17.1 155 51.7 190.2 94.3 190.2C96.2 190.2 97.9 190.2 99.7 190.1C59.7 187.1 28 153.1 28 111.7Z"), 0.2, 0.0, 0x0002bf, 0x8200cf)
+    layer(mut out, glass, trace("M165.5 111.7C165.5 154 132.7 188.6 91.4 190.2C92.4 190.2 93.4 190.2 94.4 190.2C137 190.2 171.6 155 171.6 111.7H165.5Z"), 0.2, 0.0, 0x7a01d8, 0xff66dd)
+    layer(mut out, glass, trace("M171.5 112.4C171.5 103.4 156.1 98.2 135.6 96.4C120.7 95.3 105.8 96.7 88.6 102.1C73.8 106.5 60.4 105.8 50.6 104.6C29 102.1 17.1 101.8 17.1 112.4C17.1 127.8 47.9 147 94.1 140.4C117.5 137 129.6 130 143.4 125.3C158.4 120.3 171.5 120.4 171.5 112.4Z"), 0.22, 0.0, 0x000292, 0xbe00c7)
+    let spots: Vec<(f64, f64, f64, u32)> = [(119.7, 61.8, 13.2, 0xffffff), (141.1, 79.4, 5.6, 0xffffff),
+        (71.7, 165.8, 6.7, 0x8f55ea), (89.1, 170.0, 4.1, 0xa054e2), (99.8, 178.6, 3.1, 0xa854e0), (110.3, 167.9, 4.1, 0xbc54dc),
+        (118.6, 176.3, 3.1, 0xc054dc), (131.5, 149.1, 6.7, 0xd455d8), (74.1, 162.3, 1.8, 0xe0d0ff), (133.8, 145.6, 1.8, 0xffd0f8)]
+    for (x, y, r, hue) in spots { layer(mut out, glass, oval(x, y, r, r), if r < 2.0 { 0.26 } else { 0.24 }, 0.0, hue, hue) }
+}
+
+/// Chihuahua: the black dog with the big eyes, in front of its yellow disc.
+pub fn chihuahua(mut out: Vec<Shard>) {
+    let dog = Logo { x: 401.0, y: 402.0, k: 1.12 / 297.0, bulge: 0.22 }
+    // The disc and its shade, then the ears.
+    layer(mut out, dog, trace("M680.5,410.5c0,161.5-142.7,267.7-251.1,283.8c-10.7,1.6-18.6,1.9-21.8,2C289.4,700,108.8,594.1,108.8,410.5c-0.1-154.4,127.6-285.8,285.8-285.8C552.5,124.7,680.5,252.7,680.5,410.5z"), 0.0, 0.2, ORANGE, ORANGE)
+    layer(mut out, dog, trace("M687,393.4c0,161.5-142.7,267.7-251.1,283.8c-10.7,1.6-18.6,1.9-21.8,2C296,682.9,115.5,577,115.4,393.4C115.3,239,242.9,107.5,401.2,107.5C559,107.5,687,235.5,687,393.4z"), 0.02, 0.0, YELLOW, YELLOW)
+    layer(mut out, dog, trace("M606.4,386.5c2.2,90.5-63.7,169.5-142.6,191.4C344.1,611.1,200.9,511,201.9,386.5c0.9-98,91-192,202.2-192C511.4,194.6,603.9,282.1,606.4,386.5z"), 0.04, 0.0, ORANGE, ORANGE)
+    layer(mut out, dog, trace("M469.2,246.8c2.5,6.8,9.8,9.4,15.2,13.5c40.5,31.4,70.8,69.3,91.4,113.8c5.2,11.3,7.6,23.5,14,34.4c0.1-0.1,0.3-0.2,0.4-0.2c0.2-0.1,0.2-0.2,0.2-0.3c0.6-0.8,44.4-40.8,69-94.4c5.1-11.1,15.4-34,19-65.4c5.1-44.3-8.4-58.7-7.2-91c0.1-1.7,0.3-6-2.4-9.7c-6.1-8.6-22.6-7-35.8-4.8c-39.6,6.7-78,13.2-117.1,46.4C503.4,199.8,484.9,218.3,469.2,246.8z"), 0.1, 0.1, FUR, FUR)
+    layer(mut out, dog, trace("M317.9,252.7c-2.5,6.8-9.8,9.4-15.2,13.5c-40.5,31.4-70.8,69.3-91.4,113.8c-5.2,11.3-7.6,23.5-14,34.4c-0.1-0.1-0.3-0.2-0.4-0.2c-0.2-0.1-0.2-0.2-0.2-0.3c-0.6-0.8-44.4-40.8-69-94.4c-5.1-11.1-15.4-34-19-65.4c-5.1-44.3,8.4-58.7,7.2-91c-0.1-1.7-0.3-6,2.4-9.7c6.1-8.6,22.6-7,35.8-4.8c39.6,6.7,78,13.2,117.1,46.4C283.7,205.8,302.3,224.2,317.9,252.7z"), 0.1, 0.1, FUR, FUR)
+    layer(mut out, dog, trace("M309,265.6c-2,5.8-7.7,8-11.9,11.5c-31.9,26.7-55.8,59-72,96.9c-4.1,9.6-6,20-11,29.3c-0.2-0.1-0.5-0.3-0.5-0.4c-2.1-16.2-11.5-28.5-21-41.4c-19.5-26.5-28.2-57.6-34.5-89.2c-5.5-27.4-7.4-55.1-8.1-83c-0.2-8.9,2.2-10.7,11-8.9C220.1,192.6,269.5,220.9,309,265.6z"), 0.12, 0.0, YELLOW, YELLOW)
+    layer(mut out, dog, trace("M492.5,261.7c1.9,5.8,7.7,8,11.9,11.6c31.7,26.9,55.4,59.3,71.4,97.3c4.1,9.7,5.9,20,10.8,29.3c0.2-0.1,0.5-0.3,0.5-0.4c2.2-16.2,11.6-28.4,21.2-41.3c19.6-26.4,28.5-57.4,35-89c5.7-27.3,7.8-55.1,8.6-82.9c0.3-8.9-2.1-10.8-11-9C581.8,189.2,532.3,217.2,492.5,261.7z"), 0.12, 0.0, YELLOW, YELLOW)
+    layer(mut out, dog, trace("M485.3,276.1c1.8,5.1,7.2,7,11.1,10.1c29.6,23.4,51.8,51.5,66.9,84.6c3.8,8.4,5.6,17.5,10.2,25.6c0.2-0.1,0.5-0.2,0.5-0.4c2-14.1,10.7-24.9,19.5-36.2c18.1-23.2,26.2-50.3,32.1-77.9c5.1-23.9,6.9-48.2,7.6-72.5c0.2-7.8-2-9.4-10.2-7.8C567.8,212.3,522,237.1,485.3,276.1z"), 0.14, 0.0, WHITE, WHITE)
+    layer(mut out, dog, trace("M318.9,282.5c-1.8,5.1-7.2,7-11.1,10.1c-29.6,23.4-51.8,51.5-66.9,84.6c-3.8,8.4-5.6,17.5-10.2,25.6c-0.2-0.1-0.5-0.2-0.5-0.4c-2-14.1-10.7-24.9-19.5-36.2c-18.1-23.2-26.2-50.3-32.1-77.9c-5.1-23.9-6.9-48.2-7.6-72.5c-0.2-7.8,2-9.4,10.2-7.8C236.4,218.6,282.3,243.4,318.9,282.5z"), 0.14, 0.0, WHITE, WHITE)
+    // The head, with the eyes, the tongue, the snout and the nose.
+    layer(mut out, dog, oval(399.1, 401.8, 202.2, 192.0), 0.18, 0.12, FUR, FUR)
+    let eyes: Vec<(f64, f64, f64, f64, u32)> = [(288.6, 437.4, 71.7, 0.2, YELLOW), (542.7, 433.7, 71.7, 0.2, YELLOW),
+        (290.3, 432.3, 56.8, 0.23, FUR), (544.4, 428.6, 56.8, 0.23, FUR), (305.3, 405.7, 17.0, 0.26, CREAM), (559.5, 402.0, 17.0, 0.26, CREAM),
+        (263.7, 475.6, 9.9, 0.26, CREAM), (509.7, 471.9, 9.9, 0.26, CREAM)]
+    for (x, y, r, lift, hue) in eyes { layer(mut out, dog, oval(x, y, r, r), lift, 0.0, hue, hue) }
+    layer(mut out, dog, trace("M389.7,606.6c3.7,6.2,15.5,25.9,36.9,25.9c15.3,0,29.8-10.3,36.8-25.8c1.5-5.2,6.1-22.6-2.9-36c-16.5-24.5-67.6-20.1-77.9,0.6C376.1,584.2,386.6,601.5,389.7,606.6z"), 0.2, 0.1, 0xfa7f5b, 0xfa7f5b)
+    layer(mut out, dog, trace("M506.2,535.1c3.2,19.8-4.6,40.2-18.1,53.5c-10.9,10.8-22.9,14.3-33.3,17.2c-9.2,2.6-55.9,15.6-92-12.9c-5.4-4.2-28.1-22.2-29.2-49.7c-0.6-14.8,5.4-26.3,9.1-33.4c13-24.4,27.7-24.5,39.8-40.2c28.9-37.6-0.8-108,18.1-133.9c1.7-2.4,6.6-9,13.3-9.1c6.5-0.1,11.5,6.1,13.3,8.3c20.4,25.3-2.1,98.5,30.7,135.1c10,11.2,22.8,16.3,36.6,38.3C499.9,516.7,504.4,524.2,506.2,535.1z"), 0.27, 0.08, WHITE, WHITE)
+    layer(mut out, dog, trace("M421.5,552.2c-9.3-2.1-16.9-7.2-17.4-7.6c-6.7-4.5-14.8-10-14.2-16.8c0.3-3.3,2.5-5.8,3-6.3c2.5-2.6,5.9-3.5,11.7-4.9c0.8-0.2,1.9-0.5,3.4-0.7c14.7-2.7,30.8-0.8,30.8-0.8c3.2,0.4,6.6,0.9,10.2,1.7c2.8,0.6,5.5,1.3,7.9,2c2.9,0.7,5.2,2.7,6,5.4c0.9,3.1-0.6,5.7-0.8,6.2c-3.7,6.7-8,11.2-11,13.8c-3.6,3.2-7.8,6.9-14.1,8.3c-3.9,0.9-7.8,0.7-8.7,0.7C427.3,553.1,424.8,552.9,421.5,552.2z"), 0.3, 0.02, FUR, FUR)
+}
+
+test "an outline is followed, and cut up without losing any of it" {
+    let box = trace("M10,10C10 10 20 10 20 10c0,0,0,10,0,10s-10-0-10,0z")
+    let sum: f64 = 0.0
+    for (a, b, c) in corners(box) { sum += std.f64.abs(side(a, b, c)) / 2.0 }
+    assert std.f64.abs(sum - 100.0) < 0.001
+    assert blend(0x000000, 0xff0000, 1.0) == 0.0 - 16711680.0
+}

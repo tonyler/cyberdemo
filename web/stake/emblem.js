@@ -1,6 +1,6 @@
 // The picture on the stake page: the chosen network's emblem, standing on the film's floor. Choosing another network makes the
 // same shards fly together as the next emblem. stake.wasm (Blood) builds the emblems; this file only shows them.
-const SHARDS = 2400, CORNERS = SHARDS * 3, STEP = 28, BYTES = CORNERS * STEP, FOV = Math.tan(17 * Math.PI / 180);
+const SHARDS = 6000, CORNERS = SHARDS * 3, STEP = 28, BYTES = CORNERS * STEP, FOV = Math.tan(17 * Math.PI / 180);
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 const VS = `#version 300 es
@@ -16,9 +16,10 @@ void main(){
   vec3 k = normalize(rnd.xyz + vec3(.01,.02,.03)), c = turn*mix(mA,mB,t), o = turn*mix(pA-mA, pB-mB, t);
   c += fly*(rnd.xyz*vec3(.75,.6,.7) + vec3(0.,.12,.35)); c.xy = mix(c.xy, spin(vec3(c.xy,0.), vec3(0.,0.,1.), .8).xy, fly*.6);
   float s = scat*(.4+rnd.w); c += (rnd.xyz*vec3(3.,2.,2.) + vec3(0.,.2,.6))*s; o = spin(o, k, fly*(3.+5.*rnd.w) + s*7.);
-  vec4 q = seen(c); vec2 d = (q.xy/q.w - mouse)*vec2(aspect,1.); float push = exp(-dot(d,d)*26.)*hover;
+  float free = step(0., mix(toneA,toneB,step(.5,t)));   // 0 for a logo: its thin layers bend as one, or they would mix
+  vec4 q = seen(c + o*(1.-free)); vec2 d = (q.xy/q.w - mouse)*vec2(aspect,1.); float push = exp(-dot(d,d)*26.)*hover;
   d = (q.xy/q.w - burst.xy)*vec2(aspect,1.); float r = length(d) - burst.z*1.5; push += burst.z < 1.6 ? exp(-r*r*40.)*pow(1.-burst.z/1.6,2.)*burst.w : 0.;
-  c += push*(rnd.xyz*.22 + vec3(0.,0.,.3)); o = spin(o, k, push*(.8+1.8*rnd.w));
+  c += push*(rnd.xyz*.22*free + vec3(0.,0.,.14+.16*free)); o = spin(o, k, push*(.8+1.8*rnd.w)*free);
   vec3 p = c + o; low = p.y - ground; if (mirror > 0.) p.y = 2.*ground - p.y;
   wp = p; a_ = toneA; b_ = toneB; gl_Position = seen(p);
 }`;
@@ -26,15 +27,14 @@ const FS = `#version 300 es
 precision highp float; in vec3 wp; in float t, low; flat in float a_, b_; uniform vec3 from, to; uniform float mirror, dist; out vec4 col;
 // The tones are listed in stake/emblem.blood.
 vec3 paint(vec3 hue, float tone){
-  if (tone < 2.5) return tone < 1. ? hue*tone : mix(hue, vec3(1.), tone-1.);
-  if (tone < 6.5) { float x = tone < 4.5 ? tone-3. : tone-5.; return mix(vec3(.25,.15,1.), vec3(1.,.08,.82), x) * (tone < 4.5 ? 1. : .55); }
-  return tone < 7.5 ? vec3(.68,.56,.92) : tone < 8.5 ? vec3(.56,.2,.9) : tone < 9.5 ? vec3(.3,.3,.31) : vec3(1.,.5,.38);
+  if (tone < 0.) return floor(mod(vec3(-tone)/vec3(65536.,256.,1.), 256.))/255.;
+  return tone < 1. ? hue*tone : mix(hue, vec3(1.), tone-1.);
 }
 void main(){
   vec3 n = normalize(cross(dFdx(wp), dFdy(wp))), e = normalize(vec3(0.,0.,dist)-wp); n *= sign(dot(n,e));
   float light = clamp(dot(n, normalize(vec3(-.45,.6,.8))),0.,1.), face = .13 + pow(light,1.5)*.8 + pow(1.-abs(dot(n,e)),3.)*.16;
   if (mirror > 0.) { if (low < 0.) discard; face *= .5*exp(-low*1.7); }
-  float tone = mix(a_,b_,step(.5,t)); if (tone > 2.5 && tone < 6.5) face = mix(face, mirror > 0. ? .2 : 1., .55);   // the liquid glows
+  float tone = mix(a_,b_,step(.5,t)); if (tone < 0.) face = mix(face, mirror > 0. ? .2 : 1., .6);   // a logo's own colours stay close to the logo
   col = vec4(max(paint(mix(from,to,smoothstep(.3,.7,t)), tone)*face, vec3(.05)) + (mirror > 0. ? 0. : .035), 1.);
 }`;
 const BGV = `#version 300 es

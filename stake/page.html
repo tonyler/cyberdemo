@@ -12,11 +12,11 @@
 <link rel="icon" href="../favicon.png">
 <link rel="preload" href="../dashboard/cybernetics-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../dashboard/quicksand.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="stake.wasm?v=3" as="fetch" crossorigin>
+<link rel="preload" href="stake.wasm?v=4" as="fetch" crossorigin>
 <link rel="stylesheet" href="../film.css?v=23">
-<link rel="stylesheet" href="stake.css?v=3">
+<link rel="stylesheet" href="stake.css?v=4">
 <script src="wallet.js?v=5" defer></script>
-<script src="stake.js?v=3" type="module"></script>
+<script src="stake.js?v=4" type="module"></script>
 </head>
 <body data-net="cosmos">
 <canvas id="screen" aria-hidden="true"></canvas>
@@ -33,9 +33,9 @@
   <form id="form">
     <h1 class="unseen">Stake with The Cybernetics</h1>
     <p class="stake"><span class="amount"><span id="copy" aria-hidden="true">100</span><input id="amount" aria-label="Amount to stake" inputmode="decimal" autocomplete="off" value="100"></span> <span id="token">ATOM</span></p>
-    <p class="earns">earns <b id="yearly">{{yearly}}</b> a year</p>
+    <p class="earns">earns <b id="yearly">{{rate}}</b> a year</p>
     <a class="go" id="go" href="#" role="button" aria-disabled="true">Connect wallet</a>
-    <p class="fine" id="fine">{{rate}} a year after commission. <span>{{unbonding}} days to unstake.</span></p>
+    <p class="fine" id="fine">{{unbonding}} days to unstake.</p>
     <p class="fine" id="result" role="status"></p>
     <noscript><p class="fine">Staking here needs JavaScript. You can also <a href="{{keplr}}">stake ATOM on Keplr</a>.</p></noscript>
   </form>
