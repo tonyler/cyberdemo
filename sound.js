@@ -65,7 +65,7 @@ export function synth(ctx) {
   return {
     STEP, out,
     start(t) { begin = t; },
-    // One sixteenth note. level: how far into the film we are, 0 to 5.
+    // One sixteenth note. level: how far into the film we are, 0 to 4.
     step(n, t, level) {
       const [root, notes] = CHORDS[(n >> 4) % 4], k = n % 16;
       if (k === 0) {

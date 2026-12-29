@@ -2,8 +2,9 @@
 // plays it: one scroll, swipe or key press runs the film to the next scene and stops there.
 const HEAD = 0, WORDS = 1, CHAIN = 2, BLOCKS = 3;
 // Each scene: the moment ("beat") the film rests on, and the seconds it takes to arrive from the scene before.
-const SCENES = [['open', 0, 0], ['build', 2.7, 2], ['investors', 5.55, 2.3], ['networks', 12, 4],
-  ['blocks', 13.9, 2.1], ['end', 15.9, 2.4]];
+// The film is a loop: LOOP beats after the opening it is the opening again, with the same picture.
+const SCENES = [['open', 0, 2.4], ['build', 2.7, 2], ['investors', 5.55, 2.3], ['networks', 12, 4],
+  ['blocks', 13.9, 2.1]], LOOP = 15.9;
 const FOV = Math.tan(17 * Math.PI / 180);
 const root = document.documentElement;
 const canvas = document.getElementById('screen');
@@ -12,6 +13,7 @@ const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPr
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ramp = (x, a, b) => clamp((x - a) / (b - a));
+const wrap = (x, n) => ((x % n) + n) % n;
 const ease = t => t * t * t * (t * (6 * t - 15) + 10);
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -229,12 +231,13 @@ const nets = [...document.querySelectorAll('[data-net]')];
 const names = nets.map(el => el.firstElementChild.textContent);
 const tints = nets.map(el => getComputedStyle(el).getPropertyValue('--net').trim());
 const flash = document.querySelector('.flash');
-const caps = [[-2, -1, .1, .5], [1.75, 2.35, 2.85, 3.2], [4.7, 5.25, 5.65, 5.95], [11.35, 11.85, 12.1, 12.4],
-  [13.1, 13.65, 14, 14.3], [15.05, 15.5, 98, 99]]
-  .map((w, i) => ({ el: document.getElementById(SCENES[i][0]), w, fade: i === 0 || i === SCENES.length - 1 }));
-function captions(b) {
+const caps = [[LOOP - .85, LOOP - .4, LOOP + .1, LOOP + .5], [1.75, 2.35, 2.85, 3.2], [4.7, 5.25, 5.65, 5.95], [11.35, 11.85, 12.1, 12.4],
+  [13.1, 13.65, 14, 14.3]]
+  .map((w, i) => ({ el: document.getElementById(SCENES[i][0]), w, fade: i === 0 }));
+function captions(beat) {
   for (const c of caps) {
-    const [a, x, y, z] = c.w, on = b > a && b < z;
+    const [a, x, y, z] = c.w, b = c.fade && beat < 1 ? beat + LOOP : beat;   // the opening lies across the seam
+    const on = b > a && b < z;
     c.el.toggleAttribute('data-on', on);
     if (!on) { if (c.fade) c.el.style.opacity = 0; continue; }
     const come = 1 - ramp(b, a, x), go = ramp(b, y, z);
@@ -332,31 +335,35 @@ async function start() {
 
   bind(HEAD, 0, 6); bind(WORDS, 3, 7);
   root.classList.add('film');
-  let W = 0, H = 0, OW = 0, OH = 0, px = 3, easy = false, tear = 0, beat = 0, scene = 0, trip = { from: 0, to: 0, at: 0, time: 0 }, seen = -1, last = 0, born = 0, intro = still ? 1 : 0, speed = 0, dirty = true;
+  let W = 0, H = 0, OW = 0, OH = 0, px = 3, easy = false, tear = 0, beat = 0, scene = 0, step = 0, trip = { from: 0, to: 0, at: 0, time: 0 }, seen = -1, last = 0, born = 0, intro = still ? 1 : 0, speed = 0, dirty = true;
   const mouse = { x: 9, y: 9, tx: 9, ty: 9, sx: 0, sy: 0, on: 0, want: 0 }, ring = { x: 0, y: 0, at: -9 };
-  // ---- One gesture, one scene. The film never rests between scenes.
+  // ---- One gesture, one scene. The film never rests between scenes. "step" counts scenes from the start and "beat" runs
+  // on with it, round after round and also backwards; "scene" and the "b" of each frame are the same within one round.
+  const beatAt = n => SCENES[wrap(n, SCENES.length)][1] + Math.floor(n / SCENES.length) * LOOP;
   const reel = document.querySelector('.reel');
   const marks = SCENES.map(([id], i) => {
     const b = document.createElement('button'); b.type = 'button';
     b.setAttribute('aria-label', `Scene ${i + 1}: ${document.querySelector(`#${id} :is(h1, h2)`).textContent.trim() || 'The Cybernetics'}`);
-    b.addEventListener('click', () => go(i)); reel.append(b); return b;
+    b.addEventListener('click', () => goTo(i)); reel.append(b); return b;
   });
-  function go(i, now = performance.now() / 1000) {
-    i = clamp(i, 0, SCENES.length - 1); if (i === scene || leap) return;
+  // To a scene by the shorter way round.
+  const goTo = i => { const d = wrap(i - scene, SCENES.length); go(step + (d > SCENES.length / 2 ? d - SCENES.length : d)); };
+  function go(to, now = performance.now() / 1000) {
+    if (to === step || leap) return;
     // Time for the scenes crossed; a long jump fast-forwards.
-    const time = SCENES.slice(Math.min(i, scene) + 1, Math.max(i, scene) + 1).reduce((a, s) => a + s[2], 0);
-    const whole = Math.abs(SCENES[i][1] - SCENES[scene][1]), left = Math.abs(SCENES[i][1] - beat);
+    let time = 0; for (let n = Math.min(to, step) + 1; n <= Math.max(to, step); n++) time += SCENES[wrap(n, SCENES.length)][2];
+    const whole = Math.abs(beatAt(to) - beatAt(step)), left = Math.abs(beatAt(to) - beat);
     sound.go(clamp(time * Math.min(1.3, left / whole), .7, 4));
-    scene = i; trip = { from: beat, to: SCENES[i][1], at: now, time: clamp(time * Math.min(1.3, left / whole), .7, 4) };
+    const i = scene = wrap(step = to, SCENES.length); trip = { from: beat, to: beatAt(to), at: now, time: clamp(time * Math.min(1.3, left / whole), .7, 4) };
     history.replaceState(null, '', i ? '#' + SCENES[i][0] : location.pathname + location.search);
     mark();
   }
   const label = document.querySelector('.count');
   const mark = () => { sound.level = scene; label.textContent = `0${scene + 1} / 0${SCENES.length}`; marks.forEach((b, i) => i === scene ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); };
-  document.querySelector('.next').addEventListener('click', () => go(1));
+  document.querySelector('.next').addEventListener('click', () => go(step + 1));
   // #staked and #rewards from older links lead to the scenes that now hold them.
   const linked = () => { const id = document.getElementById(location.hash.slice(1))?.closest('.cap')?.id; return SCENES.findIndex(s => s[0] === id); };
-  const jump = () => { scene = Math.max(0, linked()); beat = SCENES[scene][1]; trip = { from: beat, to: beat, at: 0, time: 1 }; mark(); };
+  const jump = () => { step = scene = Math.max(0, linked()); beat = SCENES[scene][1]; trip = { from: beat, to: beat, at: 0, time: 1 }; mark(); };
   // A wheel notch or trackpad flick counts once: the glide after a flick fades, a new push does not.
   let wheelAt = 0, wheelSize = 0, stepAt = -9e9, pushed = 0;
   addEventListener('wheel', e => {
@@ -367,21 +374,21 @@ async function start() {
     if (rested) pushed = 0;
     wheelAt = now; wheelSize = size; pushed += d;
     if (Math.abs(pushed) < 4 || now - stepAt < 750 || !(rested || harder || stepAt < 0 || now - stepAt > 2600)) return;
-    stepAt = now; go(scene + Math.sign(d)); pushed = 0;
+    stepAt = now; go(step + Math.sign(d)); pushed = 0;
   }, { passive: false });
   let touch = null;
   addEventListener('touchstart', e => { touch = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
   addEventListener('touchmove', e => {
     if (!touch || e.touches.length > 1) return;
     const x = touch[0] - e.touches[0].clientX, y = touch[1] - e.touches[0].clientY, d = Math.abs(y) >= Math.abs(x) ? y : x;
-    if (Math.abs(d) > 18) { touch = null; go(scene + Math.sign(d)); }
+    if (Math.abs(d) > 18) { touch = null; go(step + Math.sign(d)); }
   }, { passive: true });
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || (e.key === ' ' && e.target.closest('a, button'))) return;
-    const to = { ArrowDown: scene + 1, ArrowRight: scene + 1, PageDown: scene + 1, ' ': scene + (e.shiftKey ? -1 : 1), ArrowUp: scene - 1, ArrowLeft: scene - 1, PageUp: scene - 1, Home: 0, End: SCENES.length - 1 }[e.key];
-    if (to !== undefined) { e.preventDefault(); if (!e.repeat) go(to); }
+    const by = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key], to = { Home: 0, End: SCENES.length - 1 }[e.key];
+    if (by || to !== undefined) { e.preventDefault(); if (!e.repeat) by ? go(step + by) : goTo(to); }
   });
-  addEventListener('hashchange', () => { const i = linked(); if (i >= 0) go(i); });
+  addEventListener('hashchange', () => { const i = linked(); if (i >= 0) goTo(i); });
   const size = () => {
     const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
     if (w === OW && h === OH) return;
@@ -408,10 +415,10 @@ async function start() {
   addEventListener('pointerdown', e => { point(e); if (!e.target.closest('a, button')) sound.touch(); ring.x = mouse.tx; ring.y = mouse.ty; ring.at = performance.now() / 1000; }, { passive: true });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerType !== 'mouse') mouse.want = 0; });
   root.addEventListener('pointerleave', () => mouse.want = 0);
-  // Keyboard users tabbing to the last links are taken to the scene that holds them.
-  document.querySelector('.end').addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) go(SCENES.length - 1); });
+  // Keyboard users tabbing to the opening's links are taken to it.
+  document.querySelector('.open').addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) goTo(0); });
   const home = document.querySelector('.home');
-  home.addEventListener('click', e => { e.preventDefault(); go(0); });
+  home.addEventListener('click', e => { e.preventDefault(); goTo(0); });
 
   // To the dashboard: the picture breaks up, the floor lights up in six lanes and runs into the dashboard's own.
   let leap = null;
@@ -480,7 +487,7 @@ async function start() {
     const k = 1 - Math.exp(-dt * 7), slow = 1 - Math.exp(-dt * 2.6);
     mouse.x = lerp(mouse.x, mouse.tx, k); mouse.y = lerp(mouse.y, mouse.ty, k); mouse.on = lerp(mouse.on, mouse.want, k);
     mouse.sx = lerp(mouse.sx, mouse.want ? mouse.tx : 0, slow); mouse.sy = lerp(mouse.sy, mouse.want ? mouse.ty : 0, slow);
-    const b = beat, asp = W / H, calm = (1 - ramp(b, 6, 6.8) + ramp(b, 7, 7.6)) * (easy ? .6 : 1);
+    const b = wrap(beat, LOOP), asp = W / H, calm = (1 - ramp(b, 6, 6.8) + ramp(b, 7, 7.6)) * (easy ? .6 : 1);
     const swayX = still ? 0 : (mouse.sx * .22 + Math.sin(now * .45) * .05) * calm, swayY = still ? 0 : (-mouse.sy * .12 + Math.sin(now * .37) * .02) * calm;
     const run = ramp(b, 7.5, 11.2);
     const roll = clamp(speed * .02, -.09, .09) * calm + Math.sin(run * Math.PI * 2) * .28;
@@ -507,7 +514,7 @@ async function start() {
     if (b > 6.45) {
       const cam = camera(NIGHT, b, asp, swayX, swayY, roll, easy ? 1.22 : 1);
       const s = b < 13.4 ? { A: CHAIN, B: BLOCKS, T: (b - 12.05) / 1.3, scat: (1 - ramp(b, 6.3, 7.6)) ** 2 }
-                         : { A: BLOCKS, B: HEAD, T: (b - 13.95) / 1.5 };
+                         : { A: BLOCKS, B: HEAD, T: (b - 13.95) / 1.5, scat: b > 15 ? (1 - intro) ** 3 : 0 };
       s.scat = Math.max(s.scat || 0, apart);
       s.front = -3 + ramp(b, 12.7, 13.9) * 34;
       const near = clamp(Math.round(cam.x / 1.56 + 2.5), 0, 5), name = b > 7.35 && b < 11.25 ? names[near] : '';
@@ -525,14 +532,16 @@ async function start() {
     const rush = still ? 0 : clamp(Math.abs(speed) / 2.2 - .12); tear = lerp(tear, rush, k);
     const u = crt.u; gl.uniform1i(u.film, 3); gl.uniform4fv(u.hole, hole); gl.uniform2f(u.out_, OW, OH);
     gl.uniform1f(u.px, px); gl.uniform1f(u.easy, easy ? 1 : 0); gl.uniform1f(u.coarse, 1 + Math.round(tear * (easy ? 1 : 2))); gl.uniform1f(u.tear, Math.max(tear > .08 ? tear * (easy ? .5 : 1) : 0, Math.sin(Math.PI * q) * .5));
-    gl.uniform1f(u.time, still ? 0 : now % 600); gl.uniform1f(u.travel, b + q * q * 2);
+    gl.uniform1f(u.time, still ? 0 : now % 600); gl.uniform1f(u.travel, beat + q * q * 2);
     const d = OW / canvas.clientWidth, w = canvas.clientWidth, h = canvas.clientHeight, low = h <= 560 && w > 640 || h <= 500 && w >= 560 || h <= 720 && w > 640 && w < 900, tall = !low && w < 768, short = tall && h <= 600, keys = low ? 48 : short ? 52 : tall ? 84 : 92, side = tall ? 6 : low ? 10 : clamp(w * .032, 16, 52);   // as in dash.css
     gl.uniform1f(u.leap, q); gl.uniform4f(u.land, (keys + (low ? h <= 340 ? 52.5 : 72.5 : short ? 58.5 : Math.max(84, h * .19) + 28.5)) / h, keys * d, (w - side * 2 + 6) / 2 * d, OW / 2);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     if (b <= 6.45 && flash.textContent) flash.textContent = '';
     captions(b);
-    marks.forEach((m, i) => { const full = i ? ramp(b, SCENES[i - 1][1], SCENES[i][1]) : 1; if (m.full !== full) m.style.setProperty('--full', m.full = full); });
+    // The line fills scene by scene. On the way back to the opening it empties again, from its start to its end.
+    const out = ramp(b, 14, LOOP) * (marks.length - 1);
+    marks.forEach((m, i) => { const full = i ? ramp(b, SCENES[i - 1][1], SCENES[i][1]) * (1 - clamp(out - i + 1)) : 1; if (m.full !== full) { m.style.setProperty('--full', m.full = full); m.style.setProperty('--from', out ? '100%' : 0); } });
     root.style.setProperty('--low', b > 7.35 && b < 14.6 ? 1 : b > 1.3 && b < 7.35 ? .6 : 0);
     home.toggleAttribute('data-off', !leap && (b < .5 || b > 15));
     if (q === 1) leave();
