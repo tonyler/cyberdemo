@@ -10,7 +10,7 @@ A film of the brand in five scenes that runs as a loop, shown as a retro synthwa
 - `prep/` prepares the artwork. `web/share.jpg` is a screenshot of the opening scene.
 - The film uses the dashboard's fonts: Cybernetics, drawn from the logo by `dashboard/font/make.py`, and Quicksand (`web/dashboard/quicksand-OFL.txt`). `prep/art.py` draws "WE BUILD" with a heavier cut of the same lettering.
 - `dashboard/` is the Blood source of the validator dashboard. Its finished files are in `web/dashboard/`, live at https://tonyler.github.io/cyberdemo/dashboard/. See `dashboard/README.md`.
-- `stake/` makes the stake page, `web/stake/`, live at https://tonyler.github.io/cyberdemo/stake/. `stake/emblem.blood` builds the six networks' emblems out of shards and `stake/earn.blood` works out what a stake earns; both run in the browser as `web/stake/stake.wasm`. `web/stake/emblem.js` shows the emblem, `web/stake/stake.js` is the form, and the network logos under the emblem are in `web/stake/nets/`. Fonts and header come from `web/film.css`. Build: `stake/build.sh`, after the dashboard. Its `?v=` numbers are in `stake/page.html` and `web/stake/stake.js`.
+- `stake/` makes the stake page, `web/stake/`, live at https://tonyler.github.io/cyberdemo/stake/. `stake/emblem.blood` builds the six networks' emblems out of shards and `stake/earn.blood` works out what a stake earns; both run in the browser as `web/stake/stake.wasm`. `web/stake/emblem.js` shows the emblem, `web/stake/stake.js` is the form. Fonts and header come from `web/film.css`. Build: `stake/build.sh`, after the dashboard. Its `?v=` numbers are in `stake/page.html` and `web/stake/stake.js`.
 - `blog/` makes the blog page, `web/blog/`, live at https://tonyler.github.io/cyberdemo/blog/. See `blog/README.md`.
 
 Build: `blood build -o build-film && ./build-film`
@@ -19,4 +19,4 @@ Preview: `python3 -m http.server -d web 8000`
 
 Publish: `git subtree push --prefix web origin gh-pages`
 
-Before you publish a change, raise both `?v=` numbers in `page.html` and build again. Otherwise returning visitors can get old and new files mixed.
+Before you publish a change, raise the `?v=` numbers in `page.html` (`head.webp` takes the number of `film.js`, so it is downloaded once) and build again. Otherwise returning visitors can get old and new files mixed.

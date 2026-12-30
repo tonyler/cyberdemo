@@ -17,10 +17,9 @@ void main(){
   vec2 at = mix(seat.xy, shift, t); vec3 k = normalize(rnd.xyz + vec3(.01,.02,.03)), c = turn*mA*big, o = turn*(pA-mA)*big;
   c += fly*(rnd.xyz*vec3(.6,.5,.7) + vec3(0.,.1,.35));
   float s = scat*(.4+rnd.w); c += (rnd.xyz*vec3(3.,2.,2.) + vec3(0.,.2,.6))*s*mix(.4,1.,t); o = spin(o, k, fly*(3.+5.*rnd.w) + s*7.);
-  float free = step(0., toneA);   // 0 for a logo: its thin layers bend as one, or they would mix
-  vec4 q = seen(c + o*(1.-free), at); vec2 d = (q.xy/q.w - mouse)*vec2(aspect,1.); float push = exp(-dot(d,d)*26.)*hover;
+  vec4 q = seen(c, at); vec2 d = (q.xy/q.w - mouse)*vec2(aspect,1.); float push = exp(-dot(d,d)*26.)*hover;
   d = (q.xy/q.w - burst.xy)*vec2(aspect,1.); float r = length(d) - burst.z*1.5; push += burst.z < 1.6 ? exp(-r*r*40.)*pow(1.-burst.z/1.6,2.)*burst.w : 0.; push *= t;
-  c += push*(rnd.xyz*.22*free + vec3(0.,0.,.14+.16*free)); o = spin(o, k, push*(.8+1.8*rnd.w)*free);
+  c += push*(rnd.xyz*.22 + vec3(0.,0.,.3)); o = spin(o, k, push*(.8+1.8*rnd.w));
   vec3 p = c + o; low = p.y - ground; if (mirror > 0.) p.y = 2.*ground - p.y;
   wp = p; tone = toneA; gl_Position = seen(p, at);
 }`;

@@ -1,5 +1,5 @@
 // The stake page: an amount, a network, one button. The emblems come from stake.wasm, written in Blood.
-import { createEmblem, BYTES, SHARDS } from './emblem.js?v=7';
+import { createEmblem, BYTES, SHARDS } from './emblem.js?v=8';
 
 const LIVE = 'https://tonyler.github.io/cybernetics-dashboard/data/snapshot.json';
 const NETS = ['cosmos', 'osmosis', 'juno', 'nolus', 'dymension', 'chihuahua'];
@@ -26,9 +26,18 @@ async function start() {
   if (!emblem) throw new Error('This browser cannot draw the emblems');
 }
 
+// The rates come first in the file, before a long list of events that only the dashboard needs, so the download stops there.
+async function rates(res) {
+  const from = res.body.getReader(), decode = new TextDecoder(); let text = '';
+  for (;;) {
+    const { done, value } = await from.read(); text += done ? decode.decode() : decode.decode(value, { stream: true });
+    const end = text.indexOf(',"events":['); if (end > 0 && text.lastIndexOf('"chains":', end) > 0) { from.cancel().catch(() => {}); return JSON.parse(text.slice(0, end) + '}'); }
+    if (done) return JSON.parse(text);
+  }
+}
 async function read(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout?.(20000) }); if (!res.ok) throw new Error(res.status + ' ' + url);
-  const next = await res.json(); if (!next.chains?.[NETS[0]]) throw new Error('The data is not in the expected shape'); data = next;
+  const next = await rates(res); if (!next.chains?.[NETS[0]]) throw new Error('The data is not in the expected shape'); data = next;
 }
 async function refresh() {
   if (reading) return; reading = true; clearTimeout(timer); let late = false;
